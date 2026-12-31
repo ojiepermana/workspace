@@ -35,7 +35,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 
 ## Decision
 
-**Chosen option**: Option 1: Satu dokumen berversi dengan penulis tunggal.
+**Chosen option**: Option 1: Satu dokumen berversi dengan penulis tunggal. (basis: PRD §4.2, 7.2, 7.5, 8.1, Apple MacOS Library Directory Details)
 
 Usulkan `preferences.json` lokal UTF8 di profil 0002. Gunakan satu penulis serial dan satu kebijakan izin untuk seluruh sumber perubahan, termasuk geometri dan keluar.
 
@@ -63,7 +63,7 @@ Gunakan Application Support pengguna yang dipilih identitas build, berkas privat
 
 **Protokol simpan**
 
-Perubahan toggle memperbarui UI lalu mencoba simpan segera. Tulis nilai terbaru yang valid ke temp unik, periksa write, sinkronisasi dan tutup sebelum penggantian atomik. Evaluasi `std.sys.AtomicFile` dan `commit_durable_staged` dari 0001. Pastikan temp satu direktori. Jika gagal sebelum rename, batalkan temp dan pertahankan berkas lama. Bila SyncDir gagal setelah rename, verifikasi ulang berkas dan jangan mengklaim rollback. Sebelum commit yang dapat mengganti data sah, siapkan satu salinan valid terakhir yang terverifikasi, terpisah dari backup data rusak. Jika gagal membuatnya, hentikan penulisan. Saat hasil akhir belum pasti, tandai belum terkonfirmasi, coba simpan lagi. Bila API tidak memenuhi perilaku, evaluasi temp dan rename eksplisit melalui std.sys dalam Blood dan ulangi kasus uji. Jangan hapus satu satunya data valid. Tampilkan “Perubahan belum tersimpan” serta Coba Lagi di area tetap terlihat sekalipun status disembunyikan. Bersihkan pesan hanya setelah keberhasilan menyimpan nilai terbaru.
+Perubahan toggle memperbarui UI lalu mencoba simpan segera. Tulis nilai terbaru yang valid ke temp unik, periksa write, sinkronisasi dan tutup sebelum penggantian atomik. Evaluasi `std.sys.AtomicFile` dan `commit_durable_staged` dari 0001. Pastikan temp satu direktori. Jika gagal sebelum rename, batalkan temp dan pertahankan berkas lama. Bila SyncDir gagal setelah rename, verifikasi ulang berkas dan jangan mengklaim rollback. Sebelum commit yang dapat mengganti data sah, siapkan satu salinan valid terakhir yang terverifikasi, terpisah dari backup data rusak. Jika gagal membuatnya, hentikan penulisan. Saat hasil akhir belum pasti, tandai belum terkonfirmasi, coba simpan lagi. Bila API tidak memenuhi perilaku, evaluasi temp dan rename eksplisit melalui std.sys dalam Blood dan ulangi kasus uji. Jangan hapus salinan terakhir yang valid. Tampilkan “Perubahan belum tersimpan” serta Coba Lagi di area tetap terlihat sekalipun status disembunyikan. Bersihkan pesan hanya setelah keberhasilan menyimpan nilai terbaru.
 
 **API surface**
 

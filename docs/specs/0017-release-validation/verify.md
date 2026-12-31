@@ -19,7 +19,7 @@ Satu rekaman per kombinasi Mac, RAM, versi macOS, versi Blood dan CLT, konfigura
 |---|---|---|
 | Startup R | 20 proses baru, dari mulai proses sampai frame Home terlihat dan menerima input. Tutup proses antarsampel | Urutkan naik, sampel ke 19 ≤ 2 detik |
 | Pergantian U | Dua sesi sudah terbuka. Ukur 100 aktivasi bergantian sampai frame tujuan terlihat dan responsif | Urutkan naik, sampel ke 95 ≤ 100 ms |
-| CPU idle R | Pemanasan hingga stabil, rekam durasinya. Home kosong terlihat tanpa interaksi selama 300 detik | Selisih detik CPU proses dibagi waktu dinding dikali 100, rata rata ≤ 1% satu inti |
+| CPU idle R | Pemanasan hingga stabil, rekam durasinya. Home kosong terlihat tanpa interaksi selama 300 detik | Selisih detik CPU proses dibagi waktu dinding dikali 100, rerata ≤ 1% satu inti |
 | Memori idle R | Ambil physical footprint selama jendela idle yang sama, usulan interval 1 detik | Laporkan puncak dan akhir dalam MB, tinjau keduanya terhadap ≤ 100 MB |
 | Ketahanan | Usulan U dengan dua sesi dan R kosong selama 8 jam bersamaan pada dua Mac bila tersedia. Baseline satu Mac memakai U selama 8 jam dan mencatat kondisi awal serta akhir. Jangan campur dengan idle | Catat tren footprint, jumlah sesi, uji respons berkala, gangguan dan kegagalan. Setelah akhir, lepaskan sesi dan periksa hitungan |
 

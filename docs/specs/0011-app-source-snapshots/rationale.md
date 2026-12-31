@@ -12,7 +12,7 @@ Pengguna dapat sedang berada di panel ketika sumber pulih. Menghitung perubahan 
 
 ### Option 1: Validasi sebelum commit penuh
 
-Bentuk kandidat lengkap, bandingkan revisi dan terapkan selisih berdasarkan AppId.
+Bentuk kandidat lengkap, bandingkan revisi dan terapkan selisih berdasarkan AppId. (basis: PRD §4.1, 5.2, 7.2, 7.3 dan Validasi kandidat sebelum commit)
 
 **Pros**
 
@@ -24,7 +24,7 @@ Bentuk kandidat lengkap, bandingkan revisi dan terapkan selisih berdasarkan AppI
 
 ### Option 2: Jurnal per perubahan dan rollback
 
-Terapkan entri ke model kerja dan catat pembatalannya hingga seluruh daftar selesai.
+Terapkan entri ke model kerja dan catat pembatalannya hingga seluruh daftar selesai. (basis: alternatif desain untuk PRD §4.1, 5.2, 7.2, 7.3)
 
 **Pros**
 
@@ -37,3 +37,17 @@ Terapkan entri ke model kerja dan catat pembatalannya hingga seluruh daftar sele
 ## Rationale
 
 Ukuran uji hingga 100 entri membuat kandidat sementara wajar. Hanya hasil lengkap boleh memberi wewenang untuk menghapus.
+
+## References
+
+**Project sources**
+
+- [Blood Workspace Shell PRD v1.1](../../../plan/workpaces.md) §4.1, 5.2, 7.2, 7.3 dan §9.
+
+**Practices & standards**
+
+- Validasi kandidat sebelum commit.
+
+**Links**
+
+Tidak ada tautan eksternal khusus keputusan ini. Acuan perilaku berasal dari PRD.

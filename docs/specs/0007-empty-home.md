@@ -46,7 +46,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 
 ### Option 1: Proyeksi dari sumber lokal dan Navigator
 
-Gunakan hasil sumber yang sama untuk jumlah, rel dan isi Beranda.
+Gunakan hasil sumber yang sama untuk jumlah, rel dan isi Beranda. (basis: PRD §2, 4.1, 4.4, 5.1, 5.2, 7.3 dan Irisan fungsional dari sumber hingga UI)
 
 **Pros**
 
@@ -58,7 +58,7 @@ Gunakan hasil sumber yang sama untuk jumlah, rel dan isi Beranda.
 
 ### Option 2: Dua komponen Beranda berdasarkan profil
 
-Gunakan komponen khusus kosong dan komponen dinamis, dengan proyeksi inti sama.
+Gunakan komponen khusus kosong dan komponen dinamis, dengan proyeksi inti sama. (basis: alternatif desain untuk PRD §2, 4.1, 4.4, 5.1, 5.2, 7.3)
 
 **Pros**
 
@@ -70,7 +70,7 @@ Gunakan komponen khusus kosong dan komponen dinamis, dengan proyeksi inti sama.
 
 ## Decision
 
-**Chosen option**: Option 1: Proyeksi dari sumber lokal dan Navigator.
+**Chosen option**: Option 1: Proyeksi dari sumber lokal dan Navigator. (basis: PRD §2, 4.1, 4.4, 5.1, 5.2, 7.3)
 
 R menerbitkan snapshot lengkap kosong lokal secara langsung. Render hasilnya dalam ContentHost yang sama. S07 menjalankan subset final Navigator 0004 dan memperluasnya di 0008.
 
@@ -148,3 +148,17 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 ## Follow-up
 
 - [ ] Selesaikan Pengaturan dan menu pada S08, ulangi status Ready dan Error pada S11.
+
+## References
+
+**Project sources**
+
+- [Blood Workspace Shell PRD v1.1](../../plan/workpaces.md) §2, 4.1, 4.4, 5.1, 5.2, 7.3 dan §9.
+
+**Practices & standards**
+
+- Irisan fungsional dari sumber hingga UI.
+
+**Links**
+
+Tidak ada tautan eksternal khusus keputusan ini. Acuan perilaku berasal dari PRD.

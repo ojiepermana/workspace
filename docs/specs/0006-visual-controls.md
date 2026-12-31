@@ -43,7 +43,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 
 ### Option 1: Token bersama dan pemeriksaan komponen
 
-Gunakan nilai semantik yang sama pada semua area shell sejak awal.
+Gunakan nilai semantik yang sama pada semua area shell sejak awal. (basis: PRD §5.1, 5.2, 5.3, 5.4, 8.1 dan Token desain semantik dan pengujian visual)
 
 **Pros**
 
@@ -55,7 +55,7 @@ Gunakan nilai semantik yang sama pada semua area shell sejak awal.
 
 ### Option 2: Panduan gaya dan inspeksi visual
 
-Berikan contoh dan periksa tiap layar saat review.
+Berikan contoh dan periksa tiap layar saat review. (basis: alternatif desain untuk PRD §5.1, 5.2, 5.3, 5.4, 8.1)
 
 **Pros**
 
@@ -67,9 +67,9 @@ Berikan contoh dan periksa tiap layar saat review.
 
 ## Decision
 
-**Chosen option**: Option 1: Token bersama dan pemeriksaan komponen.
+**Chosen option**: Option 1: Token bersama dan pemeriksaan komponen. (basis: PRD §5.1, 5.2, 5.3, 5.4, 8.1, Apple NSScreen.visibleFrame)
 
-Gunakan §5.3 sebagai sumber token awal. Semua ukuran dalam pt. Nilai visual akhir menunggu Retina dan uji keterbacaan. Ikon dan label berasal dari aset lokal dan kamus Indonesia.
+Periksa komponen paket Blood UI yang tersedia lebih dahulu. Susun kontrol khusus dari primitif Blood UI hanya bila diperlukan sesuai [aturan proyek](../../AGENTS.md). Gunakan §5.3 sebagai sumber token awal. Semua ukuran dalam pt. Nilai visual akhir menunggu Retina dan uji keterbacaan. Ikon dan label berasal dari aset lokal dan kamus Indonesia.
 
 ## Rationale
 
@@ -140,3 +140,19 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 ## Follow-up
 
 - [ ] Bandingkan hanya pola chrome dengan kedua PNG bila tersedia. Catat perubahan token beserta bukti S16.
+
+## References
+
+**Project sources**
+
+- [Blood Workspace Shell PRD v1.1](../../plan/workpaces.md) §5.1, 5.2, 5.3, 5.4, 8.1 dan §9.
+
+**Practices & standards**
+
+- Token desain semantik dan pengujian visual.
+
+**Links**
+
+- [Apple · NSScreen.visibleFrame](https://developer.apple.com/documentation/appkit/nsscreen/visibleframe) · Periksa kembali area terlihat saat konfigurasi berubah, termasuk ruang Dock dan menu.
+
+Rujukan Apple memberi konteks macOS. Dukungan Blood Native UI tetap memerlukan pembuktian G00.

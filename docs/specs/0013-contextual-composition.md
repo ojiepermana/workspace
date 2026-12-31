@@ -45,7 +45,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 
 ### Option 1: Satu susunan per tujuan efektif
 
-Hitung ulang seluruh slot dan pasang dalam satu putaran.
+Hitung ulang seluruh slot dan pasang dalam satu putaran. (basis: PRD §4.4, 5.1, 5.3, 5.4, 7.4 dan Komposisi satu tampilan aktif)
 
 **Pros**
 
@@ -57,7 +57,7 @@ Hitung ulang seluruh slot dan pasang dalam satu putaran.
 
 ### Option 2: Diff per slot dengan penyelesaian bersama
 
-Hitung hanya slot berubah sebelum menampilkan hasil.
+Hitung hanya slot berubah sebelum menampilkan hasil. (basis: alternatif desain untuk PRD §4.4, 5.1, 5.3, 5.4, 7.4)
 
 **Pros**
 
@@ -69,7 +69,7 @@ Hitung hanya slot berubah sebelum menampilkan hasil.
 
 ## Decision
 
-**Chosen option**: Option 1: Satu susunan per tujuan efektif.
+**Chosen option**: Option 1: Satu susunan per tujuan efektif. (basis: PRD §4.4, 5.1, 5.3, 5.4, 7.4)
 
 ContentHost menerima kontribusi buram dari satu penyedia U dan menyusun slot bersama shell. Navigator tetap menjadi pemilik tujuan.
 
@@ -141,3 +141,17 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 ## Follow-up
 
 - [ ] Ulangi komposisi ketika hasil pembukaan lama disuntikkan di S14.
+
+## References
+
+**Project sources**
+
+- [Blood Workspace Shell PRD v1.1](../../plan/workpaces.md) §4.4, 5.1, 5.3, 5.4, 7.4 dan §9.
+
+**Practices & standards**
+
+- Komposisi satu tampilan aktif.
+
+**Links**
+
+Tidak ada tautan eksternal khusus keputusan ini. Acuan perilaku berasal dari PRD.

@@ -49,7 +49,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 
 ## Decision
 
-**Chosen option**: Option 1: Satu transaksi di loop shell.
+**Chosen option**: Option 1: Satu transaksi di loop shell. (basis: PRD §4.4, 5.1, 7.1, 7.2, 7.3, 7.4, 7.5)
 
 Shell memproses transisi secara serial. Efek baru masuk kembali lewat pesan berikutnya. Gunakan nama berikut sebagai kontrak perilaku internal. Tidak ada kewajiban bentuk sintaks, ABI publik atau ekstensi dinamis.
 

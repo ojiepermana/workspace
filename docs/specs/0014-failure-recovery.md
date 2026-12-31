@@ -48,7 +48,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 
 ### Option 1: Validasi hasil tepat sebelum commit
 
-Gunakan penjaga 0004 dengan antrean injeksi khusus U.
+Gunakan penjaga 0004 dengan antrean injeksi khusus U. (basis: PRD §4.1, 7.3, 7.4, 7.6 dan Validasi penerima dan injeksi kegagalan)
 
 **Pros**
 
@@ -60,7 +60,7 @@ Gunakan penjaga 0004 dengan antrean injeksi khusus U.
 
 ### Option 2: Pembatalan pekerjaan pada sumber
 
-Hentikan pekerjaan sebelumnya saat pilihan berubah lalu cek tujuan pada penerima.
+Hentikan pekerjaan sebelumnya saat pilihan berubah lalu cek tujuan pada penerima. (basis: alternatif desain untuk PRD §4.1, 7.3, 7.4, 7.6)
 
 **Pros**
 
@@ -72,7 +72,7 @@ Hentikan pekerjaan sebelumnya saat pilihan berubah lalu cek tujuan pada penerima
 
 ## Decision
 
-**Chosen option**: Option 1: Validasi hasil tepat sebelum commit.
+**Chosen option**: Option 1: Validasi hasil tepat sebelum commit. (basis: PRD §4.1, 7.3, 7.4, 7.6)
 
 Gunakan mesin yang sama dengan 0011 dan 0012. U menunda pengiriman pesan terpilih lewat antrean lokal, tanpa pekerjaan asinkron produksi.
 
@@ -142,3 +142,17 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 ## Follow-up
 
 - [ ] Putar ulang urutan yang gagal pada suite regresi S17.
+
+## References
+
+**Project sources**
+
+- [Blood Workspace Shell PRD v1.1](../../plan/workpaces.md) §4.1, 7.3, 7.4, 7.6 dan §9.
+
+**Practices & standards**
+
+- Validasi penerima dan injeksi kegagalan.
+
+**Links**
+
+Tidak ada tautan eksternal khusus keputusan ini. Acuan perilaku berasal dari PRD.

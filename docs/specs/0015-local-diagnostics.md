@@ -45,7 +45,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 
 ### Option 1: Pesan bertipe dengan log lokal terbatas
 
-Pisahkan kategori dan pemilik retry. Tulis hanya field yang diizinkan.
+Pisahkan kategori dan pemilik retry. Tulis hanya field yang diizinkan. (basis: PRD §7.5, 7.6, 8.1 dan Minimisasi data dan retensi terbatas)
 
 **Pros**
 
@@ -57,7 +57,7 @@ Pisahkan kategori dan pemilik retry. Tulis hanya field yang diizinkan.
 
 ### Option 2: Laporan lokal saat diminta
 
-Simpan ringkasan di memori lalu ekspor diagnostik lokal saat pengguna meminta.
+Simpan ringkasan di memori lalu ekspor diagnostik lokal saat pengguna meminta. (basis: alternatif desain untuk PRD §7.5, 7.6, 8.1)
 
 **Pros**
 
@@ -69,7 +69,7 @@ Simpan ringkasan di memori lalu ekspor diagnostik lokal saat pengguna meminta.
 
 ## Decision
 
-**Chosen option**: Option 1: Pesan bertipe dengan log lokal terbatas.
+**Chosen option**: Option 1: Pesan bertipe dengan log lokal terbatas. (basis: PRD §7.5, 7.6, 8.1, Apple MacOS Library Directory Details)
 
 Gunakan satu skema diagnostik dengan pemilik error tetap pada komponen asal. Log bersifat opsional bagi keberhasilan tindakan.
 
@@ -81,7 +81,7 @@ Penanganan per kategori menjaga pesan simpan tetap terlihat saat sumber pulih. R
 
 **Canonical pattern**
 
-Contoh rekaman yang diizinkan `waktu UTC · preferensi · P_WRITE · simpan · gagal`. Kategori sumber, descriptor, pembukaan, preferensi dan jendela masing masing memiliki kode stabil, operasi dan hasil terbatas. Pesan UI menyebut dampak serta aksi lokal. Pisahkan identitas pemulihan menurut kategori, masa hidup dan permintaan. Beri area pesan di luar bilah status dan akses dari keyboard serta VoiceOver. Jangan menutup panel. Saat exit gagal gunakan modal 0010.
+Contoh rekaman yang diizinkan `waktu UTC · preferensi · P_WRITE · simpan · gagal`. Kategori sumber, descriptor, pembukaan, preferensi dan jendela memiliki kode stabil, operasi dan hasil terbatas. Pesan UI menyebut dampak serta aksi lokal. Pisahkan identitas pemulihan menurut kategori, masa hidup dan permintaan. Beri area pesan di luar bilah status dan akses dari keyboard serta VoiceOver. Jangan menutup panel. Saat exit gagal gunakan modal 0010.
 
 **Replaces**
 
@@ -135,3 +135,19 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 ## Follow-up
 
 - [ ] Sertakan ukuran, umur tertua dan temuan pemeriksaan isi log di bukti §8.1.
+
+## References
+
+**Project sources**
+
+- [Blood Workspace Shell PRD v1.1](../../plan/workpaces.md) §7.5, 7.6, 8.1 dan §9.
+
+**Practices & standards**
+
+- Minimisasi data dan retensi terbatas.
+
+**Links**
+
+- [Apple · MacOS Library Directory Details](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/MacOSXDirectories/MacOSXDirectories.html) · Panduan arsip Apple untuk lokasi Application Support pengguna dan pemisahan sumber daya bundle.
+
+Rujukan Apple memberi konteks macOS. Dukungan Blood Native UI tetap memerlukan pembuktian G00.

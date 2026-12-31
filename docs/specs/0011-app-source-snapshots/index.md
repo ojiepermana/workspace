@@ -39,7 +39,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 
 ## Decision
 
-**Chosen option**: Option 1: Validasi sebelum commit penuh.
+**Chosen option**: Option 1: Validasi sebelum commit penuh. (basis: PRD §4.1, 5.2, 7.2, 7.3)
 
 Gunakan satu permintaan aktif. AppSource U dikendalikan data dalam memori. R mempertahankan implementasi kosong 0007. Semua hasil melewati aturan yang sama sebelum MiniDock menerima proyeksi.
 

@@ -106,13 +106,13 @@ flowchart TD
 
 ## Prasyarat dan risiko perubahan urutan
 
-Setiap gate menahan konsumen langsungnya. Jika urutan berubah, periksa juga konsumen transitif sebelum mencatat ulang jadwal. Semua scope mengulang regresi bagian yang sudah tersedia dan merekam lingkungan, hasil, kegagalan dan bukti di sesi masing masing.
+Setiap gate menahan konsumen langsungnya. Jika urutan berubah, periksa juga konsumen transitif sebelum mencatat ulang jadwal. Semua scope mengulang regresi bagian yang sudah tersedia dan merekam lingkungan, hasil, kegagalan dan bukti di tiap sesi.
 
 | Scope | Prasyarat lokal | Dapat menahan langsung | Risiko mendahului prasyarat |
 | --- | --- | --- | --- |
-| [S01](../docs/scope/foundation.md#s01) | Mac arm64, dua layar inklusif Retina, VoiceOver, dukungan versi OS dan CLT | S02 | Tidak ada dasar untuk memilih event loop atau menjamin keluar aman. |
+| [S01](../docs/scope/foundation.md#s01) | Mac arm64, dua layar termasuk Retina, VoiceOver, dukungan versi OS dan CLT | S02 | Tidak ada dasar untuk memilih event loop atau menjamin keluar aman. |
 | [S02](../docs/scope/foundation.md#s02) | Resep yang lolos G00, identitas dari pemilik produk | S03 | Pergantian identitas memutus pemulihan profil. |
-| [S03](../docs/scope/foundation.md#s03) | Manifest dan paket yang benar benar ada | S04 | Pemeriksaan menebak konfigurasi sehingga bisa meloloskan kebocoran. |
+| [S03](../docs/scope/foundation.md#s03) | Manifest dan paket aktual | S04 | Pemeriksaan menebak konfigurasi sehingga bisa meloloskan kebocoran. |
 | [S04](../docs/scope/foundation.md#s04) | Konvensi dan jalur uji tanpa jendela | S05, S06 | Perbedaan makna ID memaksa perubahan semua konsumen. |
 | [S05](../docs/scope/shell.md#s05) | Model proses dan exit, jalur host teruji | S07, S10 | Sinyal tutup ganda membuang sesi sebelum keputusan simpan. |
 | [S06](../docs/scope/shell.md#s06) | Aturan interaksi dan bukti native S01 | S07 | Penyesuaian kontrol berulang merusak target klik dan fokus. |

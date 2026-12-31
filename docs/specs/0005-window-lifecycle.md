@@ -44,7 +44,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 
 ### Option 1: Satu pengendali proses dan satu identitas jendela
 
-Teruskan semua intent siklus hidup ke pemilik shell.
+Teruskan semua intent siklus hidup ke pemilik shell. (basis: PRD §3.1, 4.3, 5.1, 7.5 dan Penutupan idempoten)
 
 **Pros**
 
@@ -56,7 +56,7 @@ Teruskan semua intent siklus hidup ke pemilik shell.
 
 ### Option 2: Pengendali per sumber event
 
-Setiap sinyal native mengelola tindakannya dan meneruskan perubahan ke state pusat.
+Setiap sinyal native mengelola tindakannya dan meneruskan perubahan ke state pusat. (basis: alternatif desain untuk PRD §3.1, 4.3, 5.1, 7.5)
 
 **Pros**
 
@@ -68,7 +68,7 @@ Setiap sinyal native mengelola tindakannya dan meneruskan perubahan ke state pus
 
 ## Decision
 
-**Chosen option**: Option 1: Satu pengendali proses dan satu identitas jendela.
+**Chosen option**: Option 1: Satu pengendali proses dan satu identitas jendela. (basis: PRD §3.1, 4.3, 5.1, 7.5, Apple NSWindow.screen, Apple NSScreen.visibleFrame)
 
 Pertahankan satu identitas jendela selama proses. Jalur API mengikuti G00. Shell mengendalikan penutupan sampai keputusan simpan selesai.
 
@@ -141,3 +141,20 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 ## Follow-up
 
 - [ ] Pada S10 isi tahap Flushing yang memiliki perubahan tertunda. Ulangi AC-22 dengan sesi nyata di U pada S12.
+
+## References
+
+**Project sources**
+
+- [Blood Workspace Shell PRD v1.1](../../plan/workpaces.md) §3.1, 4.3, 5.1, 7.5 dan §9.
+
+**Practices & standards**
+
+- Penutupan idempoten.
+
+**Links**
+
+- [Apple · NSWindow.screen](https://developer.apple.com/documentation/appkit/nswindow/screen) · Layar yang memuat sebagian besar jendela dapat tidak tersedia saat jendela sepenuhnya di luar layar.
+- [Apple · NSScreen.visibleFrame](https://developer.apple.com/documentation/appkit/nsscreen/visibleframe) · Periksa kembali area terlihat saat konfigurasi berubah, termasuk ruang Dock dan menu.
+
+Rujukan Apple memberi konteks macOS. Dukungan Blood Native UI tetap memerlukan pembuktian G00.

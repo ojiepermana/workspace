@@ -34,7 +34,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 
 ## Decision
 
-**Chosen option**: Option 1: Dua titik masuk yang memilih penyedia saat build.
+**Chosen option**: Option 1: Dua titik masuk yang memilih penyedia saat build. (basis: PRD §2, 3, 7.5, 8.1, Apple Bundle.bundleIdentifier, Apple MacOS Library Directory Details)
 
 Gunakan satu proyek Blood dan dua akar komposisi (tempat memilih dependensi). S01 menentukan API dan pin final. S02 menetapkan identifier permanen sebelum membuat profil pengguna. Usulan pola R `<domain-terbalik>.workspace`, U ditambah `.test`. Pemilik produk perlu memverifikasi domain dan keunikannya terhadap PoC. Jangan kirim nilai contoh.
 

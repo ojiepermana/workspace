@@ -38,7 +38,9 @@ S01 menilai kemampuan yang diperlukan AC. Beranda, preferensi nyata dan pengujia
 
 ## Decision
 
-**Chosen option**: Option 1: Runner dengan kebijakan eksplisit.
+**Chosen option**: Option 1: Runner dengan kebijakan eksplisit. (basis: PRD §3, 3.1, 4.3, 5.4, 7.5, sumber paket lokal, Apple NSWindow.screen, Apple NSScreen.visibleFrame)
+
+Sesuai [aturan proyek](../../../AGENTS.md), prioritaskan komponen dan API Blood UI yang tersedia. Bila perlu, susun kontrol khusus dari primitif Blood UI. Dokumentasikan keterbatasan dan usulkan perbaikan pada Blood UI sebelum mengganti pendekatan.
 
 Usulan bersyarat. Uji opsi 1 dahulu dengan `ClosePolicy.Ask` dan satu intent keluar. Uji opsi 2 bila jalur wajib tidak terjangkau. Pilih satu setelah semua bukti terkait terkumpul. Bila keduanya gagal, catat keterbatasan dan ajukan perbaikan pada Blood Native UI atau peninjauan syarat produk. Perubahan stack dan pemberian status lulus tanpa bukti dilarang.
 

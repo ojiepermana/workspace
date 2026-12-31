@@ -48,7 +48,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 
 ### Option 1: Jejak siklus deterministik dan pengujian perangkat
 
-Gabungkan penghitung U dengan pengamatan VoiceOver serta pengukuran proses.
+Gabungkan penghitung U dengan pengamatan VoiceOver serta pengukuran proses. (basis: PRD §4.3, 5.4, 7.4, 8.1, 9.3 dan Pengujian siklus berulang dan observasi perangkat)
 
 **Pros**
 
@@ -60,7 +60,7 @@ Gabungkan penghitung U dengan pengamatan VoiceOver serta pengukuran proses.
 
 ### Option 2: Pengamatan proses dan pengujian manual saja
 
-Catat memori dan respons setelah perjalanan panjang.
+Catat memori dan respons setelah perjalanan panjang. (basis: alternatif desain untuk PRD §4.3, 5.4, 7.4, 8.1, 9.3)
 
 **Pros**
 
@@ -72,7 +72,7 @@ Catat memori dan respons setelah perjalanan panjang.
 
 ## Decision
 
-**Chosen option**: Option 1: Jejak siklus deterministik dan pengujian perangkat.
+**Chosen option**: Option 1: Jejak siklus deterministik dan pengujian perangkat. (basis: PRD §4.3, 5.4, 7.4, 8.1, 9.3, Apple NSScreen.visibleFrame)
 
 Jalankan dua rangkaian terpisah. U mengukur siklus internal, R dan U memeriksa pengalaman nyata. Gunakan pembanding lingkungan yang sama sebelum G10.
 
@@ -144,3 +144,19 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 ## Follow-up
 
 - [ ] Simpan baseline sesudah perbaikan dan serahkan lingkungan terukur untuk S17.
+
+## References
+
+**Project sources**
+
+- [Blood Workspace Shell PRD v1.1](../../plan/workpaces.md) §4.3, 5.4, 7.4, 8.1, 9.3 dan §9.
+
+**Practices & standards**
+
+- Pengujian siklus berulang dan observasi perangkat.
+
+**Links**
+
+- [Apple · NSScreen.visibleFrame](https://developer.apple.com/documentation/appkit/nsscreen/visibleframe) · Periksa kembali area terlihat saat konfigurasi berubah, termasuk ruang Dock dan menu.
+
+Rujukan Apple memberi konteks macOS. Dukungan Blood Native UI tetap memerlukan pembuktian G00.

@@ -59,7 +59,7 @@ Seluruh kriteria di bawah wajib diuji pada kandidat akhir. R/U memerlukan dua ha
 
 ## Decision
 
-**Chosen option**: Option 1: Pasangan kandidat bersih dengan bukti per build.
+**Chosen option**: Option 1: Pasangan kandidat bersih dengan bukti per build. (basis: PRD §2, 3, 8.1, 8.2, 9, 10, Apple Bundle.bundleIdentifier, Apple MacOS Library Directory Details)
 
 Gunakan hasil setiap scope untuk memilih regresi selama development. Pada G10 ulangi semua AC pada R dan U sesuai PRD, pastikan syarat wajib terpenuhi dan dokumentasikan keputusan metrik. [Protokol pengukuran dan isolasi](verify.md) menjadi bagian gerbang.
 
@@ -79,7 +79,7 @@ Belum diuji → berjalan → lulus, gagal atau terhalang. Koreksi mengubah kandi
 
 **Key invariants**
 
-Semua SH dan AC wajib terpenuhi. Semua §8.1 harus lulus. Setiap §8.2 wajib diukur dan ditinjau. Penyimpangan memuat dampak, keputusan menerima atau memperbaiki, pemilik dan bukti uji ulang. Tanpa bukti atau keputusan, gerbang terbuka.
+Semua SH dan AC wajib terpenuhi. Semua §8.1 harus lulus. Setiap §8.2 wajib diukur dan ditinjau. Penyimpangan memuat dampak, keputusan menerima atau memperbaiki, pemilik dan bukti uji ulang. G10 tertahan sampai bukti dan keputusan lengkap.
 
 **Security model**
 

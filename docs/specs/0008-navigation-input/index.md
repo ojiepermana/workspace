@@ -40,7 +40,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 
 ## Decision
 
-**Chosen option**: Option 1: Satu Navigator dan satu perute input.
+**Chosen option**: Option 1: Satu Navigator dan satu perute input. (basis: PRD §4.1, 4.2, 4.3, 4.4, 5.4, 7.1)
 
 Navigator memiliki tujuan dan asal, shell memiliki menu dan fokus fisik. ContentHost membatasi penerima konten. Satu intent diproses sekali pada loop 0004.
 

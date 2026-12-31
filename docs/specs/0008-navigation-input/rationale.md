@@ -12,7 +12,7 @@ Toolkit mempunyai prioritas input sendiri. Menu native dan shortcut bisa memicu 
 
 ### Option 1: Satu Navigator dan satu perute input
 
-Navigator mengubah tujuan dan fokus logis berdasarkan intent yang dikonsumsi satu kali.
+Navigator mengubah tujuan dan fokus logis berdasarkan intent yang dikonsumsi satu kali. (basis: PRD §4.1, 4.2, 4.3, 4.4, 5.4, 7.1 dan Perutean event dengan konsumsi tunggal)
 
 **Pros**
 
@@ -24,7 +24,7 @@ Navigator mengubah tujuan dan fokus logis berdasarkan intent yang dikonsumsi sat
 
 ### Option 2: Riwayat dengan batas kedalaman
 
-Gunakan tumpukan dua elemen dan ganti elemen terakhir saat panel berganti.
+Gunakan tumpukan dua elemen dan ganti elemen terakhir saat panel berganti. (basis: alternatif desain untuk PRD §4.1, 4.2, 4.3, 4.4, 5.4, 7.1)
 
 **Pros**
 
@@ -37,3 +37,17 @@ Gunakan tumpukan dua elemen dan ganti elemen terakhir saat panel berganti.
 ## Rationale
 
 Riwayat tidak menambah nilai pada satu panel. Pemetaan ke pilihan dan asal langsung menghindari Esc yang membangkitkan sesi lama.
+
+## References
+
+**Project sources**
+
+- [Blood Workspace Shell PRD v1.1](../../../plan/workpaces.md) §4.1, 4.2, 4.3, 4.4, 5.4, 7.1 dan §9.
+
+**Practices & standards**
+
+- Perutean event dengan konsumsi tunggal.
+
+**Links**
+
+Tidak ada tautan eksternal khusus keputusan ini. Acuan perilaku berasal dari PRD.

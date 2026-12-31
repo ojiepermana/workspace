@@ -12,11 +12,11 @@ SH-12, SH-19
 
 **Dependencies**
 
-[S02](../scope/foundation.md#s02) ([0002](0002-project-foundation/index.md)). Manifest dan paket yang benar benar ada.
+[S02](../scope/foundation.md#s02) ([0002](0002-project-foundation/index.md)). Manifest dan paket aktual.
 
 ## Context
 
-Belum ada konvensi Workspace. Pemeriksaan baru dapat merujuk ke nama paket sesudah S02.
+[Aturan Workspace](../../AGENTS.md) menetapkan Bloodlang dan Blood Native UI. Pemeriksaan struktur paket baru dapat memakai nama aktual sesudah S02.
 
 Graf saja tidak menunjukkan aset yang disalin saat packaging.
 
@@ -41,7 +41,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 
 ### Option 1: Pemeriksaan berlapis sejak awal
 
-Terapkan daftar izin pada dependensi dan inspeksi artefak lokal.
+Terapkan daftar izin pada dependensi dan inspeksi artefak lokal. (basis: PRD §2, 3, 8.1, 10 dan Pemeriksaan berlapis atas graf dan artefak)
 
 **Pros**
 
@@ -53,7 +53,7 @@ Terapkan daftar izin pada dependensi dan inspeksi artefak lokal.
 
 ### Option 2: Review manifest dan bundle secara manual
 
-Tinjau perubahan dependensi satu per satu setiap rilis.
+Tinjau perubahan dependensi satu per satu setiap rilis. (basis: alternatif desain untuk PRD §2, 3, 8.1, 10)
 
 **Pros**
 
@@ -65,7 +65,7 @@ Tinjau perubahan dependensi satu per satu setiap rilis.
 
 ## Decision
 
-**Chosen option**: Option 1: Pemeriksaan berlapis sejak awal.
+**Chosen option**: Option 1: Pemeriksaan berlapis sejak awal. (basis: PRD §2, 3, 8.1, 10, Apple Bundle.bundleIdentifier)
 
 Jadikan hasil pemeriksaan sumber dan artefak bagian dari resep lokal. Hindari penambahan layanan CI atau tooling yang tidak diperlukan.
 
@@ -85,7 +85,7 @@ Pemeriksaan daftar import saja dan pemeriksaan simbol saja. Belum ada kode lama 
 
 **Enforcement**
 
-Setelah `/audit` atas scaffold aktual, rekam konvensi paket, penamaan, lokasi uji, urutan pemeriksaan Blood, kontrak error dan perintah yang terbukti. Jadikan kegagalan pemeriksaan tipe, uji, target arm64, perbandingan inti, aset dan linker sebagai hasil gagal. Bukti yang hilang belum lulus.
+Pertahankan aturan proyek yang ada. Setelah `/audit` atas scaffold aktual, rekam konvensi paket, penamaan, lokasi uji, urutan pemeriksaan Blood, kontrak error dan perintah yang terbukti. Jadikan kegagalan pemeriksaan tipe, uji, target arm64, perbandingan inti, aset dan linker sebagai hasil gagal. Bukti yang hilang belum lulus.
 
 **Rollout**
 
@@ -128,3 +128,19 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 ## Follow-up
 
 - [ ] Sertakan cara memperbarui daftar izin berdasarkan bukti G00 dalam petunjuk lokal.
+
+## References
+
+**Project sources**
+
+- [Blood Workspace Shell PRD v1.1](../../plan/workpaces.md) §2, 3, 8.1, 10 dan §9.
+
+**Practices & standards**
+
+- Pemeriksaan berlapis atas graf dan artefak.
+
+**Links**
+
+- [Apple · Bundle.bundleIdentifier](https://developer.apple.com/documentation/foundation/bundle/bundleidentifier) · Identitas berasal dari CFBundleIdentifier pada properti bundle.
+
+Rujukan Apple memberi konteks macOS. Dukungan Blood Native UI tetap memerlukan pembuktian G00.

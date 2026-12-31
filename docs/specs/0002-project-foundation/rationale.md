@@ -12,7 +12,7 @@ Satu pengembang memelihara shell desktop luring. Belum ada namespace penerbit at
 
 ### Option 1: Dua titik masuk yang memilih penyedia saat build
 
-Dua target Blood lokal memakai modul inti dan host UI yang sama.
+Dua target Blood lokal memakai modul inti dan host UI yang sama. (basis: PRD §2, 3, 7.5, 8.1 dan Injeksi dependensi pada saat build)
 
 **Pros**
 
@@ -24,7 +24,7 @@ Dua target Blood lokal memakai modul inti dan host UI yang sama.
 
 ### Option 2: Satu titik masuk dengan pemilihan sumber saat kompilasi
 
-Gunakan daftar berkas berbeda untuk tiap build, tetap dengan inti Blood yang sama.
+Gunakan daftar berkas berbeda untuk tiap build, tetap dengan inti Blood yang sama. (basis: alternatif desain untuk PRD §2, 3, 7.5, 8.1)
 
 **Pros**
 
@@ -37,3 +37,20 @@ Gunakan daftar berkas berbeda untuk tiap build, tetap dengan inti Blood yang sam
 ## Rationale
 
 Graf eksplisit memudahkan pembuktian AC-10. Membuang simbol saat optimasi saja tidak menjamin aset maupun dependensi transitif hilang.
+
+## References
+
+**Project sources**
+
+- [Blood Workspace Shell PRD v1.1](../../../plan/workpaces.md) §2, 3, 7.5, 8.1 dan §9.
+
+**Practices & standards**
+
+- Injeksi dependensi pada saat build.
+
+**Links**
+
+- [Apple · Bundle.bundleIdentifier](https://developer.apple.com/documentation/foundation/bundle/bundleidentifier) · Identitas berasal dari CFBundleIdentifier pada properti bundle.
+- [Apple · MacOS Library Directory Details](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/MacOSXDirectories/MacOSXDirectories.html) · Panduan arsip Apple untuk lokasi Application Support pengguna dan pemisahan sumber daya bundle.
+
+Rujukan Apple memberi konteks macOS. Dukungan Blood Native UI tetap memerlukan pembuktian G00.

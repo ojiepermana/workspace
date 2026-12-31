@@ -46,7 +46,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 
 ## Decision
 
-**Chosen option**: Option 1: Satu penyedia generik dan referensi sesi buram.
+**Chosen option**: Option 1: Satu penyedia generik dan referensi sesi buram. (basis: PRD §4.4, 5.1, 7.1, 7.2, 7.3, 7.4, 9.2)
 
 ContentHost menyediakan jalur tunggal untuk buka, aktifkan, jeda dan lepas. Hanya U memasang satu ViewProvider generik dengan field teks dan penghitung. A, B dan C adalah data masukan.
 
@@ -77,7 +77,7 @@ Semua alat injeksi dan penghitung terperinci khusus U. Tidak ada jalur aktivasi 
 1. Rekam identitas dan checksum binary U, revisi sumber inti, PID, waktu mulai, build dan lingkungan. Pastikan inspeksi MiniDock, Navigator dan ContentHost bebas literal ID, field bisnis dan cabang per aplikasi.
 2. Sesudah build, buka `uji-a` dan `uji-b`. Isi nilai uji berbeda. Di proses itu hasilkan C dengan awalan `uji-` dan sufiks acak nonkosong dari huruf kecil ASCII dan angka. Jika berbenturan buat ulang. Rekam ID aktual dan waktu pembuatannya. Jangan mengubah berkas, rebuild atau restart.
 3. Tambah C lewat snapshot lengkap lebih baru dalam memori. Buktikan tidak ada sesi baru sebelum dipilih. Buka dengan keyboard, edit dan simpan focus key logis field. Pindah ke A kemudian B.
-4. Ubah nama dan urutan C ketika tersembunyi. Kembali dengan keyboard. Periksa SessionId C sama, fokus field pulih dan nilai A, B, C masing masing cocok dengan pembanding dalam memori.
+4. Ubah nama dan urutan C ketika tersembunyi. Kembali dengan keyboard. Periksa SessionId C sama, fokus field pulih dan nilai A, B dan C cocok dengan pembanding dalam memori.
 5. Hapus C saat aktif. Harapkan satu release C, Home Ready berjumlah dua tanpa pilihan otomatis, A dan B tetap hidup. Rekam hasil perbandingan, urutan revisi, penghitung, PID dan checksum akhir. Perubahan inti, proses atau binary membatalkan bukti.
 
 ### Regresi siklus

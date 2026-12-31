@@ -44,7 +44,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 
 ### Option 1: Frame normal terakhir dan flush sebelum pelepasan
 
-Perbarui sampel normal saat stabil, satukan penulisan beruntun dan tahan terminasi.
+Perbarui sampel normal saat stabil, satukan penulisan beruntun dan tahan terminasi. (basis: PRD §4.2, 4.3, 7.5 dan Penggabungan event dan flush tertunda)
 
 **Pros**
 
@@ -56,7 +56,7 @@ Perbarui sampel normal saat stabil, satukan penulisan beruntun dan tahan termina
 
 ### Option 2: Sampel berkala saat jendela terlihat
 
-Periksa posisi pada interval dan ambil sampel akhir saat diminta keluar.
+Periksa posisi pada interval dan ambil sampel akhir saat diminta keluar. (basis: alternatif desain untuk PRD §4.2, 4.3, 7.5)
 
 **Pros**
 
@@ -68,7 +68,7 @@ Periksa posisi pada interval dan ambil sampel akhir saat diminta keluar.
 
 ## Decision
 
-**Chosen option**: Option 1: Frame normal terakhir dan flush sebelum pelepasan.
+**Chosen option**: Option 1: Frame normal terakhir dan flush sebelum pelepasan. (basis: PRD §4.2, 4.3, 7.5, Apple NSWindow.screen, Apple NSScreen.visibleFrame)
 
 Shell membaca frame, Preferences memvalidasi dan menyimpannya. Satu prosedur keluar memegang keputusan akhir. Sinyal native mengikuti G00.
 
@@ -142,3 +142,20 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 ## Follow-up
 
 - [ ] Kalibrasi interval setelah pengukuran write dan ulangi kegagalan dengan sesi hidup di S15.
+
+## References
+
+**Project sources**
+
+- [Blood Workspace Shell PRD v1.1](../../plan/workpaces.md) §4.2, 4.3, 7.5 dan §9.
+
+**Practices & standards**
+
+- Penggabungan event dan flush tertunda.
+
+**Links**
+
+- [Apple · NSWindow.screen](https://developer.apple.com/documentation/appkit/nswindow/screen) · Layar yang memuat sebagian besar jendela dapat tidak tersedia saat jendela sepenuhnya di luar layar.
+- [Apple · NSScreen.visibleFrame](https://developer.apple.com/documentation/appkit/nsscreen/visibleframe) · Periksa kembali area terlihat saat konfigurasi berubah, termasuk ruang Dock dan menu.
+
+Rujukan Apple memberi konteks macOS. Dukungan Blood Native UI tetap memerlukan pembuktian G00.

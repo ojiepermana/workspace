@@ -4,7 +4,7 @@
 
 ## Context
 
-PRD §3.1 mensyaratkan pembuktian di Mac. Workspace belum berisi sumber aplikasi, manifest, AGENTS.md atau riwayat Git. Satu pengembang dengan Codex perlu memisahkan ketergantungan build dari operasi luring.
+PRD §3.1 mensyaratkan pembuktian di Mac. Pada pemeriksaan awal, workspace belum berisi sumber aplikasi, manifest, AGENTS.md atau riwayat Git. Satu pengembang dengan Codex perlu memisahkan ketergantungan build dari operasi luring.
 
 Sumber yang ditemukan ialah `plan/workpaces.md`, dokumen RTF berjudul Blood Workspace Shell v1.1, 31 Desember 2026. `plan/workspace.prd` tidak ditemukan. Teks dapat dibaca tanpa menulis lewat `textutil -format rtf -convert txt -stdout plan/workpaces.md` dari root. SHA256 awal `b6b31def63d19fb5ef744f47543c3417829fba45d66e1081f22a7a1978d163a5`.
 
@@ -12,7 +12,7 @@ Sumber yang ditemukan ialah `plan/workpaces.md`, dokumen RTF berjudul Blood Work
 
 ### Option 1: Runner dengan kebijakan eksplisit
 
-Blood dan Blood Native UI mengelola satu WindowKind.Standard melalui Runner.next. Uji penyimpanan lokal dan bundle arm64 yang sama.
+Blood dan Blood Native UI mengelola satu WindowKind.Standard melalui Runner.next. Uji penyimpanan lokal dan bundle arm64 yang sama. (basis: PRD §3, 3.1, 4.3, 5.4, 7.5 dan Validasi kemampuan host dengan percobaan kecil)
 
 **Pros**
 
@@ -24,7 +24,7 @@ Blood dan Blood Native UI mengelola satu WindowKind.Standard melalui Runner.next
 
 ### Option 2: Loop langsung melalui ui.Window
 
-Blood mengendalikan satu Window.open dan Window.poll pada host Native UI yang sama. Profil dan bundling tetap lokal.
+Blood mengendalikan satu Window.open dan Window.poll pada host Native UI yang sama. Profil dan bundling tetap lokal. (basis: alternatif desain untuk PRD §3, 3.1, 4.3, 5.4, 7.5)
 
 **Pros**
 
@@ -58,3 +58,21 @@ Tiga aksi tutup memang berakhir sama pada v1. Risiko utamanya adalah waktu pelep
 | share/skill/std.sig 5337 sampai 5353 di toolchain | std.sys.AtomicFile memuat create, temp_path, write_all, abort dan commit_durable_staged | Validasi direktori, batas rename dan kegagalan SyncDir pada S09 |
 
 **Usulan desain**. Nomor urut, gerbang keluar, bentuk penyimpanan dan pilihan loop merupakan keputusan perencanaan. Tidak ada build, prototype atau pengukuran yang dijalankan. Nama konsep internal di spesifikasi berikut tidak menyatakan API Blood.
+
+## References
+
+**Project sources**
+
+- [Blood Workspace Shell PRD v1.1](../../../plan/workpaces.md) §3, 3.1, 4.3, 5.4, 7.5 dan §9.
+- Blood 0.0.23, paket `ui`, `ui.app` dan `std.sig` lokal yang dirinci di atas.
+
+**Practices & standards**
+
+- Validasi kemampuan host dengan percobaan kecil.
+
+**Links**
+
+- [Apple · NSWindow.screen](https://developer.apple.com/documentation/appkit/nswindow/screen) · Layar yang memuat sebagian besar jendela dapat tidak tersedia saat jendela sepenuhnya di luar layar.
+- [Apple · NSScreen.visibleFrame](https://developer.apple.com/documentation/appkit/nsscreen/visibleframe) · Periksa kembali area terlihat saat konfigurasi berubah, termasuk ruang Dock dan menu.
+
+Rujukan Apple memberi konteks macOS. Dukungan Blood Native UI tetap memerlukan pembuktian G00.
