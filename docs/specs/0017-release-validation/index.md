@@ -22,7 +22,7 @@ SH-01 hingga SH-19
 
 **Acceptance criteria**
 
-G10 · paket penerimaan lengkap. Seluruh SH, AC dan §8.1 lulus pada profil yang tepat, pengukuran §8.2 ditinjau dan paket bukti §10 lengkap.
+G10 · paket penerimaan lengkap. Seluruh SH, AC dan §8.1 lulus pada profil yang tepat, pengukuran §8.2 ditinjau dan paket bukti §10 lengkap. Bukti AC-02 tersedia per PID R dan U. Hasil waktu memakai alat yang lolos kalibrasi.
 
 Seluruh kriteria di bawah wajib diuji pada kandidat akhir. R/U memerlukan dua hasil terpisah. Tidak ada pengecualian untuk jalur yang belum tersedia.
 
@@ -103,6 +103,7 @@ R dijalankan tanpa checkout, PoC dan profil pengembangan. Instrumen pengamatan e
 
 **Critical test scenarios**
 
+- AC-02 · Terapkan [RC5](verify.md#rc5) pada R dan U. Simpan delapan jejak menurut profil, PID, pemicu dan cara kembali.
 - AC-10, AC-25 · Uji lingkungan bersih dengan pemantauan upaya jaringan lalu ulangi tanpa jaringan. Periksa juga keterkaitan langsung.
 - AC-11 · Ulangi protokol 0012 pada kandidat U dan inspeksi kode inti. Jangan gunakan ID uji lama sebagai C.
 - AC-23, AC-24, AC-26, AC-28 · Lampirkan tren, penghitung nol, catatan VoiceOver dan tangkapan layar.
@@ -111,9 +112,9 @@ R dijalankan tanpa checkout, PoC dan profil pengembangan. Instrumen pengamatan e
 
 T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebelumnya. Setelah perubahan, ulangi uji tahap terdampak.
 
-1. **T1** · Reproduksi bundle R dan U dari checkout bersih. Periksa kesamaan inti, profil, arsitektur, hasil penautan dan alur mandiri. Simpan bukti §8.1 (AC-01, AC-10, AC-25)
-2. **T2** · Jalankan matriks §9 menurut profil termasuk AC-11 sesudah build. Rekam bukti per kasus dan ulangi pemulihan, retensi dan perangkat §8.1 (AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08, AC-09, AC-11, AC-12, AC-13, AC-14, AC-15, AC-16, AC-17, AC-18, AC-19, AC-20, AC-21, AC-22, AC-23, AC-24, AC-26, AC-27, AC-28)
-3. **T3** · Ukur lima metrik dengan prosedur verify. Pisahkan jam observasi pasif dari waktu analisis. Rekam deviasi, putuskan tindakan dan ulangi setelah koreksi (AC-01, AC-05, AC-19, AC-23, AC-24)
+1. **T1** · Reproduksi bundle R dan U dari checkout bersih. Periksa kesamaan inti, profil, arsitektur, hasil penautan dan alur mandiri. Kalibrasikan pengamat jaringan RC5 dan simpan bukti §8.1 (AC-01, AC-10, AC-25)
+2. **T2** · Jalankan matriks §9 menurut profil termasuk delapan kombinasi AC-02 dan AC-11 sesudah build. Rekam bukti per kasus dan ulangi pemulihan, retensi dan perangkat §8.1 (AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08, AC-09, AC-11, AC-12, AC-13, AC-14, AC-15, AC-16, AC-17, AC-18, AC-19, AC-20, AC-21, AC-22, AC-23, AC-24, AC-26, AC-27, AC-28)
+3. **T3** · Ulangi [kalibrasi RC6](verify.md#rc6) untuk pasangan akhir lalu ukur lima metrik dengan prosedur verify. Pisahkan jam observasi pasif dari waktu analisis. Rekam deviasi, putuskan tindakan dan ulangi setelah koreksi (AC-01, AC-05, AC-19, AC-23, AC-24)
 4. **T4** · Lengkapi petunjuk build, uji, peluncuran bersih dan recovery. Lampirkan gambar Home kosong dan Pengaturan serta dua konfigurasi U berlabel simulasi. Periksa daftar SH, AC, §8 dan kegagalan terbuka sebelum keputusan G10 (AC-01, AC-10, AC-11, AC-20, AC-25, AC-26, AC-28)
 
 ## Consequences

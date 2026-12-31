@@ -22,7 +22,7 @@ SH-04, SH-05, SH-06, SH-07, SH-08, SH-10, SH-13, SH-14, SH-15, SH-17
 
 **Acceptance criteria**
 
-G08a · bukti ID baru dan hitungan sesi. C dapat ditambah, diedit, dipindah dan dihapus pada binary yang sama. Nilai A dan B utuh dan pelepasan tepat sekali.
+G08a · bukti ID baru dan hitungan sesi. C dapat ditambah, diedit, dipindah dan dihapus pada binary yang sama. Nilai A dan B utuh dan pelepasan tepat sekali. Penggerak uji dapat mengganti data saat proses berjalan. Aktivasi lama tidak mengenai pendaftaran baru.
 
 Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengikuti §10.
 
@@ -72,12 +72,25 @@ Hanya ID terdaftar berhak dibuka. Untuk hidden hentikan input, animasi, renderin
 
 Semua alat injeksi dan penghitung terperinci khusus U. Tidak ada jalur aktivasi dalam R. Artefak AC-11 terpisah dari log shell dan tidak merekam ketikan.
 
+### RC4 · Penggerak skenario khusus U
+
+Akar komposisi U memasang penggerak dalam proses. Urutan langkah uji lokal mengantrekan perubahan sumber, pengaturan penyedia atau pelepasan respons secara terpisah di sela tindakan UI. Tunggu kondisi teramati seperti revisi diterima atau fokus tujuan sebelum maju. Bila batas waktu langkah tercapai, tandai langkah gagal dan simpan urutannya. Aktivasi dan edit yang disyaratkan AC tetap melalui input sebenarnya. Penggerak tidak menulis Navigator atau sesi secara langsung.
+
+| Perubahan U | Sasaran dan sumber | Hasil yang diizinkan |
+|---|---|---|
+| Keanggotaan, nama atau urutan | AppSource dalam memori, protokol [0011](../0011-app-source-snapshots/index.md) | Notifikasi dan pembacaan baru. Hanya hasil tepercaya yang mengubah daftar |
+| Bentuk dan aksi | Peta konfigurasi privat ViewProvider per pasangan AppId dan generation setelah registrasi | Default Full. Context menyimpan pilihan sisi, label tambahan, satu kunci aksi dan teks status. Perbarui kontribusi sesi hidup tanpa mengubah revision atau SessionId |
+| Kegagalan pembukaan | Aturan pengujian penyedia per pasangan AppId dan generation, mode normal, satu kali atau berulang | Tolak saat Open yang cocok. Hapus aturan satu kali sesudah dipakai |
+| Penundaan respons | Antrean penggerak dan requestSeq atau token pembukaan asli | Lepas pesan yang sama untuk uji kedaluwarsa. Jangan mengubah token atau meminta hasil baru |
+
+Jika pengaturan ditujukan ke entri yang sudah hilang, abaikan. Selama sesi Inactive, simpan konfigurasi untuk aktivasi berikut tanpa pekerjaan visual. Saat penghapusan, buang konfigurasi dan aturan milik generation lama. Jangan tambahkan field pengujian ke AppDescriptor, profil atau inti. Tidak ada penggerak, kanal eksternal atau sakelar simulasi dalam R.
+
 ### Protokol utama AC-11
 
 1. Rekam identitas dan checksum binary U, revisi sumber inti, PID, waktu mulai, build dan lingkungan. Pastikan inspeksi MiniDock, Navigator dan ContentHost bebas literal ID, field bisnis dan cabang per aplikasi.
 2. Sesudah build, buka `uji-a` dan `uji-b`. Isi nilai uji berbeda. Di proses itu hasilkan C dengan awalan `uji-` dan sufiks acak nonkosong dari huruf kecil ASCII dan angka. Jika berbenturan buat ulang. Rekam ID aktual dan waktu pembuatannya. Jangan mengubah berkas, rebuild atau restart.
-3. Tambah C lewat snapshot lengkap lebih baru dalam memori. Buktikan tidak ada sesi baru sebelum dipilih. Buka dengan keyboard, edit dan simpan focus key logis field. Pindah ke A kemudian B.
-4. Ubah nama dan urutan C ketika tersembunyi. Kembali dengan keyboard. Periksa SessionId C sama, fokus field pulih dan nilai A, B dan C cocok dengan pembanding dalam memori.
+3. Tambah C melalui penggerak RC4. Catat notifikasi, requestSeq dan penerimaan snapshot lengkap lebih baru. Buktikan tidak ada sesi baru sebelum dipilih. Buka dengan keyboard, edit dan simpan focus key logis field. Pindah ke A kemudian B.
+4. Ubah nama dan urutan C ketika tersembunyi melalui pembacaan baru. Pastikan generation C tetap. Kembali dengan keyboard. Periksa SessionId C sama, fokus field pulih dan nilai A, B dan C cocok dengan pembanding dalam memori.
 5. Hapus C saat aktif. Harapkan satu release C, Home Ready berjumlah dua tanpa pilihan otomatis, A dan B tetap hidup. Rekam hasil perbandingan, urutan revisi, penghitung, PID dan checksum akhir. Perubahan inti, proses atau binary membatalkan bukti.
 
 ### Regresi siklus
@@ -114,8 +127,8 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 
 1. **T1** · Pasang penyedia generik U. Tempuh pilih, edit dan pilih ulang. Periksa satu create dan hasil gagal pada uji transisi tanpa sesi parsial. Injeksi penuh menyusul di S14 (AC-05, AC-06, AC-11, AC-27)
 2. **T2** · Sambungkan aktivasi, jeda dan fokus ke Navigator, rel dan jendela. Ulangi matriks panel, keyboard dan visibilitas dengan dua sesi (AC-05, AC-07, AC-08, AC-17, AC-18, AC-19, AC-22, AC-26)
-3. **T3** · Pasang jalur pelepasan bersama, hapus aktif, asal dan tersembunyi. Daftarkan ulang dan kirim event SessionId lama, bandingkan penghitung (AC-07, AC-12, AC-13, AC-18, AC-24)
-4. **T4** · Jalankan protokol C lengkap dan inspeksi tiga komponen inti. Simpan identitas binary serta jejak hasil tanpa konten field (AC-06, AC-11, AC-19)
+3. **T3** · Pasang jalur pelepasan bersama, hapus aktif, asal dan tersembunyi. Daftarkan ulang dan kirim aktivasi ikon generation lama sebelum membuka sesi baru, kemudian kirim event SessionId lama sesudahnya. Periksa penolakan RC2 dan bandingkan penghitung (AC-07, AC-12, AC-13, AC-18, AC-24)
+4. **T4** · Jalankan protokol C lengkap melalui penggerak RC4 dan inspeksi tiga komponen inti. Simpan identitas binary serta jejak hasil tanpa konten field (AC-06, AC-11, AC-19)
 5. **T5** · Ulangi tiga jalur keluar dan uji 1.000 perpindahan setelah pemanasan. Bandingkan tren memori dan jumlah sesi, fokus serta langganan saat daftar dikosongkan (AC-22, AC-23, AC-24)
 
 ## Consequences

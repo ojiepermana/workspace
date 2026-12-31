@@ -22,7 +22,7 @@ Tidak ada scope pendahulu. Mac arm64, dua layar termasuk Retina, VoiceOver, duku
 
 **Acceptance criteria**
 
-G00 · bukti native tersedia. Tersedia hasil per percobaan §3.1, API yang bisa diulang dan versi macOS tertua yang diuji. Perilaku wajib yang gagal menahan keputusan terkait.
+G00 · bukti native tersedia. Tersedia hasil per percobaan §3.1, API yang bisa diulang dan versi macOS tertua yang diuji. Perilaku wajib yang gagal menahan keputusan terkait. Uji gagal simpan dari kondisi minimize juga mengembalikan modal pada jendela yang sama.
 
 S01 menilai kemampuan yang diperlukan AC. Beranda, preferensi nyata dan pengujian sesi berada di scope lanjut. [Protokol G00](verify.md) adalah kriteria lokal.
 
@@ -70,7 +70,7 @@ Seluruh percobaan berikut dijadwalkan untuk sesi development. Tidak ada bukti ke
 
 **Critical test scenarios**
 
-- AC-20, AC-22 · Pada tiap jalur keluar, gagalkan simpan terakhir di percobaan lokal. Dialog harus tetap dapat menerima input dan penutupan hanya sekali.
+- AC-20, AC-22 · Pada tiap jalur keluar, gagalkan simpan terakhir di percobaan lokal. RC1 mencakup Cmd+Q saat jendela diminimalkan. Periksa pemulihan jendela, akses keyboard pada modal, Dock dan penutupan tepat sekali.
 - AC-03, AC-21 · Geser tanpa resize, ubah skala, fullscreen dan lepas monitor. Bandingkan frame normal dengan yang dipulihkan.
 - AC-01, AC-10, AC-26 · Jalankan bundle di luar checkout dan periksa menu serta kontrol tanpa mouse.
 
@@ -79,7 +79,7 @@ Seluruh percobaan berikut dijadwalkan untuk sesi development. Tidak ada bukti ke
 T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebelumnya. Setelah perubahan, ulangi uji tahap terdampak.
 
 1. **T1** · Cocokkan versi, pin paket UI, CLT dan arsitektur. Bangun jendela minimal pada sesi berikut dan buktikan peluncuran mandiri V1 (AC-01, AC-10)
-2. **T2** · Jalankan V2 sampai V3 termasuk penolakan keluar sementara. Bandingkan urutan event dan penghitung pelepasan (AC-20, AC-22)
+2. **T2** · Jalankan V2 sampai V3 termasuk pemulihan modal saat penutupan tertunda dari kondisi minimize. Bandingkan urutan event dan penghitung pelepasan (AC-20, AC-22)
 3. **T3** · Jalankan V4 dengan ukuran normal tercatat dan monitor yang dilepas. Bedakan posisi frame dari ukuran konten (AC-03, AC-21)
 4. **T4** · Verifikasi V5 sampai V6 di Retina dengan VoiceOver. Catat kemampuan host, pintasan dan menu yang dapat dipasang (AC-26)
 5. **T5** · Jika perlu, ulangi matriks melalui opsi 2. Arsipkan keputusan tiap baris, API terpilih, keterbatasan, versi tertua teruji dan instruksi reproduksi. Tinjau ulang estimasi (AC-01, AC-03, AC-10, AC-20, AC-21, AC-22, AC-26)

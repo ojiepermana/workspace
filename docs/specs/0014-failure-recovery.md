@@ -28,7 +28,7 @@ Respons terlambat dapat mengganggu B walau operasi membuka sesi dilakukan sinkro
 
 **Acceptance criteria**
 
-G09a · kegagalan terisolasi. Kandidat rusak tidak membuang sesi, retry sah memulihkan sumber dan hasil lama tidak bisa mengambil alih konteks terbaru.
+G09a · kegagalan terisolasi. Kandidat rusak tidak membuang sesi, retry sah memulihkan sumber dan hasil lama tidak bisa mengambil alih konteks terbaru. Injeksi U hanya memengaruhi permintaan atau pendaftaran yang dituju.
 
 Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengikuti §10.
 
@@ -96,13 +96,13 @@ Setiap hasil melewati pemeriksaan 0004 sebelum memengaruhi toolbar, fokus atau i
 
 **Security model**
 
-Kegagalan sengaja dibangkitkan melalui konfigurasi U di sisi penyedia, tanpa cabang ID di inti. Kontrak terbatas pada error yang dilaporkan, tanpa jaminan isolasi crash native.
+Gunakan [penggerak RC4](0012-generic-sessions/index.md) khusus U. Pada AppSource, ikat kegagalan baca saat permintaan dibuat dan simpan requestSeq asli sampai respons dilepas. Pada ViewProvider, cocokkan aturan dengan AppId dan generation ketika Open dimulai, lalu ikat hasil ke token pembukaan lengkap. Hanya Open yang cocok menghabiskan aturan sekali pakai. Aturan berulang berlaku sampai dinonaktifkan atau pendaftaran dihapus. Retry mendapat token baru. Pendaftaran baru dimulai tanpa aturan lama. AppDescriptor dan inti bebas konfigurasi injeksi. Kontrak terbatas pada error yang dilaporkan, tanpa jaminan isolasi crash native.
 
 **API surface**
 
 | Aksi internal | Masukan | Hasil | Jika gagal |
 | --- | --- | --- | --- |
-| InjectResponse | Urutan, snapshot atau gagal | Perubahan health atau diff sah | Tolak respons lama |
+| InjectResponse | requestSeq asli, snapshot atau gagal | Perubahan health atau diff sah | Tolak respons lama |
 | CompleteOpen | Token dan hasil opsional | Active atau Failed | Lepaskan hasil usang tanpa efek visual |
 | Retry | Kategori dan identitas terkini | Permintaan atau pembukaan baru | Pemilik hilang mengarah ke tujuan valid |
 
@@ -118,14 +118,15 @@ Kegagalan sengaja dibangkitkan melalui konfigurasi U di sisi penyedia, tanpa cab
 
 - AC-14 · A berisi nilai. Kirim parsial sehingga A hilang lalu seluruhnya rusak. Pertahankan revisi dan nilai, pulihkan dengan revisi belum terpakai lalu kosongkan sah dan hitung satu pelepasan.
 - AC-15 · Pasang 7, gagalkan permintaan, retry 7 identik. Pasang 8 lalu kirim gagal lama. Tidak ada sesi baru atau pesan usang.
+- AC-13, AC-27 · Atur kegagalan sekali pada A, buka B lalu A. Hanya A gagal, retry berhasil. Ulangi dengan kegagalan berulang. Hapus dan daftarkan ulang A, lalu verifikasi Open berhasil dan pelepasan respons lama tidak menimpa hasilnya.
 - AC-16, AC-27 · Tunda hasil A sampai B aktif. Pisahkan kasus descriptor sah yang tidak dilayani. Retry saat tetap gagal, lalu kembali dan pilih entri lain.
 
 ## Build plan
 
 T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebelumnya. Setelah perubahan, ulangi uji tahap terdampak.
 
-1. **T1** · Siapkan injeksi respons dan periksa state sesudah tiap langkah kasus parsial, revisi ulang dan gagal terlambat (AC-06, AC-09, AC-14, AC-15, AC-18)
-2. **T2** · Buat penyedia U menolak descriptor valid untuk satu percobaan dan terus menerus. Uji retry sukses, gagal ulang, Beranda dan penghapusan sebelum retry (AC-09, AC-27)
+1. **T1** · Ikat injeksi respons ke requestSeq asli dan periksa state sesudah tiap langkah kasus parsial, revisi ulang dan gagal terlambat (AC-06, AC-09, AC-14, AC-15, AC-18)
+2. **T2** · Buat penyedia U menolak descriptor valid untuk satu percobaan dan terus menerus. Uji isolasi per pendaftaran, retry sukses, gagal ulang, Beranda dan penghapusan sebelum retry (AC-09, AC-13, AC-27)
 3. **T3** · Suntik hasil lama sesudah B memiliki aksi dan fokus. Bandingkan komposisi utuh, penghitung sementara dan event sesi lama sesudah pendaftaran ulang (AC-13, AC-16, AC-19)
 4. **T4** · Gabungkan error sumber dan tampilan ketika status tersembunyi. Pulihkan satu per satu dan pastikan panel tetap di depan (AC-09, AC-14, AC-15, AC-27)
 

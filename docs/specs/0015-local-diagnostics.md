@@ -28,7 +28,7 @@ Ruang log terbatas dan proses harus tetap berjalan jika direktori tidak dapat di
 
 **Acceptance criteria**
 
-G09b · kegagalan simpan aman. Pesan tetap dapat ditindaklanjuti tanpa status. Berkas terakhir aman, retensi terbatas dan gangguan log tidak menghentikan shell.
+G09b · kegagalan simpan aman. Pesan tetap dapat ditindaklanjuti tanpa status. Berkas terakhir aman, retensi terbatas dan gangguan log tidak menghentikan shell. Modal tetap terjangkau dari Dock dan retry tidak merusak cadangan terakhir.
 
 Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengikuti §10.
 
@@ -110,7 +110,7 @@ Tanpa pengecualian untuk isi pengguna. Bukti uji sintetis AC-11 disimpan terpisa
 **Critical test scenarios**
 
 - AC-09, AC-20, AC-27 · Paksa sumber dan simpan gagal bersamaan. Pemulihan sumber tidak menghilangkan “Perubahan belum tersimpan”.
-- AC-20, AC-22, AC-24 · Keluar setelah gagal rename, retry sukses atau Keluar Tanpa Menyimpan. Verifikasi urutan pelepasan dengan dua sesi.
+- AC-20, AC-22, AC-24 · Keluar setelah gagal rename, retry sukses atau Keluar Tanpa Menyimpan. Ulangi setelah minimize dan Cmd+Q dengan dua sesi. Cocokkan handle modal, fokus keyboard setelah Dock dan urutan release. Pada kegagalan SyncDir berulang, bandingkan hash backup melintasi relaunch.
 - AC-25 · Uji 7 hari dan sesaat sesudahnya, tepat 5 MB dan lebih satu byte, gagal tulis log serta batas antarprofil. Buka R tanpa profil pengembangan.
 
 ## Build plan
@@ -119,7 +119,7 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 
 1. **T1** · Rutekan lima kategori ke area pesan dan log. Periksa pesan independen melalui keyboard saat bilah tersembunyi (AC-09, AC-20, AC-27)
 2. **T2** · Pasang filter field, rotasi dan retensi per profil. Gunakan data sintetis di batas waktu serta ukuran, direktori gagal tulis dan cek ketiadaan isi terlarang (AC-09, AC-25)
-3. **T3** · Suntik gagal penggantian berkas U. Periksa berkas lama, nilai di memori, retry dan relaunch. Ulangi dua pilihan keluar dengan sesi aktif dan tersembunyi (AC-20, AC-22, AC-24)
+3. **T3** · Suntik gagal penggantian berkas U. Periksa berkas lama, nilai di memori, retry dan relaunch. Ulangi dua pilihan keluar dengan sesi aktif dan tersembunyi. Uji RC1 dari [0005](0005-window-lifecycle.md) bersama RC3 dari [0009](0009-local-preferences/index.md) dan pisahkan hasil gagal rename dari gagal SyncDir (AC-20, AC-22, AC-24)
 4. **T4** · Uji pemulihan kategori bersilang melalui masukan sintetis jika S14 belum tersedia dan periksa isolasi profil. Ulangi pada jalur nyata saat S16. Periksa log tidak memicu permintaan jaringan (AC-09, AC-20, AC-25, AC-27)
 
 ## Consequences

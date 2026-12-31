@@ -10,15 +10,15 @@
 
 Hubungkan satu jendela native dengan perintah proses, geometri normal dan izin input. Penyimpanan menyusul.
 
-**Done when:** Buka ulang, Dock, hide, minimize, fullscreen, sleep dan wake menjaga konteks. Ketiga aksi keluar melalui satu prosedur.
+**Done when:** Buka ulang, Dock, hide, minimize, fullscreen, sleep dan wake menjaga konteks. Ketiga aksi keluar melalui satu prosedur. Saat keluar menunggu keputusan, Dock dapat memfokuskan modal di jendela yang sama.
 
 S05 · PRD §3.1, 4.3, 5.1, 7.5 · Wajib S04  
-SH-01, SH-06, SH-09, SH-17 · AC-01, AC-03, AC-19, AC-21, AC-22
+SH-01, SH-06, SH-09, SH-17 · AC-01, AC-03, AC-19, AC-20, AC-21, AC-22
 
 - [x] Design it (spec): `/architect Siklus jendela tunggal`
 - [ ] Build it: `/develop Siklus jendela tunggal`
    - [ ] Satu jendela dan izin interaksi (AC-01, AC-19, AC-22)
-   - [ ] Frame normal dan keluar sekali (AC-03, AC-21, AC-22)
+   - [ ] Frame normal, modal terjangkau dan keluar sekali (AC-03, AC-20, AC-21, AC-22)
 - [ ] Verify it: `/check verify Siklus jendela tunggal`
 - [ ] Test it: `/test Siklus jendela tunggal`
 
@@ -52,7 +52,7 @@ Spec [0006](../specs/0006-visual-controls.md)
 
 Hubungkan sumber kosong rilis ke MiniDock, toolbar, ContentHost dan status. Gunakan Navigator untuk perjalanan pertama dari dua pemicu hingga kembali.
 
-**Done when:** Profil baru membuka Workspace kosong secara luring. Kedua pemicu menampilkan pesan yang sama dan mengembalikan fokus asal.
+**Done when:** Profil baru membuka Workspace kosong secara luring. Kedua pemicu menampilkan pesan yang sama dan mengembalikan fokus asal. Kedua jalur bebas upaya jaringan pada R dan U.
 
 S07 · PRD §2, 4.1, 4.4, 5.1, 5.2, 7.3 · Wajib S05, S06  
 SH-02, SH-03, SH-05, SH-10, SH-12, SH-16, SH-18 · AC-01, AC-02, AC-04, AC-17, AC-18, AC-25, AC-26
@@ -60,7 +60,7 @@ SH-02, SH-03, SH-05, SH-10, SH-12, SH-16, SH-18 · AC-01, AC-02, AC-04, AC-17, A
 - [x] Design it (spec): `/architect Beranda kosong dan Tambah Aplikasi`
 - [ ] Build it: `/develop Beranda kosong dan Tambah Aplikasi`
    - [ ] Beranda lokal melalui inti bersama (AC-01, AC-04, AC-18, AC-25, AC-26)
-   - [ ] Panel dari kedua pemicu dan kembali (AC-02, AC-17, AC-26)
+   - [ ] Panel dari kedua pemicu dan kembali tanpa jaringan pada R dan U (AC-02, AC-17, AC-26)
 - [ ] Verify it: `/check verify Beranda kosong dan Tambah Aplikasi`
 - [ ] Test it: `/test Beranda kosong dan Tambah Aplikasi`
 
@@ -74,14 +74,14 @@ Spec [0007](../specs/0007-empty-home.md)
 
 Lengkapi panel Pengaturan, menu lokal, prioritas input dan fokus. Perubahan bilah status berlaku langsung dalam sesi.
 
-**Done when:** Satu panel dapat diganti dan ditutup sekali. Menu dan pintasan menjalankan aksi yang sama. Kontrol tersembunyi tidak menerima input.
+**Done when:** Satu panel dapat diganti dan ditutup sekali. Menu dan pintasan menjalankan aksi yang sama. Kontrol tersembunyi tidak menerima input. Aktivasi yang berasal dari pendaftaran lama tidak dapat membuka kembali ID yang sama.
 
 S08 · PRD §4.1, 4.2, 4.3, 4.4, 5.4, 7.1 · Wajib S07  
-SH-01, SH-05, SH-06, SH-10, SH-16, SH-18 · AC-02, AC-03, AC-05, AC-07, AC-17, AC-19, AC-22, AC-26, AC-28
+SH-01, SH-05, SH-06, SH-10, SH-15, SH-16, SH-18 · AC-02, AC-03, AC-05, AC-07, AC-13, AC-17, AC-19, AC-22, AC-26, AC-28
 
 - [x] Design it (spec): `/architect Navigasi, menu dan fokus`
 - [ ] Build it: `/develop Navigasi, menu dan fokus`
-   - [ ] Panel dan asal tunggal (AC-02, AC-03, AC-05, AC-07, AC-17, AC-28)
+   - [ ] Panel, asal tunggal dan penolakan klik usang (AC-02, AC-03, AC-05, AC-07, AC-13, AC-17, AC-28)
    - [ ] Menu native serta perute input (AC-02, AC-17, AC-19, AC-22, AC-26, AC-28)
 - [ ] Verify it: `/check verify Navigasi, menu dan fokus`
 - [ ] Test it: `/test Navigasi, menu dan fokus`

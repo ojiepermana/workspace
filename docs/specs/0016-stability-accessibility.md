@@ -28,7 +28,7 @@ Pengukuran memori tanpa pemanasan dan jumlah sesi awal tidak dapat dibandingkan.
 
 **Acceptance criteria**
 
-G09c · siap validasi rilis. Sesudah 1.000 perpindahan hanya dua sesi pernah dibuat. Setelah penghapusan seluruh referensi sesi nol. Alur utama dapat diselesaikan tanpa mouse.
+G09c · siap validasi rilis. Sesudah 1.000 perpindahan hanya dua sesi pernah dibuat. Setelah penghapusan seluruh referensi sesi nol. Alur utama dapat diselesaikan tanpa mouse. Sebelum G09c, kalibrasi membedakan frame terlihat dari input yang sudah diterima.
 
 Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengikuti §10.
 
@@ -98,6 +98,10 @@ Tepat dua create sampai pengosongan. Tidak ada pertumbuhan resource berkelanjuta
 
 Penghitung berada di U. R diperiksa secara eksternal. Gunakan data sintetis dan tangkapan layar U berlabel simulasi.
 
+**RC6 · Prasyarat pengukuran**
+
+Sebelum G09c, uji [protokol pengukuran 0017](0017-release-validation/verify.md#rc6) pada pasangan R dan U. Rekam waktu mulai, frame yang benar-benar terlihat, dan konfirmasi input pada tujuan yang sesuai. Amati R dari luar. Gunakan kontrol U terpisah untuk memisahkan dua kejadian terakhir. Cocokkan PID dengan sampel CPU dan physical footprint. Lampirkan jejak, ketelitian waktu dan hasil kontrol. Jika kejadian tidak dapat dibedakan, tahan G09c dan perbaiki cara ukur. Jalankan kembali kalibrasi pada kandidat G10.
+
 **Matriks perangkat**
 
 Uji Retina, minimum, fullscreen, perubahan monitor, sleep, wake, pergantian tema dan Reduce Motion. Pada tiap profil telusuri Home, lima menu, panel, tindakan pemulihan dan, bila tersedia, daftar serta field. Ulangi dengan Tab dua arah, Enter, Spasi, Cmd+, dan Esc. Bandingkan nama, peran, pilihan, pesan kesalahan, urutan dan fokus terlihat. Pastikan tidak ada kontrol wajib terpotong, fokus pada node hilang atau akses ke tampilan lama. Periksa konsistensi saat hide dan minimize.
@@ -114,7 +118,7 @@ Uji Retina, minimum, fullscreen, perubahan monitor, sleep, wake, pergantian tema
 | Aksi | Nilai keluaran | Sumber |
 | --- | --- | --- |
 | Hitung | Jumlah hidup dan selisih pelepasan | Ledger per SessionId dan hitungan independen referensi ContentHost |
-| Profil | Tren setelah pemanasan | Pembacaan physical footprint awal, tiap 100 perpindahan dan akhir |
+| Profil | Tren setelah pemanasan | Pembacaan physical footprint proses dari pengamat macOS per PID pada awal, tiap 100 perpindahan dan akhir |
 | Nilai akses | Urutan dan keterbacaan | Observasi VoiceOver, screenshot dan jejak keyboard |
 
 **Critical test scenarios**
@@ -128,8 +132,8 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 
 1. **T1** · Kalibrasi ledger dengan AC-11 dan penghapusan tersembunyi. Mulai profil baru dua sesi dan ambil baseline sesudah pemanasan (AC-11, AC-12, AC-19, AC-23)
 2. **T2** · Jalankan 1.000 pergantian dan catat sampel. Kosongkan sah lalu keluar. Cocokkan hitungan dan jejak visual (AC-19, AC-23, AC-24)
-3. **T3** · Jalankan matriks perangkat R dan U, termasuk kegagalan lintas kategori S14 serta S15. Khusus U, uji kedua layout dan daftar 100 entri. Rekam hasil aksesibilitas dan geometri (AC-08, AC-22, AC-26, AC-28)
-4. **T4** · Reproduksi penyimpangan, perbaiki pada pemilik terkait dan ulangi rangkaian terdampak sebelum G09c (AC-19, AC-23, AC-24, AC-26)
+3. **T3** · Kalibrasikan pengamatan RC6. Jalankan matriks perangkat R dan U, termasuk kegagalan lintas kategori S14 serta S15. Khusus U, uji kedua layout dan daftar 100 entri. Rekam hasil aksesibilitas dan geometri (AC-08, AC-22, AC-26, AC-28)
+4. **T4** · Reproduksi penyimpangan, perbaiki pada pemilik terkait dan ulangi rangkaian terdampak termasuk kontrol kalibrasi sebelum G09c (AC-19, AC-23, AC-24, AC-26)
 
 ## Consequences
 

@@ -8,7 +8,7 @@
 Hubungkan daftar uji dalam memori ke empat keadaan Beranda dan rel berdasarkan ID. Pertahankan daftar terakhir saat pembaruan bermasalah.
 
 [S11](../../scope/integration.md#s11) · FEATURE · Tracer Bullet · Beta · [PRD v1.1](../../../plan/workpaces.md) §4.1, 5.2, 7.2, 7.3  
-SH-02, SH-03, SH-04, SH-07, SH-08, SH-10, SH-11, SH-15
+SH-02, SH-03, SH-04, SH-07, SH-08, SH-10, SH-11, SH-13, SH-15
 
 **Dependencies**
 
@@ -22,7 +22,7 @@ SH-02, SH-03, SH-04, SH-07, SH-08, SH-10, SH-11, SH-15
 
 **Acceptance criteria**
 
-G07 · daftar dinamis tepercaya. Revisi, duplikasi, urutan, ikon dan jumlah benar. Keyboard menjangkau 100 entri dan perubahan daftar tidak membuka sesi.
+G07 · daftar dinamis tepercaya. Revisi, duplikasi, urutan, ikon dan jumlah benar. Keyboard menjangkau 100 entri dan perubahan daftar tidak membuka sesi. Setiap perubahan sumber U meminta pembacaan baru melalui jalur yang sama dengan startup dan retry.
 
 Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengikuti §10.
 
@@ -32,6 +32,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 | AC-06 | U | ID valid pertama menang, ikon memakai inisial bila perlu, nama sama dapat dibedakan. Pilihan dan nilai mengikuti ID, revisi lama diabaikan. |
 | AC-08 | U | Semua entri terjangkau dengan keyboard. Fokus terlihat dan pindah sesuai §5.2 tanpa mengubah pilihan aktif. + dan roda gigi tetap tersedia. |
 | AC-09 | U | Tampil kondisi gagal atau daftar tepercaya sesuai §4.1. Coba Lagi dapat memulihkan sumber dan tampilan. Preferensi rusak memakai default. |
+| AC-11 | U | Tanpa restart, rebuild atau perubahan inti, C mempertahankan nilai dan fokus logisnya sampai dihapus. Nilai A dan B tidak terpengaruh. Beranda kembali dengan A dan B. Catat ID C dan identitas binary sebagai bukti. |
 | AC-14 | U | Dua hasil rusak tidak memajukan revisi atau membuang nilai A. Pemulihan berhasil. Hanya daftar kosong sah yang melepas A tepat sekali. |
 | AC-15 | U | Pesan gagal hilang tanpa membuat ulang sesi. Kegagalan lama tidak menimpa keberhasilan revisi 8. |
 | AC-18 | U | Beranda pertama berstatus Ready, meminta pengguna memilih aplikasi dan menunjukkan jumlah 1 tanpa memilih B. Setelah B hilang muncul Beranda kosong. |
@@ -65,6 +66,12 @@ Health sumber terpisah dari revisi. Bandingkan isi kanonik terurut termasuk nama
 
 Hanya U boleh menahan, mengganti dan merusak respons. Tolak referensi URL atau executable. Tidak ada pembacaan sumber jaringan atau registry.
 
+### RC4 · Pemicu pembacaan dalam proses
+
+Pada startup shell meminta hasil pertama. Saat data berubah, penggerak skenario U memutakhirkan daftar sumber di memori, lalu AppSource memberi satu notifikasi perubahan kepada shell melalui antrean lokal. Notifikasi tidak membawa daftar yang dapat langsung diterapkan. Shell meminta pembacaan baru. Gunakan jalur yang sama untuk startup, perubahan dan Coba Lagi. Setiap pemicu mengalokasikan requestSeq baru, menggantikan permintaan aktif dan membatalkan timeout lama. Hasil sukses tidak memicu pembacaan lain dengan sendirinya. R tidak memasang penggerak dan sumber kosongnya tidak menerbitkan notifikasi perubahan.
+
+Saat pembacaan dimulai, ikat hasil dan revisi sumber pada requestSeq tersebut. Penggerak U dapat menahan atau melepaskan respons bernomor itu tanpa membuat permintaan baru. Hasil yang ditahan tetap mewakili data awalnya sekalipun sumber berubah. Bedakan penahanan dari perubahan data. Hentikan langganan dan batalkan pengiriman saat keluar. Tata letak dan injeksi kegagalan pembukaan berada di sisi penyedia U sesuai [0012](../0012-generic-sessions/index.md).
+
 ### Keputusan satu respons
 
 | Urutan | Kondisi | Hasil |
@@ -81,13 +88,13 @@ ID baru menjadi Registered tanpa sesi. Rename dan reorder memperbarui judul akti
 
 ### MiniDock
 
-Satu ikon per ID sesuai urutan. Jika ada entri, tampilkan separator. Untuk daftar pendek tempatkan + sesudah ikon terakhir. Saat meluap hanya area ikon bergulir. + tetap tepat di bawah area tersebut dan Pengaturan di dasar rel. Gunakan tooltip dan nama aksesibilitas, sertakan ID untuk nama sama. Fokus mengikuti ID sewaktu reorder. Gulir sekadar menampakkan target. Bila ikon berfokus hilang, pilih penerus yang bertahan dalam urutan lama, lalu pendahulu, lalu +, tanpa aktivasi. Bila fokus semula di konten yang hilang gunakan fallback tujuan 0008. Jaga fokus panel ketika asal dihapus.
+Satu ikon per ID sesuai urutan. Ikat setiap aktivasi ke AppId dan generation dari Entry yang dirender menurut RC2 di [0004](../0004-shell-domain-contracts/index.md). Jika ada entri, tampilkan separator. Untuk daftar pendek tempatkan + sesudah ikon terakhir. Saat meluap hanya area ikon bergulir. + tetap tepat di bawah area tersebut dan Pengaturan di dasar rel. Gunakan tooltip dan nama aksesibilitas, sertakan ID untuk nama sama. Fokus mengikuti ID sewaktu reorder. Gulir sekadar menampakkan target. Bila ikon berfokus hilang, pilih penerus yang bertahan dalam urutan lama, lalu pendahulu, lalu +, tanpa aktivasi. Bila fokus semula di konten yang hilang gunakan fallback tujuan 0008. Jaga fokus panel ketika asal dihapus.
 
 **API surface**
 
 | Aksi internal | Masukan | Hasil | Jika gagal |
 | --- | --- | --- | --- |
-| Read atau Retry | requestSeq baru | Hasil terikat ke permintaan | Timeout atau kegagalan memicu retry manual |
+| Read | Startup, notifikasi perubahan atau retry, requestSeq baru | Hasil terikat ke permintaan | Timeout atau kegagalan memicu retry manual |
 | Reconcile | Respons, trusted dan state lama | Keputusan dan diff terurut | Kandidat tidak tepercaya ditolak seluruhnya |
 | RenderDock | Metadata sah, fokus, pilihan dan ruang | Ikon serta scroll | Aset hilang memakai inisial |
 
@@ -95,12 +102,14 @@ Satu ikon per ID sesuai urutan. Jika ada entri, tampilkan separator. Untuk dafta
 
 | Aksi | Nilai keluaran | Sumber |
 | --- | --- | --- |
+| Mulai permintaan | requestSeq, snapshot atau kegagalan terikat | Penghitung shell dan keadaan sumber saat permintaan dimulai |
 | Baca | Loading, Error atau pemberitahuan | Keberadaan trusted, hasil dan urutan permintaan |
 | Terapkan | Jumlah, urutan, penghapusan dan judul | Selisih AppId dan metadata dua snapshot tepercaya |
 | Fokus | Target berikut dan offset | Urutan lama, ID yang bertahan, posisi baru dan tinggi area ikon |
 
 **Critical test scenarios**
 
+- AC-04, AC-11, AC-15 · Setelah sukses, ubah data U termasuk penambahan C pascabuild. Cocokkan satu notifikasi dengan satu pembacaan baru. Lepas respons lama setelah hasil terbaru. Pastikan tidak ada pembacaan berulang, perubahan trusted oleh pesan lama atau restart.
 - AC-04, AC-18 · Tahan hasil lalu kirim kosong, A, A+B. Harapkan 0, 1, 2 tanpa pembukaan otomatis. Ulangi penghapusan aktif pada S12.
 - AC-06, AC-08, AC-26 · Uji 0, 1, 8, 30 dan 100 pada minimum. Duplikat, nama sama, ikon gagal, scroll, reorder dan hapus fokus nonaktif.
 - AC-09, AC-14, AC-15 · Kirim parsial dan korup total, perbaiki revisi sama yang belum terpakai, uji revisi sama berbeda isi dan hasil lama.
@@ -109,7 +118,7 @@ Satu ikon per ID sesuai urutan. Jika ada entri, tampilkan separator. Untuk dafta
 
 T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebelumnya. Setelah perubahan, ulangi uji tahap terdampak.
 
-1. **T1** · Hubungkan U ke kontrak pembacaan dengan penahanan dan timeout terkontrol. Periksa Loading, retry dan urutan jumlah (AC-04, AC-09)
+1. **T1** · Hubungkan U ke kontrak pembacaan dengan penahanan dan timeout terkontrol. Uji pemicu RC4, Loading, retry, urutan jumlah dan ID baru melalui satu jalur (AC-04, AC-09, AC-11)
 2. **T2** · Terapkan tabel keputusan dengan uji kandidat termasuk duplikat cacat dan hasil lama. Bandingkan trusted dan health sebelum dan sesudah (AC-06, AC-14, AC-15)
 3. **T3** · Komit diff ke Navigator dan Beranda dalam satu putaran. Periksa judul, jumlah dan ketiadaan pemilihan otomatis (AC-04, AC-06, AC-18)
 4. **T4** · Lengkapi rel bergulir, inisial dan nama aksesibel. Rekam setiap ukuran daftar, pemulihan fokus dan posisi kontrol tetap (AC-06, AC-08, AC-26)

@@ -28,7 +28,7 @@ Beranda merupakan tujuan yang tetap tersedia setelah penghapusan terakhir.
 
 **Acceptance criteria**
 
-G04b · perjalanan kosong lengkap. Profil baru membuka Workspace kosong secara luring. Kedua pemicu menampilkan pesan yang sama dan mengembalikan fokus asal.
+G04b · perjalanan kosong lengkap. Profil baru membuka Workspace kosong secara luring. Kedua pemicu menampilkan pesan yang sama dan mengembalikan fokus asal. Kedua jalur bebas upaya jaringan pada R dan U.
 
 Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengikuti §10.
 
@@ -125,7 +125,7 @@ Pada kegagalan pembaruan dengan trusted, pertahankan proyeksi dan sediakan pembe
 **Critical test scenarios**
 
 - AC-01, AC-25 · Profil baru luring langsung Empty, tanpa Loading sesaat. Pantau juga upaya jaringan saat koneksi tersedia.
-- AC-02, AC-17, AC-26 · Ulangi kedua pemicu untuk kedua cara menutup. Periksa fokus dengan Tab dan VoiceOver.
+- AC-02, AC-17, AC-26 · Ulangi kedua pemicu untuk kedua cara menutup. Periksa fokus dengan Tab dan VoiceOver. Ikuti [RC5 di 0017](0017-release-validation/verify.md#rc5) pada PID R dan U terpisah. Untuk tiap kombinasi, buktikan nol upaya jaringan dari sebelum aktivasi sampai fokus kembali.
 
 ## Build plan
 
@@ -133,7 +133,7 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 
 1. **T1** · Pasang sumber kosong serta proyeksi empat keadaan. Uji tabel input murni, lalu amati R tanpa kedipan Loading (AC-01, AC-04, AC-18)
 2. **T2** · Hubungkan rel, toolbar, konten dan status. Buka bundle di luar checkout pada minimum dan periksa ketiadaan ikon, separator dan jaringan (AC-01, AC-25, AC-26)
-3. **T3** · Sambungkan dua pemicu AddApps pada Navigator. Bandingkan pesan dan fokus sesudah empat kombinasi buka dan tutup pada R serta U (AC-02, AC-17, AC-26)
+3. **T3** · Sambungkan dua pemicu AddApps pada Navigator. Bandingkan pesan dan fokus sesudah empat kombinasi buka dan tutup per profil. Rekam pengamatan jaringan terkalibrasi untuk R serta U (AC-02, AC-17, AC-26)
 
 ## Consequences
 

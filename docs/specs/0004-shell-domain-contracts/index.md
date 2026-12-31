@@ -22,7 +22,7 @@ SH-02, SH-03, SH-04, SH-05, SH-06, SH-07, SH-08, SH-09, SH-11, SH-13, SH-14, SH-
 
 **Acceptance criteria**
 
-G02 · kontrak tunggal stabil. Aturan identitas dan transisi menolak peristiwa usang dan melindungi sesi pada daftar tidak tepercaya.
+G02 · kontrak tunggal stabil. Aturan identitas dan transisi menolak peristiwa usang dan melindungi sesi pada daftar tidak tepercaya. Klik lama dan aksi dari susunan yang sudah diganti ditolak sebelum state berubah.
 
 Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengikuti §10.
 
@@ -78,6 +78,7 @@ Shell memproses transisi secara serial. Efek baru masuk kembali lewat pesan beri
 | Destination | Home atau App(AppId), ditambah panel opsional AddApps atau Settings | Navigator memiliki primary, panel, asal dan fokus asal opsional serta selectionSeq. Identitas panel terpisah dari AppId |
 | SessionId | Identitas unik baru per pembukaan sukses, tidak digunakan ulang dalam proses | Per Entry 0..1 hidup. ContentHost memiliki pemetaan ID ke referensi. ViewProvider U memiliki nilai, kontrol dan resource sesi |
 | ViewId | Opsional dan lokal di dalam sesi | Tidak dibutuhkan di v1. Tidak menjadi tujuan global, ikon, dokumen atau koneksi |
+| mountSeq | Nomor pemasangan kontribusi aktif, unik selama proses dan tidak disimpan ke disk | ContentHost menerbitkan nomor baru saat memasang atau mengganti kontribusi, termasuk di dalam SessionId yang sama |
 | FocusKey | Area, identitas kontrol stabil dan SessionId untuk kontrol sesi atau AppId beserta generation untuk ikon | Shell memiliki fokus aktual. Navigator menyimpan kunci logis per tujuan dan asal. Tanpa pointer UI persisten |
 | Preferences | Versi wajib, visibilitas wajib, persegi normal pt opsional | 0..1 berkas aktif per profil. Hanya Preferences menulisnya sesuai 0009 |
 
@@ -89,15 +90,22 @@ Shell memproses transisi secara serial. Efek baru masuk kembali lewat pesan beri
 - Registered → Opening → Active atau Failed. Active ↔ Inactive bila ditutup panel atau berpindah. Failed → Opening hanya melalui retry sah. Pembukaan yang dibatalkan kembali Registered jika entri masih hidup. Perwakilan visual Failed menerima aksi pemulihan shell saja. Penghapusan sah atau keluar membawa keadaan apa pun ke Disposed yang terminal. Hanya Active dan Inactive menghitung sesi hidup. Visibilitas jendela gerbang terpisah.
 - Shell memvalidasi masukan, membentuk kandidat, mencabut rute lama, menyelesaikan perubahan entri, menghitung ulang tujuan dan fokus, lalu menerbitkan satu susunan (konten, judul, aksi, sisi, status, pilihan dan fokus). Tolak reentransi saat pergantian. Lepas resource melalui satu jalur milik ContentHost. Penghitung lepas sesi terpisah dari pembersihan hasil parsial.
 
+### RC2 · Masa berlaku intent dan aksi
+
+- Salin AppId dan generation dari binding ikon saat event dibuat. Jangan mengambil generation baru dari daftar ketika event lama keluar dari antrean. Navigator memeriksa pasangan terhadap Entry terkini sebelum mengubah selectionSeq, menutup panel, memindahkan fokus atau meminta sesi. Identitas tujuan global tetap AppId. Rename dan reorder tidak membatalkan pendaftaran yang sama.
+- Saat memasang kontribusi, ContentHost mengikat aksi ke SessionId, mountSeq dan kunci aksi lokal. Cabut pemasangan saat kontribusi diganti, panel menutupinya, tujuan berganti atau sesi berakhir. Menggambar ulang susunan yang sama tidak mengganti mountSeq.
+- Tepat sebelum dispatch, periksa pemilik input, status terlihat, izin, dan kecocokan seluruh identitas terhadap pemasangan aktif. Tolak pesan usang tanpa meneruskan ke kontrol baru. Jangan mengubah tujuan, fokus, nilai, penghitung aksi atau status sesi lain.
+
 ### Batas antarkomponen
 
-MiniDock hanya mengirim AppId dan intent panel. Navigator menghasilkan tujuan serta fokus logis, tanpa memanggil penyedia. ContentHost meminta pembuatan sinkron dan mengirim input yang lolos ke tampilan aktif. AppSource tidak membuka sesi. ViewProvider tidak mengatur jendela, menu atau preferensi. Pada R tidak ada penyedia simulasi. Komponen bersama dilarang bercabang atas ID konkret atau tipe bisnis. Perubahan makna field memerlukan revisi kontrak, uji penyedia dan catatan kompatibilitas.
+MiniDock mengirim intent panel atau aktivasi dengan pasangan AppId dan generation dari ikon yang menerima input. Navigator menghasilkan tujuan serta fokus logis, tanpa memanggil penyedia. ContentHost meminta pembuatan sinkron dan mengirim input yang lolos ke tampilan aktif. AppSource tidak membuka sesi. ViewProvider tidak mengatur jendela, menu atau preferensi. Pada R tidak ada penyedia simulasi. Komponen bersama dilarang bercabang atas ID konkret atau tipe bisnis. Perubahan makna field memerlukan revisi kontrak, uji penyedia dan catatan kompatibilitas.
 
 **Value sourcing**
 
 | Aksi | Nilai keluaran | Sumber |
 | --- | --- | --- |
 | Baca daftar | Health, hitungan dan Beranda | Status permintaan dan jumlah entri valid pada trusted, tanpa trusted dibedakan dari nol |
+| Validasi aksi | Keputusan menerima atau membuang intent | Pasangan ikon saat input, Entry terpasang, lalu SessionId, mountSeq dan kunci aksi aktif untuk aksi penyedia |
 | Pilih | Tujuan efektif dan penanda | Intent sah, primary tervalidasi dan panel Navigator |
 | Buka | Generation, selectionSeq dan SessionId | Penghitung terpisah dari pemilik Entry, Navigator dan ContentHost. Identitas sesi baru diterbitkan hanya saat sukses |
 | Tampilkan | Label dan kontrol aktif | Nama descriptor, kontribusi sesi yang cocok atau teks shell, visibilitas profil dan focus key yang masih valid |
@@ -105,6 +113,7 @@ MiniDock hanya mengirim AppId dan intent panel. Navigator menghasilkan tujuan se
 
 **Critical test scenarios**
 
+- AC-13, AC-19, AC-28 · Tahan intent ikon hingga sesudah pendaftaran ulang dan aksi toolbar hingga sesudah penggantian layout. Keduanya ditolak. Ulangi dengan binding baru, tepat satu aksi berlaku.
 - AC-06, AC-13 · Uji ID kosong, spasi, kapital, awalan titik, nama sama, reorder dan pengulangan ID dengan generation baru.
 - AC-14, AC-15, AC-16 · Acak urutan hasil permintaan dan pemilihan. Hanya pesan sah boleh mengubah state.
 - AC-11, AC-19, AC-24 · Masukkan ID baru lewat data, hitung pemilik input dan periksa pelepasan saat daftar dikosongkan.
@@ -115,7 +124,7 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 
 1. **T1** · Wujudkan model ID, descriptor, snapshot dan hasil pembacaan. Uji tabel validitas dan perbedaan belum tersedia dengan nol (AC-04, AC-06, AC-11, AC-14, AC-15)
 2. **T2** · Bentuk transisi tujuan, panel, pembaruan dan fokus. Periksa proyeksi tunggal saat tujuan asal hilang (AC-05, AC-07, AC-17, AC-18, AC-28)
-3. **T3** · Tambahkan transisi sesi dan penjagaan hasil lama. Simulasikan kegagalan, reaktivasi dan penghapusan berulang dalam uji domain (AC-09, AC-11, AC-12, AC-13, AC-16, AC-19, AC-23, AC-24, AC-27)
+3. **T3** · Tambahkan transisi sesi dan pemeriksaan RC2 untuk generation dan mountSeq sebelum dispatch. Simulasikan kegagalan, reaktivasi dan penghapusan berulang dalam uji domain (AC-09, AC-11, AC-12, AC-13, AC-16, AC-19, AC-23, AC-24, AC-27)
 4. **T4** · Putar ulang urutan campuran tanpa UI. Periksa invariannya setelah setiap pesan dan bandingkan jejak efek pada pengulangan (AC-04, AC-14, AC-16, AC-19, AC-24)
 
 ## Consequences

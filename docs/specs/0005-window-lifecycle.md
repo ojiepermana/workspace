@@ -28,7 +28,7 @@ Geometri normal dibutuhkan sesudah perubahan monitor atau fullscreen. Jendela te
 
 **Acceptance criteria**
 
-G03 · satu jendela dan satu keluar. Buka ulang, Dock, hide, minimize, fullscreen, sleep dan wake menjaga konteks. Ketiga aksi keluar melalui satu prosedur.
+G03 · satu jendela dan satu keluar. Buka ulang, Dock, hide, minimize, fullscreen, sleep dan wake menjaga konteks. Ketiga aksi keluar melalui satu prosedur. Saat keluar menunggu keputusan, Dock dapat memfokuskan modal di jendela yang sama.
 
 Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengikuti §10.
 
@@ -37,6 +37,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 | AC-01 | R | Satu jendela, Beranda kosong, nol ikon aplikasi. + dan roda gigi tersedia di MiniDock. |
 | AC-03 | R | Pada pembukaan pertama, posisi baru dan pilihan bilah status pulih. Pada pembukaan kedua, ukuran normal baru juga pulih. Keduanya menampilkan Beranda tanpa panel lama. |
 | AC-19 | U | Hanya tujuan terlihat yang merespons. Setiap event diproses satu kali. Nilai A tidak berubah dan penghitung kerja visual A tidak bertambah. |
+| AC-20 | U | Perubahan sesi bertahan, pesan terlihat, berkas lama valid. Setelah berhasil, pesan hilang dan preferensi pulih. Jalur keluar mengikuti §7.5. |
 | AC-21 | R | Ukuran normal terakhir dipertahankan atau disesuaikan agar muat. Judul, kontrol macOS, + dan Pengaturan terjangkau. |
 | AC-22 | R/U | Selama proses hidup hanya ada satu jendela dan konteks tetap ada. Setiap jalur keluar melepaskan sesi sekali. Peluncuran baru mulai dari Beranda. |
 
@@ -88,11 +89,17 @@ Starting → Running → QuitRequested → Flushing → Releasing → Ended. Dar
 
 **Key invariants**
 
-Pekerjaan visual reguler hanya ketika terlihat, terjaga dan tidak diminimalkan. Input tambahan mensyaratkan fokus jendela dan tujuan efektif. Pertahankan nilai dan tujuan saat tidak aktif. Red, Cmd+W dan Cmd+Q masuk satu QuitRequested. Selama keluar abaikan reopen dan sinyal keluar ganda. Kegagalan membuat jendela dicatat lalu akhiri bootstrap dengan bersih.
+Pekerjaan visual reguler hanya ketika terlihat, terjaga dan tidak diminimalkan. Input tambahan mensyaratkan fokus jendela dan tujuan efektif. Pertahankan nilai dan tujuan saat tidak aktif. Red, Cmd+W dan Cmd+Q masuk satu QuitRequested. Selama keluar, abaikan permintaan keluar ganda. Abaikan reopen kecuali untuk menampilkan kembali modal `AwaitChoice`. Kegagalan membuat jendela dicatat lalu akhiri bootstrap dengan bersih.
 
 **Security model**
 
 Hanya shell menerima event native. Bersihkan subscription jendela dan cegah callback setelah pelepasan. Jangan merekam nilai field.
+
+### RC1 · Fokus saat aplikasi menunggu keputusan
+
+Bila flush gagal, shell masuk `AwaitChoice`. Tampilkan kembali aplikasi, pulihkan jendela dari minimize, validasi area kerja dan fokuskan modal pada handle yang sudah ada. Setelah jendela aktif, fokus awal berada pada Coba Lagi. Hanya modal yang menerima input, termasuk Tab, Shift+Tab, Enter dan Spasi. Tujuan di baliknya tetap dijeda.
+
+Saat menunggu, Dock atau reopen hanya menampilkan dan memfokuskan modal yang sama. Jangan membuka proses keluar kedua, menambahkan jendela, mengaktifkan sesi atau memulai simpan otomatis. Bila host belum mengonfirmasi visibilitas atau fokus, pertahankan keputusan tertunda dan ulangi pemulihan pada aktivasi atau wake. Jangan pernah menyimpulkan pengguna memilih keluar. Ketidakmampuan memulihkan modal menahan G00 dan G03.
 
 **Geometri**
 
@@ -104,6 +111,7 @@ Selama Running ambil posisi saat pindah meski ukuran tetap, skala dan ukuran pad
 | --- | --- | --- | --- |
 | Start atau Reopen | Permintaan proses atau Dock | Handle tunggal dan permintaan fokus | Gagal buka awal berakhir dengan error jendela, jangan buat loop retry |
 | VisibilityChanged | Flag host dan layar | Izin visual, input dan fokus | Status belum pasti menahan input sampai konfirmasi |
+| Reopen saat AwaitChoice | Dock, aktivasi atau wake dan handle asal | Modal terlihat dan berfokus | Pertahankan sesi sampai ada keputusan |
 | QuitRequested | Sumber event native | Satu permintaan flush | Tunggu pilihan pada kegagalan dan tolak duplikat |
 
 **Value sourcing**
@@ -117,6 +125,7 @@ Selama Running ambil posisi saat pindah meski ukuran tetap, skala dan ukuran pad
 **Critical test scenarios**
 
 - AC-01, AC-22 · Catat handle dan jumlah jendela saat dibuka berulang, minimize, Cmd+H, Dock, sleep dan wake. Ulangi tiga penutupan pada proses terpisah.
+- AC-20, AC-22 · Simulasikan hasil flush gagal di U setelah minimize dan Cmd+Q. Pastikan fokus modal pulih tanpa klik, lalu ulangi lewat Dock. S10 menguji penulis nyata.
 - AC-19, AC-21 · Kirim input saat fokus hilang, lalu masuk fullscreen dan ganti monitor. Bandingkan penghitung dan frame tersimpan.
 
 ## Build plan
@@ -126,7 +135,7 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 1. **T1** · Hubungkan startup, reopen dan Dock ke jendela yang sama. Amati identitas dari dua permintaan buka (AC-01, AC-22)
 2. **T2** · Pasang gerbang input serta visual. Uji hilang fokus, hide, minimize dan sleep secara terpisah (AC-19, AC-22)
 3. **T3** · Tangkap posisi tanpa resize dan lindungi frame normal. Bandingkan urutan monitor dan fullscreen dengan G00 (AC-03, AC-21)
-4. **T4** · Hubungkan tiga pemicu keluar ke prosedur idempoten. Uji permintaan berulang termasuk ketika tanpa sesi dan pastikan bootstrap baru bersih (AC-22)
+4. **T4** · Hubungkan tiga pemicu keluar ke prosedur idempoten. Uji permintaan berulang termasuk ketika tanpa sesi dan periksa pemulihan modal RC1 serta bootstrap baru yang bersih (AC-20, AC-22)
 
 ## Consequences
 

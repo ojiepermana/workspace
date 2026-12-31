@@ -8,7 +8,7 @@
 Lengkapi panel Pengaturan, menu lokal, prioritas input dan fokus. Perubahan bilah status berlaku langsung dalam sesi.
 
 [S08](../../scope/shell.md#s08) · FEATURE · Tracer Bullet · Beta · [PRD v1.1](../../../plan/workpaces.md) §4.1, 4.2, 4.3, 4.4, 5.4, 7.1  
-SH-01, SH-05, SH-06, SH-10, SH-16, SH-18
+SH-01, SH-05, SH-06, SH-10, SH-15, SH-16, SH-18
 
 **Dependencies**
 
@@ -22,7 +22,7 @@ SH-01, SH-05, SH-06, SH-10, SH-16, SH-18
 
 **Acceptance criteria**
 
-G05 · shell dapat dioperasikan. Satu panel dapat diganti dan ditutup sekali. Menu dan pintasan menjalankan aksi yang sama. Kontrol tersembunyi tidak menerima input.
+G05 · shell dapat dioperasikan. Satu panel dapat diganti dan ditutup sekali. Menu dan pintasan menjalankan aksi yang sama. Kontrol tersembunyi tidak menerima input. Aktivasi yang berasal dari pendaftaran lama tidak dapat membuka kembali ID yang sama.
 
 Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengikuti §10.
 
@@ -32,6 +32,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 | AC-03 | R | Pada pembukaan pertama, posisi baru dan pilihan bilah status pulih. Pada pembukaan kedua, ukuran normal baru juga pulih. Keduanya menampilkan Beranda tanpa panel lama. |
 | AC-05 | U | Pemilihan ulang tidak mereset nilai. B pulih setelah panel ditutup. Nilai A tetap, hanya A yang aktif pada akhir uji. |
 | AC-07 | U | Kasus pertama langsung ke Beranda. Kasus kedua mempertahankan panel sampai ditutup. Keduanya melepas sesi dan fokus lama. |
+| AC-13 | U | SessionId baru, nilai awal bersih, event lama diabaikan. |
 | AC-17 | U | Satu panel, satu tujuan kembali, satu Esc. Fokus pulih atau menuju kontrol pengganti yang valid. |
 | AC-19 | U | Hanya tujuan terlihat yang merespons. Setiap event diproses satu kali. Nilai A tidak berubah dan penghitung kerja visual A tidak bertambah. |
 | AC-22 | R/U | Selama proses hidup hanya ada satu jendela dan konteks tetap ada. Setiap jalur keluar melepaskan sesi sekali. Peluncuran baru mulai dari Beranda. |
@@ -52,7 +53,7 @@ Navigator memiliki tujuan dan asal, shell memiliki menu dan fokus fisik. Content
 
 **Data model sketch**
 
-Primary wajib, panel dan pasangan asal opsional. FocusKey logis mengikuti 0004. Setiap aksi membawa sumber UI, menu atau keyboard. Tombol yang sama berbagi satu intent.
+Primary wajib, panel dan pasangan asal opsional. FocusKey logis mengikuti 0004. Setiap aksi membawa sumber UI, menu atau keyboard. RC2 mengikuti [kontrak identitas](../0004-shell-domain-contracts/index.md). Aktivasi ikon menyertakan generation saat event dibuat. Periksa sebelum mutasi Navigator. Aksi penyedia diteruskan hanya kepada ContentHost untuk pemeriksaan pemasangan. Tombol yang sama berbagi satu intent.
 
 **State transitions**
 
@@ -79,7 +80,7 @@ Tidak ada shortcut lintas proses. Cabut hit test, penangkapan pointer, binding, 
 
 | Aksi internal | Masukan | Hasil | Jika gagal |
 | --- | --- | --- | --- |
-| Navigate | Home atau AppId tepercaya | Primary dan selectionSeq | ID usang ditolak |
+| Navigate | Home atau pasangan AppId dan generation asal | Primary dan selectionSeq setelah validasi | Bila pasangan usang, panel, fokus dan pilihan tetap |
 | Present atau Dismiss | Jenis panel, pemicu dan fokus opsional | Panel dan asal tervalidasi | Jika asal hilang gunakan Home |
 | RouteInput | Event host, pemilik dan status konsumsi | Maksimal satu aksi | Target hilang membatalkan pengiriman |
 | ToggleStatus | Boolean dari kontrol atau kebalikan nilai saat ini | Proyeksi baru | Kegagalan simpan ditangani 0009 |
@@ -95,6 +96,7 @@ Tidak ada shortcut lintas proses. Cabut hit test, penangkapan pointer, binding, 
 **Critical test scenarios**
 
 - AC-02, AC-17 · Jalankan tujuh baris §4.4 termasuk Cmd+, berulang. S08 menguji tanpa entri serta transisi murni. Ulangi dengan sesi pada S12.
+- AC-13, AC-19 · Antrekan klik dan aktivasi keyboard A secara terpisah. Hapus lalu daftarkan ulang A tanpa mengaktifkannya. Kirim event lama saat B atau panel aktif. Pastikan tidak ada perubahan selectionSeq, fokus, tujuan atau jumlah create. Uji juga binding baru.
 - AC-05, AC-07, AC-19 · Pilih B dari panel, hapus asal dan tambahkan kembali. Esc tidak menghidupkan A. Ketikan tidak mencapai A.
 - AC-26, AC-28 · Bandingkan aksi menu dan shortcut pada field, tombol, panel dan modal. Periksa jumlah aksi dan pohon VoiceOver.
 
@@ -103,7 +105,7 @@ Tidak ada shortcut lintas proses. Cabut hit test, penangkapan pointer, binding, 
 T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebelumnya. Setelah perubahan, ulangi uji tahap terdampak.
 
 1. **T1** · Hubungkan roda gigi, Cmd+, dan menu ke Settings dan toggle. Uji penggantian panel dari dua pemicu AddApps (AC-02, AC-03, AC-17)
-2. **T2** · Lengkapi tabel transisi §4.4 dengan kasus hilang dan ditambahkan ulang. Bandingkan tujuan, fokus, penanda dan urutan pilihan (AC-05, AC-07, AC-17, AC-28)
+2. **T2** · Lengkapi tabel transisi §4.4 dengan kasus hilang dan ditambahkan ulang. Uji RC2 dengan intent yang ditahan. Bandingkan tujuan, fokus, penanda dan urutan pilihan (AC-05, AC-07, AC-13, AC-17, AC-28)
 3. **T3** · Pasang lima menu melalui jalur G00. Uji hide, keluar, Edit, Bantuan lokal dan perintah berulang (AC-02, AC-19, AC-22, AC-26)
 4. **T4** · Terapkan gerbang input serta pemulihan fokus. Rekam satu aksi maksimum per event dan hilangnya node lama pada dua arah Tab (AC-17, AC-19, AC-26, AC-28)
 

@@ -28,7 +28,7 @@ Penutupan melepas resource yang dibutuhkan dialog gagal simpan.
 
 **Acceptance criteria**
 
-G06b · pemulihan dua peluncuran. Pindah tanpa resize dan perubahan monitor aman. Gagal simpan menawarkan dua pilihan sebelum sesi dilepas sekali.
+G06b · pemulihan dua peluncuran. Pindah tanpa resize dan perubahan monitor aman. Gagal simpan menawarkan dua pilihan sebelum sesi dilepas sekali. Kedua pilihan dapat dicapai dengan keyboard setelah Cmd+Q dari kondisi minimize.
 
 Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengikuti §10.
 
@@ -92,11 +92,11 @@ Pilih layar dengan irisan area kerja terbesar yang valid. Bila layar asal hilang
 
 **Security model**
 
-Seluruh penulisan melewati izin 0009. Mode terlindung atau sementara tidak memicu penulisan saat quit. Hanya aksi modal dan proses simpan boleh lanjut setelah QuitRequested.
+Seluruh penulisan melewati izin 0009. Mode terlindung atau sementara tidak memicu penulisan saat quit. Sesudah QuitRequested hanya proses simpan, pemulihan visibilitas dan fokus modal, keputusan pengguna serta pelepasan akhir yang boleh berjalan.
 
 **Urutan keluar**
 
-Hentikan penerimaan pekerjaan baru dan batalkan pengiriman input konten. Finalkan frame normal bila bisa. Flush perubahan tertunda yang boleh ditulis. Jika gagal, pertahankan sesi dan tampilkan Coba Lagi atau Keluar Tanpa Menyimpan dalam jendela sama. Retry gagal tetap AwaitChoice. Keberhasilan atau pilihan melewati simpan membawa proses ke Releasing tepat sekali. Hentikan langganan, batalkan pekerjaan tertunda, lepaskan semua sesi melalui ContentHost, hapus fokus dan aksi, tutup jendela lalu terminasi. Proses berikut memulai Home.
+Hentikan penerimaan pekerjaan baru dan batalkan pengiriman input konten. Finalkan frame normal bila bisa. Flush perubahan tertunda yang boleh ditulis. Jika gagal, terapkan RC1 dari [0005](0005-window-lifecycle.md) untuk memulihkan jendela yang sama. Pertahankan semua sesi dan tawarkan Coba Lagi atau Keluar Tanpa Menyimpan. Coba Lagi mengubah `AwaitChoice` menjadi `Flushing` sekali, menonaktifkan pemicu ganda selama penulisan. Bila gagal lagi, kembalikan `AwaitChoice` dan fokus modal. Keluar Tanpa Menyimpan menghentikan retry tanpa mempromosikan berkas yang belum terkonfirmasi. Keberhasilan atau pilihan melewati simpan membawa proses ke Releasing tepat sekali. Hentikan langganan, batalkan pekerjaan tertunda, lepaskan semua sesi melalui ContentHost, hapus fokus dan aksi, tutup jendela lalu terminasi. Proses berikut memulai Home.
 
 **API surface**
 
@@ -118,7 +118,7 @@ Hentikan penerimaan pekerjaan baru dan batalkan pengiriman input konten. Finalka
 
 - AC-03 · R pindah tanpa resize lalu buka ulang. Ubah ukuran dan ulangi. Verifikasi status dan Home dua kali.
 - AC-21 · R keluar saat fullscreen pada monitor kedua kemudian lepaskan monitor. Ulangi ketika hidup dan saat wake, termasuk area lebih kecil dari minimum.
-- AC-20, AC-22, AC-24 · Ketiga jalur keluar, gagal dua kali lalu sukses atau lewati. Penghitung release tidak bertambah sebelum keputusan.
+- AC-20, AC-22, AC-24 · Ketiga jalur keluar, gagal dua kali lalu sukses atau lewati. Mulai juga dari minimize lalu Cmd+Q. Periksa identitas jendela dan keterjangkauan kedua pilihan melalui keyboard sebelum dan sesudah Dock. Penghitung release tidak bertambah sebelum keputusan.
 
 ## Build plan
 
@@ -126,7 +126,7 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 
 1. **T1** · Sambungkan frame normal dan validator layar ke startup. Uji koordinat negatif, skala berbeda dan layar hilang (AC-03, AC-21)
 2. **T2** · Sambungkan move tanpa resize dan penggabungan timer. Rekam jumlah write dan jalankan dua relaunch serta skenario fullscreen (AC-03, AC-21)
-3. **T3** · Pasang flush pada prosedur 0005. Uji retry berulang, opsi melewati simpan, permintaan ganda dan mode sementara (AC-20, AC-22)
+3. **T3** · Pasang flush pada prosedur 0005. Uji kedua pilihan setelah minimize dan Cmd+Q, Dock saat menunggu, retry berulang, permintaan ganda dan mode sementara (AC-20, AC-22)
 4. **T4** · Periksa urutan berhenti, pelepasan dan terminasi dengan penghitung kosong. Siapkan pengulangan dengan sesi U pada S15 (AC-20, AC-22, AC-24)
 
 ## Consequences

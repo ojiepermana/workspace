@@ -39,7 +39,7 @@ Satu jendela luring bagi pengguna macOS Apple Silicon. Rilis memulai dengan daft
 
 Hanya shell. Semua perluasan di luar §2 ditunda, termasuk Mini App, paket, SDK, distribusi publik dan layanan daring. Perubahan entri hanya di memori profil uji. Nomor dua digit di Phase mengikuti §10. S07 membawa jalur Tambah Aplikasi dari tahap 05 ke akhir 04 agar navigasi nyata terbukti sejak awal.
 
-Seluruh desain sudah dikonfirmasi untuk perencanaan. Status `in-progress` di sini hanya menandakan spesifikasi telah dicatat. Semua spec masih `Proposed` dan implementasi 0%. Lihat [urutan development](../../plan/development-order.md), [timeline](../../plan/development-timeline.md), [progres](../../plan/development-progress.md) dan [matriks keterlacakan](../../plan/requirements-traceability.md).
+Seluruh desain dan [enam keputusan hasil review](../../plan/development-progress.md#review-rc) sudah dikonfirmasi untuk perencanaan. Status `in-progress` di sini hanya menandakan spesifikasi telah dicatat. Penyelesaian development dihitung dari scope yang sudah `done`. Status tiap spesifikasi dan catatan sesi tersedia di tabel progres. Lihat [urutan development](../../plan/development-order.md), [timeline](../../plan/development-timeline.md), [progres](../../plan/development-progress.md) dan [matriks keterlacakan](../../plan/requirements-traceability.md).
 
 ## Legend
 

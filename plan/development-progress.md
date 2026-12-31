@@ -13,8 +13,8 @@
 | Completed scope | 0 dari 17 |
 | Remaining scope | 17, S01 sampai S17 |
 | Blocked scope | 0 terkonfirmasi terhalang saat ini. S02 sampai S17 menunggu dependency normal. Ketidakmampuan memenuhi G00 akan menahan keputusan terkait |
-| Overall development progress | **0%**. Tidak ada build, uji aplikasi, pengukuran atau verifikasi native dalam sesi perencanaan |
-| Proyeksi | Realistic 540 jam aktif dan 24 jam cadangan. Tinjau ulang setelah G00. Belum ada tanggal mulai |
+| Overall development progress | **0%** · 0 dari 17 scope selesai. Sesi perencanaan tidak menjalankan build, uji aplikasi, pengukuran atau verifikasi native |
+| Proyeksi | Realistic 558 jam aktif dan 24 jam cadangan, 97 hari kerja. Tinjau ulang setelah G00. Belum ada tanggal mulai |
 
 ## Tracking
 
@@ -22,23 +22,23 @@ Planning Status mengikuti status scope dan spec. `in-progress` pada kolom desain
 
 | Order | Scope ID | Scope Name | Spec Reference | Planning Status | Development Status | Review Status | Verification Status | Testing Status | Progress | Blocker | Last Updated | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 01 | [S01](../docs/scope/foundation.md#s01) | Kelayakan teknis Blood Native UI | [0001](../docs/specs/0001-technical-feasibility/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | Mulai V1. Belum ada hasil G00 |
+| 01 | [S01](../docs/scope/foundation.md#s01) | Kelayakan teknis Blood Native UI | [0001](../docs/specs/0001-technical-feasibility/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | Mulai V1. Belum ada hasil G00 · RC1 |
 | 02 | [S02](../docs/scope/foundation.md#s02) | Fondasi proyek dan bundle | [0002](../docs/specs/0002-project-foundation/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | Tetapkan ID permanen di S02 |
 | 03 | [S03](../docs/scope/foundation.md#s03) | Standar kode dan pemeriksaan lokal | [0003](../docs/specs/0003-local-build-checks.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | /audit setelah S02 |
-| 04 | [S04](../docs/scope/foundation.md#s04) | Kontrak domain dan kepemilikan state | [0004](../docs/specs/0004-shell-domain-contracts/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G02 · kontrak tunggal stabil |
-| 05 | [S05](../docs/scope/shell.md#s05) | Siklus jendela tunggal | [0005](../docs/specs/0005-window-lifecycle.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G03 · satu jendela dan satu keluar |
+| 04 | [S04](../docs/scope/foundation.md#s04) | Kontrak domain dan kepemilikan state | [0004](../docs/specs/0004-shell-domain-contracts/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G02 · kontrak tunggal stabil · RC2 |
+| 05 | [S05](../docs/scope/shell.md#s05) | Siklus jendela tunggal | [0005](../docs/specs/0005-window-lifecycle.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G03 · satu jendela dan satu keluar · RC1 |
 | 06 | [S06](../docs/scope/shell.md#s06) | Token visual dan kontrol dasar | [0006](../docs/specs/0006-visual-controls.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G04a · primitif dapat dipakai |
-| 07 | [S07](../docs/scope/shell.md#s07) | Beranda kosong dan Tambah Aplikasi | [0007](../docs/specs/0007-empty-home.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G04b · perjalanan kosong lengkap |
-| 08 | [S08](../docs/scope/shell.md#s08) | Navigasi, menu dan fokus | [0008](../docs/specs/0008-navigation-input/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G05 · shell dapat dioperasikan |
-| 09 | [S09](../docs/scope/preferences.md#s09) | Preferensi lokal dan perlindungan berkas | [0009](../docs/specs/0009-local-preferences/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G06a · data lama terlindung |
-| 10 | [S10](../docs/scope/preferences.md#s10) | Pemulihan jendela dan keluar aman | [0010](../docs/specs/0010-window-restoration.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G06b · pemulihan dua peluncuran |
-| 11 | [S11](../docs/scope/integration.md#s11) | Snapshot AppSource dan MiniDock dinamis | [0011](../docs/specs/0011-app-source-snapshots/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G07 · daftar dinamis tepercaya |
-| 12 | [S12](../docs/scope/integration.md#s12) | Sesi generik dan bukti AC-11 | [0012](../docs/specs/0012-generic-sessions/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | Bukti utama AC-11 |
-| 13 | [S13](../docs/scope/integration.md#s13) | Komposisi tampilan kontekstual | [0013](../docs/specs/0013-contextual-composition.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G08b · dua konfigurasi pulih |
-| 14 | [S14](../docs/scope/quality.md#s14) | Pemulihan sumber dan sesi | [0014](../docs/specs/0014-failure-recovery.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G09a · kegagalan terisolasi |
-| 15 | [S15](../docs/scope/quality.md#s15) | Diagnostik lokal dan kegagalan simpan | [0015](../docs/specs/0015-local-diagnostics.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G09b · kegagalan simpan aman |
-| 16 | [S16](../docs/scope/quality.md#s16) | Stabilitas sesi dan aksesibilitas | [0016](../docs/specs/0016-stability-accessibility.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G09c · siap validasi rilis |
-| 17 | [S17](../docs/scope/quality.md#s17) | Validasi rilis mandiri | [0017](../docs/specs/0017-release-validation/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | GA, regresi penuh dan §8 |
+| 07 | [S07](../docs/scope/shell.md#s07) | Beranda kosong dan Tambah Aplikasi | [0007](../docs/specs/0007-empty-home.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G04b · perjalanan kosong lengkap · RC5 |
+| 08 | [S08](../docs/scope/shell.md#s08) | Navigasi, menu dan fokus | [0008](../docs/specs/0008-navigation-input/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G05 · shell dapat dioperasikan · RC2 |
+| 09 | [S09](../docs/scope/preferences.md#s09) | Preferensi lokal dan perlindungan berkas | [0009](../docs/specs/0009-local-preferences/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G06a · data lama terlindung · RC3 |
+| 10 | [S10](../docs/scope/preferences.md#s10) | Pemulihan jendela dan keluar aman | [0010](../docs/specs/0010-window-restoration.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G06b · pemulihan dua peluncuran · RC1 |
+| 11 | [S11](../docs/scope/integration.md#s11) | Snapshot AppSource dan MiniDock dinamis | [0011](../docs/specs/0011-app-source-snapshots/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G07 · daftar dinamis tepercaya · RC4 |
+| 12 | [S12](../docs/scope/integration.md#s12) | Sesi generik dan bukti AC-11 | [0012](../docs/specs/0012-generic-sessions/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | Bukti utama AC-11 · RC2, RC4 |
+| 13 | [S13](../docs/scope/integration.md#s13) | Komposisi tampilan kontekstual | [0013](../docs/specs/0013-contextual-composition.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G08b · dua konfigurasi pulih · RC2, RC4 |
+| 14 | [S14](../docs/scope/quality.md#s14) | Pemulihan sumber dan sesi | [0014](../docs/specs/0014-failure-recovery.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G09a · kegagalan terisolasi · RC4 |
+| 15 | [S15](../docs/scope/quality.md#s15) | Diagnostik lokal dan kegagalan simpan | [0015](../docs/specs/0015-local-diagnostics.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G09b · kegagalan simpan aman · RC1, RC3 |
+| 16 | [S16](../docs/scope/quality.md#s16) | Stabilitas sesi dan aksesibilitas | [0016](../docs/specs/0016-stability-accessibility.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G09c · siap validasi rilis · RC6 |
+| 17 | [S17](../docs/scope/quality.md#s17) | Validasi rilis mandiri | [0017](../docs/specs/0017-release-validation/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | GA, regresi penuh dan §8 · RC5, RC6 |
 
 ## Aturan pembaruan
 
@@ -56,6 +56,7 @@ Planning Status mengikuti status scope dan spec. `in-progress` pada kolom desain
 | D02 | Blood, Blood Native UI dan Mac arm64. Versi 0.0.23 acuan awal | Tetap satu proses dan satu inti. Pin akhir mengikuti percobaan | [0001](../docs/specs/0001-technical-feasibility/index.md), [0002](../docs/specs/0002-project-foundation/index.md) |
 | D03 | Model 0004 dikonfirmasi. Nilai sesi hanya di memori, preferensi shell satu profil | AppId dibedakan dari SessionId, ViewId opsional dan lokal | [0004](../docs/specs/0004-shell-domain-contracts/index.md) |
 | D04 | R kosong lokal. U memakai sumber memori dan satu ViewProvider sinkron | AC-11 menguji ID yang dibuat sesudah build tanpa cabang bisnis | [0011](../docs/specs/0011-app-source-snapshots/index.md), [0012](../docs/specs/0012-generic-sessions/index.md) |
+| D05 | Enam rekomendasi review disetujui untuk perencanaan | Kontrak, milestone dan bukti RC1 sampai RC6 masuk ke scope yang ada. Tambahan Realistic 18 jam aktif | [Keputusan dan uji](#review-rc) · [Estimasi](development-timeline.md) |
 
 ## Open decisions dan known issues
 
@@ -63,9 +64,9 @@ Planning Status mengikuti status scope dan spec. `in-progress` pada kolom desain
 |---|---|---|
 | O01 | Pengembang · S01 | Runner dengan kebijakan eksplisit dahulu, evaluasi Window langsung jika posisi atau lifecycle tidak cukup. Konfirmasi menu Indonesia, tema, Reduce Motion, VoiceOver, move tanpa resize, reopen, sleep, fullscreen dan penundaan keluar. Rekam API, CLT, Blood, minimum macOS dan versi tertua teruji |
 | O02 | Pemilik produk · S02 | Nilai final bundle ID sengaja ditunda sampai S02. Konfirmasi domain penerbit, gunakan pola `<domain-terbalik>.workspace` dan akhiran `.test` untuk U. Periksa identitas dan profil terhadap PoC sebelum mengunci |
-| O03 | Pengembang · S06, S09 dan S10 | Kalibrasi token, format preferensi, AtomicFile, argumen default sementara dan interval penggabungan perubahan. Gunakan hasil Retina, hash dan jejak commit |
+| O03 | Pengembang · S06, S09 dan S10 | Kalibrasi token, format preferensi, publikasi eksklusif backup, AtomicFile dan finalisasi SyncDir, argumen default sementara dan interval penggabungan perubahan. Gunakan hasil Retina, hash dan jejak commit |
 | O04 | Pengembang · S11 dan S15 | Tinjau aturan descriptor ambigu, timeout usulan 5 detik dan batas log usulan 5 MB serta 7 hari dengan data terkendali |
-| O05 | Pengembang dan pemilik rilis · S16 dan S17 | Buktikan alat ukur dapat mengaitkan upaya jaringan ke PID serta kesiapan frame dan input. Nilai dampak penyimpangan §8.2 satu per satu |
+| O05 | Pengembang dan pemilik rilis · S07, S16 dan S17 | Buktikan atribusi jaringan per PID R dan U di S07. Kalibrasikan waktu, frame dan input sebelum G09c dan ulangi semua kontrol di G10. Nilai dampak penyimpangan §8.2 satu per satu |
 | K01 | Referensi · selama perencanaan | PRD asli ada sebagai `plan/workpaces.md` berformat RTF. Untuk membaca dari root gunakan `textutil -format rtf -convert txt -stdout plan/workpaces.md`. Jangan buat salinan atau ubah sumber |
 | K02 | Referensi · ketika tersedia | Folder BloodMiniApps dan dua PNG belum ditemukan. Pemilik menyetujui PRD §3 serta §5 dan [API lokal](../docs/specs/0001-technical-feasibility/rationale.md) sebagai dasar. Bukti PoC tidak langsung. Periksa kelak jika tersedia |
 
@@ -73,26 +74,38 @@ Planning Status mengikuti status scope dan spec. `in-progress` pada kolom desain
 
 - Baseline PRD v1.1 memiliki SHA256 `b6b31def63d19fb5ef744f47543c3417829fba45d66e1081f22a7a1978d163a5`. Pemeriksaan membandingkan isi dan hash tanpa menulis ke berkas ini.
 - Review struktur mencocokkan 17 feature dengan 17 spec, 65 tugas dan milestone terkait. Pemeriksaan juga membandingkan teks kriteria serta profil dengan PRD, target tautan, urutan dependency, jumlah jam dan kapasitas mingguan.
-- Peninjauan independen atas spesifikasi menyoroti kasus keluar saat jendela diminimalkan, masa hidup aksi, backup, penggerak U dan observasi jaringan. Konfirmasi tindak lanjut dicatat terpisah dari hasil uji aplikasi.
+- Pemeriksaan ulang mencakup enam keputusan review, sumber nilai, pemilik state, kasus gagal, bukti per profil dan konsistensi estimasi dengan Build plan.
 
+### Hasil validasi dokumen P02
+
+| Pemeriksaan | Hasil |
+|---|---|
+| RC1 sampai RC6 | 6 keputusan terhubung ke 14 scope dan 14 spesifikasi. Setiap keputusan memiliki skenario dan bukti yang harus dikumpulkan |
+| Struktur dan tautan | 37 dokumen diperiksa. Seluruh 1.075 rujukan lokal beserta target bagian yang digunakan dapat ditemukan. Setiap scope terhubung dua arah dengan spesifikasinya |
+| PRD dan keterlacakan | Hash PRD tetap. Cakupan rencana 19/19 SH, 28/28 AC, 11 pemeriksaan untuk 4 kelompok §8.1 dan 5 sasaran §8.2. Seluruh 63 baris berstatus Belum diuji |
+| Urutan dan estimasi | 20 dependency wajib dan 5 opsional tanpa siklus. Jalur kritis, jam per tugas, kapasitas mingguan dan tiga proyeksi konsisten. Diagram dependency dan Gantt berhasil dirender. Gantt Realistic mencakup 93 hari aktif dan 4 hari cadangan |
+| Batas hasil | Kelulusan G00 hingga G10 memerlukan bukti aplikasi tersendiri. P02 tidak menandai satu pun milestone build, verifikasi atau pengujian selesai |
+
+<a id="review-rc"></a>
 ### Catatan pemeriksaan independen
 
-Usulan berikut menunggu keputusan penerapan dari pemilik produk. Setiap butir menyatakan risiko desain dan pengujian yang disarankan. Belum ada insiden aplikasi yang diamati.
+**6/6 rekomendasi disetujui dan diterapkan dalam perencanaan.** Kontrak serta skenario uji tercantum di scope, spesifikasi, [urutan](development-order.md) dan [matriks bukti](requirements-traceability.md). Seluruh hasil aplikasi masih berstatus belum diuji.
 
-| ID | Cakupan | Risiko dan usulan penutupan |
+| ID | Spesifikasi dan syarat | Keputusan dan bukti yang harus dikumpulkan |
 |---|---|---|
-| RC1 | 0005, 0010 · AC-20 dan AC-22 | Modal gagal simpan dapat tersembunyi saat Cmd+Q dari kondisi minimize. Pulihkan handle yang sama untuk AwaitChoice, izinkan Dock memfokuskan modal dan uji kedua keputusan |
-| RC2 | 0004, 0008, 0013 · AC-13, AC-19 dan AC-28 | Klik ikon lama dapat mengenai AppId yang didaftarkan ulang. Ikat intent ke generation asal. Ikat aksi kontekstual ke pemasangan kontribusi agar penggantian layout dalam satu sesi menolak aksi lama |
-| RC3 | 0009 · AC-20 | Retry setelah kegagalan SyncDir dapat mengganti backup terkonfirmasi dengan data yang baru lolos parsing. Pertahankan backup terakhir sampai commit sukses. Uji gagal dua kali dan buka ulang di antaranya |
-| RC4 | 0011 sampai 0014 · AC-04, AC-06, AC-11, AC-15 dan AC-28 | Perjelas pemicu pembacaan baru, identitas konfigurasi penyedia U dan target kesalahan di luar descriptor. Beri prioritas nama descriptor terbaru saat rename |
-| RC5 | 0017 · AC-02 | Terapkan pengamatan upaya jaringan terkalibrasi untuk PID U dan R, dari kedua pemicu sampai kembali |
-| RC6 | 0016 dan 0017 · §8.2 | Tetapkan sumber waktu, pengamatan frame dan pengukuran kesiapan input sebelum G10. Kalibrasi dengan kontrol terpisah tanpa mengubah R |
+| RC1 | [0001](../docs/specs/0001-technical-feasibility/index.md), [0005](../docs/specs/0005-window-lifecycle.md), [0010](../docs/specs/0010-window-restoration.md), [0015](../docs/specs/0015-local-diagnostics.md) · AC-20, AC-22 | Pulihkan dan fokuskan modal pada jendela yang sama saat Cmd+Q gagal menyimpan dari kondisi minimize. Catat handle, aktivasi Dock, dua pilihan keyboard dan jumlah pelepasan sesi. |
+| RC2 | [0004](../docs/specs/0004-shell-domain-contracts/index.md), [0008](../docs/specs/0008-navigation-input/index.md), [0012](../docs/specs/0012-generic-sessions/index.md), [0013](../docs/specs/0013-contextual-composition.md) · AC-13, AC-19, AC-28 | Cocokkan generation asal klik dan mountSeq asal aksi sebelum mengubah state. Uji pendaftaran ulang dan Context → Full → Context dengan satu SessionId. Hanya aksi baru boleh diterima. |
+| RC3 | [0009](../docs/specs/0009-local-preferences/index.md), [0015](../docs/specs/0015-local-diagnostics.md) · AC-20, W09 | Pertahankan backup terakhir saat SyncDir gagal dua kali dengan restart di antaranya. Bandingkan hash dan uji terpisah kegagalan sinkronisasi sesudah penghapusan penanda. |
+| RC4 | [0011](../docs/specs/0011-app-source-snapshots/index.md), [0012](../docs/specs/0012-generic-sessions/index.md), [0013](../docs/specs/0013-contextual-composition.md), [0014](../docs/specs/0014-failure-recovery.md) · AC-04, AC-06, AC-11, AC-15, AC-27, AC-28 | Ikuti notifikasi U hingga pembacaan bernomor dan rekonsiliasi. Pisahkan konfigurasi per pendaftaran dari descriptor. Uji keterlambatan respons, rename dan kegagalan terarah. |
+| RC5 | [0007](../docs/specs/0007-empty-home.md), [0017](../docs/specs/0017-release-validation/index.md) · AC-02, W03 | [Kalibrasi pengamatan jaringan](../docs/specs/0017-release-validation/verify.md#rc5) dan simpan empat kombinasi per PID R dan U sampai fokus kembali. AC-25 tetap khusus R. |
+| RC6 | [0016](../docs/specs/0016-stability-accessibility.md), [0017](../docs/specs/0017-release-validation/index.md) · §8.2, M01–M04 | [Kalibrasi jam, presentasi dan input](../docs/specs/0017-release-validation/verify.md#rc6) sebelum G09c dan ulangi pada kandidat G10. Simpan jejak per PID, kontrol dan ketidakpastian. |
 
 ## Session history
 
 | Sesi | Completed work | Pending work | Technical decisions | Known issues | Resume point | Next action |
 |---|---|---|---|---|---|---|
 | P01 · 2026-12-31 | Analisis v1.1, scope, DAG, spesifikasi, review konsistensi dan koordinasi. Tanpa implementasi | S01 sampai S17 dan semua hasil aplikasi | D01 sampai D04 | K01, K02 dan keputusan O01 sampai O05 | S01 T1 · V1 | Periksa Mac dan jalankan G00 di sesi development berikutnya |
+| P02 · 2026-12-31 | Penerapan RC1 sampai RC6 dan validasi ulang dokumen. Proyeksi Realistic direvisi dari 540 menjadi 558 jam aktif | Validasi perangkat dan seluruh bukti aplikasi | D05 | K01, K02 dan O01 sampai O05 | S01 T1 · V1 | Periksa Mac dan jalankan G00 di sesi development berikutnya |
 
 ### Format catatan sesi berikut
 

@@ -10,7 +10,7 @@
 
 Buktikan jalur jendela, kontrol dan distribusi lokal pada Mac arm64. Batasi percobaan pada perilaku native yang menentukan desain.
 
-**Done when:** Tersedia hasil per percobaan §3.1, API yang bisa diulang dan versi macOS tertua yang diuji. Perilaku wajib yang gagal menahan keputusan terkait.
+**Done when:** Tersedia hasil per percobaan §3.1, API yang bisa diulang dan versi macOS tertua yang diuji. Perilaku wajib yang gagal menahan keputusan terkait. Uji gagal simpan dari kondisi minimize juga mengembalikan modal pada jendela yang sama.
 
 S01 · PRD §3, 3.1, 4.3, 5.4, 7.5 · Wajib ∅  
 SH-01, SH-09, SH-10, SH-12, SH-18 · AC-01, AC-03, AC-10, AC-20, AC-21, AC-22, AC-26
@@ -18,7 +18,7 @@ SH-01, SH-09, SH-10, SH-12, SH-18 · AC-01, AC-03, AC-10, AC-20, AC-21, AC-22, A
 - [x] Design it (spec): `/architect Kelayakan teknis Blood Native UI`
 - [ ] Build it: `/develop Kelayakan teknis Blood Native UI`
    - [ ] Jendela arm64 dan bundle mandiri (AC-01, AC-10)
-   - [ ] Siklus native dan geometri (AC-03, AC-20, AC-21, AC-22)
+   - [ ] Siklus native, pemulihan modal dan geometri (AC-03, AC-20, AC-21, AC-22)
    - [ ] Aksesibilitas serta keputusan G00 (AC-01, AC-03, AC-10, AC-20, AC-21, AC-22, AC-26)
 - [ ] Verify it: `/check verify Kelayakan teknis Blood Native UI`
 - [ ] Test it: `/test Kelayakan teknis Blood Native UI`
@@ -72,7 +72,7 @@ Spec [0003](../specs/0003-local-build-checks.md)
 
 Tetapkan identitas, tujuan, data dan transisi bersama. Uji tanpa jendela dan tanpa nilai bisnis.
 
-**Done when:** Aturan identitas dan transisi menolak peristiwa usang dan melindungi sesi pada daftar tidak tepercaya.
+**Done when:** Aturan identitas dan transisi menolak peristiwa usang dan melindungi sesi pada daftar tidak tepercaya. Klik lama dan aksi dari susunan yang sudah diganti ditolak sebelum state berubah.
 
 S04 · PRD §4.4, 5.1, 7.1, 7.2, 7.3, 7.4, 7.5 · Wajib S03  
 SH-02, SH-03, SH-04, SH-05, SH-06, SH-07, SH-08, SH-09, SH-11, SH-13, SH-14, SH-15, SH-16, SH-17 · AC-04, AC-05, AC-06, AC-07, AC-09, AC-11, AC-12, AC-13, AC-14, AC-15, AC-16, AC-17, AC-18, AC-19, AC-23, AC-24, AC-27, AC-28
@@ -81,7 +81,7 @@ SH-02, SH-03, SH-04, SH-05, SH-06, SH-07, SH-08, SH-09, SH-11, SH-13, SH-14, SH-
 - [ ] Build it: `/develop Kontrak domain dan kepemilikan state`
    - [ ] Data dan identitas tervalidasi (AC-04, AC-06, AC-11, AC-14, AC-15)
    - [ ] Tujuan dan komposisi konsisten (AC-05, AC-07, AC-17, AC-18, AC-28)
-   - [ ] Sesi dan efek deterministik (AC-04, AC-09, AC-11, AC-12, AC-13, AC-14, AC-16, AC-19, AC-23, AC-24, AC-27)
+   - [ ] Sesi, masa berlaku aksi dan efek deterministik (AC-04, AC-09, AC-11, AC-12, AC-13, AC-14, AC-16, AC-19, AC-23, AC-24, AC-27)
 - [ ] Verify it: `/check verify Kontrak domain dan kepemilikan state`
 - [ ] Test it: `/test Kontrak domain dan kepemilikan state`
 

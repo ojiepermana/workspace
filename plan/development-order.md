@@ -10,23 +10,23 @@ Urutan serial untuk satu pengembang mengikuti nomor fitur di scope. Phase adalah
 
 | Execution Order | Phase | Scope ID | Scope Name | Scope Reference | Spec Reference | Hard Dependencies | Soft Dependencies | Priority | Complexity | Parallel Group | Required Verification | Completion Gate |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 01 | 00 | S01 | Kelayakan teknis Blood Native UI | [S01](../docs/scope/foundation.md#s01) | [0001](../docs/specs/0001-technical-feasibility/index.md) | ∅ | ∅ | P0 | Tinggi | A | Ulangi §3.1 dan uji gagal simpan | G00 · bukti native tersedia |
+| 01 | 00 | S01 | Kelayakan teknis Blood Native UI | [S01](../docs/scope/foundation.md#s01) | [0001](../docs/specs/0001-technical-feasibility/index.md) | ∅ | ∅ | P0 | Tinggi | A | Ulangi §3.1 dan uji gagal simpan. RC1 · Cmd+Q saat minimize dan modal pada handle yang sama | G00 · bukti native tersedia |
 | 02 | 01 | S02 | Fondasi proyek dan bundle | [S02](../docs/scope/foundation.md#s02) | [0002](../docs/specs/0002-project-foundation/index.md) | S01 | ∅ | P0 | Tinggi | A | Dua artefak, tautan dan peluncuran luar checkout | G01a · bundle R dan U terpisah |
 | 03 | 01 | S03 | Standar kode dan pemeriksaan lokal | [S03](../docs/scope/foundation.md#s03) | [0003](../docs/specs/0003-local-build-checks.md) | S02 | ∅ | P0 | Rendah | A | Kontrol positif dan negatif pada pemeriksaan dependensi | G01b · pemeriksaan dapat diulang |
-| 04 | 02 | S04 | Kontrak domain dan kepemilikan state | [S04](../docs/scope/foundation.md#s04) | [0004](../docs/specs/0004-shell-domain-contracts/index.md) | S03 | ∅ | P0 | Tinggi | A | Tabel transisi, event lama, efek ganda | G02 · kontrak tunggal stabil |
-| 05 | 03 | S05 | Siklus jendela tunggal | [S05](../docs/scope/shell.md#s05) | [0005](../docs/specs/0005-window-lifecycle.md) | S04 | ∅ | P0 | Tinggi | B | Matriks §4.3 dengan penghitung | G03 · satu jendela dan satu keluar |
+| 04 | 02 | S04 | Kontrak domain dan kepemilikan state | [S04](../docs/scope/foundation.md#s04) | [0004](../docs/specs/0004-shell-domain-contracts/index.md) | S03 | ∅ | P0 | Tinggi | A | Tabel transisi, event lama, efek ganda. RC2 · token generation dan mountSeq sebelum dispatch | G02 · kontrak tunggal stabil |
+| 05 | 03 | S05 | Siklus jendela tunggal | [S05](../docs/scope/shell.md#s05) | [0005](../docs/specs/0005-window-lifecycle.md) | S04 | ∅ | P0 | Tinggi | B | Matriks §4.3 dengan penghitung. RC1 · Dock memfokuskan modal AwaitChoice | G03 · satu jendela dan satu keluar |
 | 06 | 04 | S06 | Token visual dan kontrol dasar | [S06](../docs/scope/shell.md#s06) | [0006](../docs/specs/0006-visual-controls.md) | S04 | S05 | P1 | Sedang | B | Retina, dua tema, fokus, minimum, Reduce Motion | G04a · primitif dapat dipakai |
-| 07 | 04 | S07 | Beranda kosong dan Tambah Aplikasi | [S07](../docs/scope/shell.md#s07) | [0007](../docs/specs/0007-empty-home.md) | S05, S06 | ∅ | P0 | Sedang | C | AC-01, AC-02 pada dua pemicu | G04b · perjalanan kosong lengkap |
-| 08 | 05 | S08 | Navigasi, menu dan fokus | [S08](../docs/scope/shell.md#s08) | [0008](../docs/specs/0008-navigation-input/index.md) | S07 | ∅ | P0 | Tinggi | C | AC-02, §4.4 tanpa entri, Edit dan Tab | G05 · shell dapat dioperasikan |
-| 09 | 06 | S09 | Preferensi lokal dan perlindungan berkas | [S09](../docs/scope/preferences.md#s09) | [0009](../docs/specs/0009-local-preferences/index.md) | S08 | ∅ | P1 | Tinggi | D1 | Matriks skema dan hash berkas terlindung | G06a · data lama terlindung |
-| 10 | 06 | S10 | Pemulihan jendela dan keluar aman | [S10](../docs/scope/preferences.md#s10) | [0010](../docs/specs/0010-window-restoration.md) | S09, S05 | ∅ | P1 | Tinggi | D1 | AC-03, AC-21, kegagalan keluar tanpa sesi | G06b · pemulihan dua peluncuran |
-| 11 | 07 | S11 | Snapshot AppSource dan MiniDock dinamis | [S11](../docs/scope/integration.md#s11) | [0011](../docs/specs/0011-app-source-snapshots/index.md) | S08 | S09 | P0 | Tinggi | D2 | AC-04, AC-06 bagian daftar, AC-08, §7.3 | G07 · daftar dinamis tepercaya |
-| 12 | 08 | S12 | Sesi generik dan bukti AC-11 | [S12](../docs/scope/integration.md#s12) | [0012](../docs/specs/0012-generic-sessions/index.md) | S11 | S10 | P0 | Tinggi | D2 | AC-11 lengkap dan AC-05 hingga AC-08, AC-12, AC-13, AC-17 hingga AC-19, AC-22 hingga AC-24 | G08a · bukti ID baru dan hitungan sesi |
-| 13 | 08 | S13 | Komposisi tampilan kontekstual | [S13](../docs/scope/integration.md#s13) | [0013](../docs/specs/0013-contextual-composition.md) | S12 | ∅ | P0 | Sedang | E1 | AC-28, masukan pada panel dan fokus | G08b · dua konfigurasi pulih |
-| 14 | 09 | S14 | Pemulihan sumber dan sesi | [S14](../docs/scope/quality.md#s14) | [0014](../docs/specs/0014-failure-recovery.md) | S13 | S10 | P0 | Tinggi | E1 | AC-09 bagian sumber dan sesi, AC-14 hingga AC-16, AC-27 | G09a · kegagalan terisolasi |
-| 15 | 09 | S15 | Diagnostik lokal dan kegagalan simpan | [S15](../docs/scope/quality.md#s15) | [0015](../docs/specs/0015-local-diagnostics.md) | S10, S12 | S14 | P1 | Tinggi | E2 | AC-09, AC-20, AC-22, AC-24, retensi | G09b · kegagalan simpan aman |
-| 16 | 09 | S16 | Stabilitas sesi dan aksesibilitas | [S16](../docs/scope/quality.md#s16) | [0016](../docs/specs/0016-stability-accessibility.md) | S14, S15 | ∅ | P0 | Tinggi | F | AC-23, AC-24, AC-26 dan matriks visual | G09c · siap validasi rilis |
-| 17 | 10 | S17 | Validasi rilis mandiri | [S17](../docs/scope/quality.md#s17) | [0017](../docs/specs/0017-release-validation/index.md) | S16 | ∅ | P0 | Tinggi | F | Regresi 28 AC, §8.1, §8.2, §10 | G10 · paket penerimaan lengkap |
+| 07 | 04 | S07 | Beranda kosong dan Tambah Aplikasi | [S07](../docs/scope/shell.md#s07) | [0007](../docs/specs/0007-empty-home.md) | S05, S06 | ∅ | P0 | Sedang | C | AC-01, AC-02 pada dua pemicu. RC5 · empat jejak per profil R dan U | G04b · perjalanan kosong lengkap |
+| 08 | 05 | S08 | Navigasi, menu dan fokus | [S08](../docs/scope/shell.md#s08) | [0008](../docs/specs/0008-navigation-input/index.md) | S07 | ∅ | P0 | Tinggi | C | AC-02, §4.4 tanpa entri, Edit dan Tab. RC2 · tolak klik dari pendaftaran lama pada AC-13 dengan data U di S12 | G05 · shell dapat dioperasikan |
+| 09 | 06 | S09 | Preferensi lokal dan perlindungan berkas | [S09](../docs/scope/preferences.md#s09) | [0009](../docs/specs/0009-local-preferences/index.md) | S08 | ∅ | P1 | Tinggi | D1 | Matriks skema dan hash berkas terlindung. RC3 · backup setelah dua kegagalan SyncDir dan restart, lalu finalisasi | G06a · data lama terlindung |
+| 10 | 06 | S10 | Pemulihan jendela dan keluar aman | [S10](../docs/scope/preferences.md#s10) | [0010](../docs/specs/0010-window-restoration.md) | S09, S05 | ∅ | P1 | Tinggi | D1 | AC-03, AC-21, kegagalan keluar tanpa sesi. RC1 · kedua pilihan lewat keyboard saat gagal simpan | G06b · pemulihan dua peluncuran |
+| 11 | 07 | S11 | Snapshot AppSource dan MiniDock dinamis | [S11](../docs/scope/integration.md#s11) | [0011](../docs/specs/0011-app-source-snapshots/index.md) | S08 | S09 | P0 | Tinggi | D2 | AC-04, AC-06 bagian daftar, AC-08, §7.3. RC4 · notifikasi perubahan, requestSeq dan respons tertunda untuk AC-11 | G07 · daftar dinamis tepercaya |
+| 12 | 08 | S12 | Sesi generik dan bukti AC-11 | [S12](../docs/scope/integration.md#s12) | [0012](../docs/specs/0012-generic-sessions/index.md) | S11 | S10 | P0 | Tinggi | D2 | AC-11 lengkap dan AC-05 hingga AC-08, AC-12, AC-13, AC-17 hingga AC-19, AC-22 hingga AC-24. RC2 dan RC4 · daftarkan ulang, lepas klik lama dan periksa konfigurasi U | G08a · bukti ID baru dan hitungan sesi |
+| 13 | 08 | S13 | Komposisi tampilan kontekstual | [S13](../docs/scope/integration.md#s13) | [0013](../docs/specs/0013-contextual-composition.md) | S12 | ∅ | P0 | Sedang | E1 | AC-28, masukan pada panel dan fokus. RC2 dan RC4 · rename AC-06, ganti layout dalam satu sesi, tolak aksi lama | G08b · dua konfigurasi pulih |
+| 14 | 09 | S14 | Pemulihan sumber dan sesi | [S14](../docs/scope/quality.md#s14) | [0014](../docs/specs/0014-failure-recovery.md) | S13 | S10 | P0 | Tinggi | E1 | AC-09 bagian sumber dan sesi, AC-14 hingga AC-16, AC-27. RC4 · injeksi per permintaan dan pendaftaran | G09a · kegagalan terisolasi |
+| 15 | 09 | S15 | Diagnostik lokal dan kegagalan simpan | [S15](../docs/scope/quality.md#s15) | [0015](../docs/specs/0015-local-diagnostics.md) | S10, S12 | S14 | P1 | Tinggi | E2 | AC-09, AC-20, AC-22, AC-24, retensi. RC1 dan RC3 · modal, backup dan pelepasan sesi sekali | G09b · kegagalan simpan aman |
+| 16 | 09 | S16 | Stabilitas sesi dan aksesibilitas | [S16](../docs/scope/quality.md#s16) | [0016](../docs/specs/0016-stability-accessibility.md) | S14, S15 | ∅ | P0 | Tinggi | F | AC-23, AC-24, AC-26 dan matriks visual. RC6 · kalibrasi waktu, frame dan input sebelum G09c | G09c · siap validasi rilis |
+| 17 | 10 | S17 | Validasi rilis mandiri | [S17](../docs/scope/quality.md#s17) | [0017](../docs/specs/0017-release-validation/index.md) | S16 | ∅ | P0 | Tinggi | F | Regresi 28 AC, §8.1, §8.2, §10. RC5 dan RC6 · delapan jejak AC-02 dan pengukuran kandidat terkalibrasi | G10 · paket penerimaan lengkap |
 
 ## Dependency dan milestone
 
@@ -106,6 +106,8 @@ flowchart TD
 
 ## Prasyarat dan risiko perubahan urutan
 
+[RC1 sampai RC6](development-progress.md#review-rc) memperinci pengujian pada urutan yang ada. Tanda RC menunjuk ke keputusan review. Rujukan ke tahap berikutnya menunjukkan kapan uji terintegrasi diulang. Contohnya, S08 menguji intent lama dengan data terkendali dan S12 mengulang dengan pendaftaran U yang sesungguhnya.
+
 Setiap gate menahan konsumen langsungnya. Jika urutan berubah, periksa juga konsumen transitif sebelum mencatat ulang jadwal. Semua scope mengulang regresi bagian yang sudah tersedia dan merekam lingkungan, hasil, kegagalan dan bukti di tiap sesi.
 
 | Scope | Prasyarat lokal | Dapat menahan langsung | Risiko mendahului prasyarat |
@@ -125,7 +127,7 @@ Setiap gate menahan konsumen langsungnya. Jika urutan berubah, periksa juga kons
 | [S13](../docs/scope/integration.md#s13) | Penyedia dan ownership sesi terbukti | S14 | Sisa aksi atau slot lama tidak terdeteksi dengan sumber kosong. |
 | [S14](../docs/scope/quality.md#s14) | Dua komposisi dan antrean uji terkontrol | S16 | Tanpa aksi kontekstual, hasil lama yang merebut toolbar bisa luput. |
 | [S15](../docs/scope/quality.md#s15) | Jalur keluar dengan sesi dan profil tersimpan | S16 | Log atau retry dapat menghapus pesan lain dan memicu pelepasan ganda. |
-| [S16](../docs/scope/quality.md#s16) | Injeksi kesalahan dan penghitung stabil | S17 | Bukti memori bisa bias sebelum semua resource tersedia. |
+| [S16](../docs/scope/quality.md#s16) | Injeksi kesalahan, penghitung stabil dan pengamat eksternal tersedia | S17 | Bukti memori bisa bias sebelum semua resource tersedia. |
 | [S17](../docs/scope/quality.md#s17) | Kandidat bersih dan alat pengukuran yang sudah dikalibrasi | Penerimaan v1 | Perubahan sesudah pengukuran membatalkan bukti kandidat. |
 
 ## Alasan dan batas keputusan

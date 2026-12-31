@@ -22,7 +22,7 @@ SH-09, SH-19
 
 **Acceptance criteria**
 
-G06a · data lama terlindung. Pilihan pulih saat mulai ulang. Data rusak diamankan, versi asing dan preferensi asli pada mode sementara tetap identik.
+G06a · data lama terlindung. Pilihan pulih saat mulai ulang. Data rusak diamankan, versi asing dan preferensi asli pada mode sementara tetap identik. Backup terkonfirmasi bertahan setelah dua kegagalan SyncDir dengan peluncuran ulang di antaranya.
 
 Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengikuti §10.
 
@@ -63,7 +63,19 @@ Gunakan Application Support pengguna yang dipilih identitas build, berkas privat
 
 **Protokol simpan**
 
-Perubahan toggle memperbarui UI lalu mencoba simpan segera. Tulis nilai terbaru yang valid ke temp unik, periksa write, sinkronisasi dan tutup sebelum penggantian atomik. Evaluasi `std.sys.AtomicFile` dan `commit_durable_staged` dari 0001. Pastikan temp satu direktori. Jika gagal sebelum rename, batalkan temp dan pertahankan berkas lama. Bila SyncDir gagal setelah rename, verifikasi ulang berkas dan jangan mengklaim rollback. Sebelum commit yang dapat mengganti data sah, siapkan satu salinan valid terakhir yang terverifikasi, terpisah dari backup data rusak. Jika gagal membuatnya, hentikan penulisan. Saat hasil akhir belum pasti, tandai belum terkonfirmasi, coba simpan lagi. Bila API tidak memenuhi perilaku, evaluasi temp dan rename eksplisit melalui std.sys dalam Blood dan ulangi kasus uji. Jangan hapus salinan terakhir yang valid. Tampilkan “Perubahan belum tersimpan” serta Coba Lagi di area tetap terlihat sekalipun status disembunyikan. Bersihkan pesan hanya setelah keberhasilan menyimpan nilai terbaru.
+Perubahan toggle memperbarui UI lalu mencoba simpan segera. Tampilkan “Perubahan belum tersimpan” dan Coba Lagi di area yang tetap terlihat ketika bilah status disembunyikan. Bersihkan pesan hanya setelah nilai terbaru berhasil dikonfirmasi. Evaluasi `std.sys.AtomicFile` dan `commit_durable_staged` dari 0001. Buktikan pemisahan kegagalan sebelum rename dan pada SyncDir. Jika tidak memadai, uji urutan eksplisit melalui std.sys dalam Blood.
+
+### RC3 · Backup terkonfirmasi dan retry lintas proses
+
+Bedakan nilai aktif di memori, kandidat di disk dan versi terakhir yang penyimpanannya terkonfirmasi. Lolos parsing hanya membuktikan format. Gunakan satu berkas pemulihan privat per profil, `preferences.pending`, di direktori yang sama. Isinya salinan persis dari versi terkonfirmasi sebelum percobaan pertama atau penanda bahwa belum pernah ada berkas valid. Simpan terpisah dari arsip data rusak.
+
+1. Sebelum penggantian pertama, tulis backup ke temp privat, verifikasi dan sinkronkan isinya. Publikasikan secara atomik tanpa menimpa penanda lama lalu sinkronkan direktori. Validasi dukungan operasi ini sebelum G06a. Jika gagal, hentikan operasi sebelum mengubah target. Jika sudah ada, verifikasi dan sinkronkan ulang salinan yang sama beserta direktori sebelum meneruskan. Jangan mengisinya kembali dari target yang belum terkonfirmasi.
+2. Tulis nilai terbaru yang valid ke temp unik satu direktori. Selesaikan penulisan, sinkronisasi dan penutupan sebelum rename atomik. Kegagalan sebelum rename membatalkan temp dan mempertahankan target lama.
+3. Bila rename berhasil tetapi `SyncDir` gagal, target mungkin sudah berubah. Pertahankan nilai aktif, dirty, pesan dan backup awal. Catat tahap kegagalan, tanpa klaim rollback. Setiap retry tetap memakai backup yang sama, termasuk setelah dua kegagalan beruntun.
+4. Setelah target terverifikasi dan direktori tersinkron, masuk fase finalisasi. Hapus penanda dan sinkronkan direktori kembali. Jika penghapusan gagal, ulangi dari penghapusan. Jika penanda terhapus tetapi SyncDir terakhir gagal, ulangi hanya SyncDir. Selama finalisasi pertahankan dirty dan pesan, tahan penulisan target serta pembuatan backup baru. Konfirmasikan versi yang baru ditulis setelah finalisasi sukses. Jika pengguna mengubah nilai selama menunggu, simpan perubahan terbaru sebagai transaksi berikut sebelum membersihkan pesan.
+5. Saat mulai normal, periksa mode dan perlindungan versi terlebih dahulu. Jika penanda sudah hilang setelah restart, gunakan target valid yang telah disinkronkan sebelum penghapusan. Jika penanda masih ada atau muncul kembali, pulihkan nilai terkonfirmasi dari backup, atau default bila sebelumnya belum ada berkas valid. Beri tahu pengguna bahwa simpan terakhir belum pasti. Jangan mempromosikan kandidat hanya karena dapat dibaca. Coba Lagi menyimpan nilai aktif sesi saat ini. Jika backup tidak dapat diverifikasi, gunakan default terlindung, beri peringatan dan pertahankan semua berkas. Mode sementara melewati seluruh berkas preferensi termasuk backup. Mode versi asing tidak menulis atau membersihkan apa pun.
+
+Keluar Tanpa Menyimpan tidak menghapus backup transaksi yang belum selesai. Percobaan ulang di sesi yang sama menggunakan nilai aktif terbaru. Setelah restart, tampilkan nilai yang dipulihkan sebelum pengguna memilih perubahan baru.
 
 **API surface**
 
@@ -79,10 +91,13 @@ Perubahan toggle memperbarui UI lalu mencoba simpan segera. Tulis nilai terbaru 
 | --- | --- | --- |
 | Mulai | Versi dan status | Dokumen valid profil, hasil migrasi tervalidasi atau default §4.2 |
 | Tulis | Isi, jalur dan izin | State aktif, frame normal S10, identitas S02 dan mode hasil Load |
+| Pulihkan setelah rename | Nilai terakhir terkonfirmasi atau default, status belum pasti | Backup dalam preferences.pending atau penanda belum ada data. Pertahankan sampai target terverifikasi dan direktori tersinkron. Catat tahap finalisasi di memori |
 | Beri tahu | Pesan dan aksi | Kategori kegagalan baca atau tahap commit terakhir |
 
 **Critical test scenarios**
 
+- AC-20 · Mulai dengan nilai A terkonfirmasi. Simpan B lalu gagalkan SyncDir setelah rename. Catat hash backup A. Ulangi sekali dalam proses yang sama, lalu dalam skenario baru lakukan dua kegagalan dengan relaunch di antaranya. Pulihkan A, pilih B kembali, pastikan hash A tetap identik hingga retry sukses. Setelah sukses, cek pesan hilang, penanda bersih dan B pulih pada peluncuran berikut. Ulangi tanpa berkas awal serta dengan backup tak terbaca.
+- AC-20 · Pisahkan kegagalan SyncDir setelah penghapusan penanda dari kegagalan setelah rename. Pada retry di proses yang sama, pastikan hanya direktori disinkronkan hingga sukses dan perubahan berikut tidak hilang. Simulasikan restart dengan penanda muncul kembali (A) dan tetap hilang (B). Uji pula kegagalan publikasi backup sebelum target disentuh.
 - AC-03, AC-25 · Simpan toggle di R, buka U lalu buka kembali R dan cocokkan profil.
 - AC-09, AC-20 · Uji data hilang, korup, versi asing, migrasi bila ada, gagal baca dan gagal tulis. Bandingkan hash asli dan backup. Pada default sementara catat nol operasi preferensi asli termasuk ketika keluar.
 
@@ -92,7 +107,7 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 
 1. **T1** · Hubungkan pemilihan profil, load dan toggle ke Beranda. Periksa default, perubahan langsung dan pemisahan R serta U (AC-03, AC-25)
 2. **T2** · Pasang penulis atomik dengan injeksi U sebelum dan sesudah penggantian. Bandingkan berkas, dirty dan pesan sesudah retry (AC-03, AC-20)
-3. **T3** · Tambahkan perlindungan skema dan backup sebelum menulis. Verifikasi byte asli, versi tidak dikenal dan jalur gagal backup (AC-09, AC-20)
+3. **T3** · Tambahkan perlindungan skema dan backup sebelum menulis. Verifikasi byte asli, versi asing dan jalur gagal backup. Ulangi RC3 pada SyncDir gagal beruntun dengan dan tanpa relaunch serta kegagalan finalisasi (AC-09, AC-20)
 4. **T4** · Hubungkan peluncuran sementara sebelum load. Buktikan tidak ada akses preferensi asli, catat langkah pemulihan dan ulangi peluncuran normal (AC-09, AC-25)
 
 ## Consequences
