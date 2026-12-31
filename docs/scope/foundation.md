@@ -1,0 +1,88 @@
+# Fondasi teknis dan kontrak
+
+[Indeks dan workflow](index.md) · [PRD v1.1](../../plan/workpaces.md) · Satu nomor S per feature. Dependency wajib dan saran integrasi memakai nomor tersebut.
+
+## Foundation
+
+<a id="s01"></a>
+
+### 1. Kelayakan teknis Blood Native UI · in-progress
+
+Buktikan jalur jendela, kontrol dan distribusi lokal pada Mac arm64. Batasi percobaan pada perilaku native yang menentukan desain.
+
+**Done when:** Tersedia hasil per percobaan §3.1, API yang bisa diulang dan versi macOS tertua yang diuji. Perilaku wajib yang gagal menahan keputusan terkait.
+
+S01 · PRD §3, 3.1, 4.3, 5.4, 7.5 · Wajib ∅  
+SH-01, SH-09, SH-10, SH-12, SH-18 · AC-01, AC-03, AC-10, AC-20, AC-21, AC-22, AC-26
+
+- [x] Design it (spec): `/architect Kelayakan teknis Blood Native UI`
+- [ ] Build it: `/develop Kelayakan teknis Blood Native UI`
+   - [ ] Jendela arm64 dan bundle mandiri (AC-01, AC-10)
+   - [ ] Siklus native dan geometri (AC-03, AC-20, AC-21, AC-22)
+   - [ ] Aksesibilitas serta keputusan G00 (AC-01, AC-03, AC-10, AC-20, AC-21, AC-22, AC-26)
+- [ ] Verify it: `/check verify Kelayakan teknis Blood Native UI`
+- [ ] Test it: `/test Kelayakan teknis Blood Native UI`
+
+Spec [0001](../specs/0001-technical-feasibility/index.md)
+
+<a id="s02"></a>
+
+### 2. Fondasi proyek dan bundle · in-progress
+
+Siapkan proyek mandiri dengan dua identitas dan satu inti. Hanya build uji dapat menerima simulasi.
+
+**Done when:** Kedua bundle arm64 dapat dibuka dari luar checkout dengan profil terpisah dan resep build yang dapat diulang.
+
+S02 · PRD §2, 3, 7.5, 8.1 · Wajib S01  
+SH-12, SH-19 · AC-01, AC-10, AC-25
+
+- [x] Decide the stack (spec): `/architect Fondasi proyek dan bundle`
+- [ ] Build it: `/develop Fondasi proyek dan bundle`
+   - [ ] Bundle rilis dari pin tervalidasi (AC-01, AC-10)
+   - [ ] Profil terpisah dan build bersih berulang (AC-01, AC-10, AC-25)
+- [ ] Verify it: `/check verify Fondasi proyek dan bundle`
+- [ ] Test it: `/test Fondasi proyek dan bundle`
+
+Spec [0002](../specs/0002-project-foundation/index.md)
+
+<a id="s03"></a>
+
+### 3. Standar kode dan pemeriksaan lokal · in-progress
+
+Turunkan konvensi dan pemeriksaan dari proyek nyata. Batasi pada alur Blood yang dibutuhkan shell.
+
+**Done when:** Aturan proyek dapat dibaca dan pemeriksaan lokal mendeteksi dependensi terlarang tanpa mencampur profil.
+
+S03 · PRD §2, 3, 8.1, 10 · Wajib S02  
+SH-12, SH-19 · AC-10, AC-25
+
+- [x] Design it (spec): `/architect Standar kode dan pemeriksaan lokal`
+- [ ] Catat konvensi dan alat: `/audit`
+- [ ] Build it: `/develop tooling`
+   - [ ] Konvensi dari scaffold (AC-10)
+   - [ ] Pemeriksaan dua profil dan kontrol negatif (AC-10, AC-25)
+- [ ] Verify it: `/check verify Standar kode dan pemeriksaan lokal`
+- [ ] Test it: `/test Standar kode dan pemeriksaan lokal`
+
+Spec [0003](../specs/0003-local-build-checks.md)
+
+<a id="s04"></a>
+
+### 4. Kontrak domain dan kepemilikan state · in-progress
+
+Tetapkan identitas, tujuan, data dan transisi bersama. Uji tanpa jendela dan tanpa nilai bisnis.
+
+**Done when:** Aturan identitas dan transisi menolak peristiwa usang dan melindungi sesi pada daftar tidak tepercaya.
+
+S04 · PRD §4.4, 5.1, 7.1, 7.2, 7.3, 7.4, 7.5 · Wajib S03  
+SH-02, SH-03, SH-04, SH-05, SH-06, SH-07, SH-08, SH-09, SH-11, SH-13, SH-14, SH-15, SH-16, SH-17 · AC-04, AC-05, AC-06, AC-07, AC-09, AC-11, AC-12, AC-13, AC-14, AC-15, AC-16, AC-17, AC-18, AC-19, AC-23, AC-24, AC-27, AC-28
+
+- [x] Design it (spec): `/architect Kontrak domain dan kepemilikan state`
+- [ ] Build it: `/develop Kontrak domain dan kepemilikan state`
+   - [ ] Data dan identitas tervalidasi (AC-04, AC-06, AC-11, AC-14, AC-15)
+   - [ ] Tujuan dan komposisi konsisten (AC-05, AC-07, AC-17, AC-18, AC-28)
+   - [ ] Sesi dan efek deterministik (AC-04, AC-09, AC-11, AC-12, AC-13, AC-14, AC-16, AC-19, AC-23, AC-24, AC-27)
+- [ ] Verify it: `/check verify Kontrak domain dan kepemilikan state`
+- [ ] Test it: `/test Kontrak domain dan kepemilikan state`
+
+Spec [0004](../specs/0004-shell-domain-contracts/index.md)
