@@ -9,3 +9,9 @@ Aturan ini berlaku untuk seluruh repositori.
 - Jika Blood UI belum mendukung fitur yang diperlukan, dokumentasikan keterbatasannya dan usulkan perbaikan pada Blood UI sebelum mengganti pendekatan.
 
 Ikuti [PRD §3](plan/workpaces.md) dan [spesifikasi kelayakan teknis](docs/specs/0001-technical-feasibility/index.md) untuk pemilihan versi dan verifikasi dukungan native.
+
+## Sebelum setiap commit
+
+1. Jalankan skill `/graphify . --update` dari akar repositori setelah perubahan siap di-commit. Jika `graphify-out/graph.json` belum ada, jalankan `/graphify .`.
+2. Pastikan pembaruan berhasil dan graph mencerminkan isi yang akan di-commit. Jika pembaruan gagal, perbaiki masalahnya dan ulangi sebelum commit.
+3. Sertakan perubahan file portabel di `graphify-out/` sesuai `.gitignore` dalam commit yang sama. Periksa hasilnya dengan `git diff --cached`. Jika sumber berubah lagi, ulangi pembaruan.
