@@ -52,3 +52,42 @@ commits: []
 evidence: plan/development-waves/S02/test-report.md
 next_action: Leader membuka ulang pengembangan untuk kedua catatan review sebelum verifikasi baru.
 ```
+
+## Uji final setelah perbaikan · S02-test02
+
+Penguji independen pada main `845ffdc23c055a7a4aa6f95c2b37a7c344f64874`. Satu salinan `git archive HEAD app` per target diekstrak di dua direktori baru di /private/tmp. Lingkungan memakai `DEVELOPER_DIR=/Library/Developer/CommandLineTools` dan Blood 0.0.23 d1b78d0b, store ce5d0f30. R dan U menunjuk baris pertama keluaran build masing masing.
+
+| Kriteria | Harapan | Hasil dan bukti | Perintah | Exit | Status |
+| --- | --- | --- | --- | --- | --- |
+| T1–T3 · AC-01 | Build arm64 dan satu jendela per proses | Workspace dan WorkspaceTest versi 0.1.0 build 1 lolos verifikasi tanda tangan. Satu rangkaian R U R U menghasilkan satu jendela 960 × 640 per PID dan empat terminasi normal | `sh app/build.sh R`, `sh app/build.sh U`, `lipo -archs`, `sh app/smoke.sh "$R" "$U"` | 0 | PASS |
+| T1–T3 · AC-10 | R mandiri dan inti sama | Tiga berkas per bundle dan 14 tautan sistem. Hanya U memuat Workspace Uji. Kedua executable bebas string /Users/, /private/tmp/, BloodMiniApps, profile_tests, Tables.blood, Notes.blood, ViewProvider, GPUI dan WebView. Lima masukan bersama identik. SHA256 R, U, graf dan lock sama dengan keempat nilai di bagian Bukti | `plutil -p`, `find`, `otool -L`, `strings -a`, `blood map --deps --frozen`, `cmp`, `shasum -a 256` | 0 | PASS |
+| T2–T3 · AC-25 | Uji profil dijalankan tanpa cache hasil | 3/3 per target, skipped 0, failed 0 | `sh app/build.sh R --test`, `sh app/build.sh U --test` | 0 | PASS |
+| T2–T3 · AC-25 | Luring dan isolasi dua arah | ID plist dan proses cocok dengan io.github.ojiepermana.workspace dan io.github.ojiepermana.workspace.test. Sandbox menolak jaringan serta akses profil tetangga. Enam penanda sesuai setelah R kedua dan U kedua | Rangkaian smoke yang sama di salinan R | 0 | PASS |
+| BUG-001 | Deteksi kehilangan penanda | intact 0, missing 2 | `sh app/tests/smoke_controls.sh` | 0 | PASS |
+| BUG-002 | Teruskan kegagalan anak dan batasi waktu tunggu | failed 7, hung 124. Pesan memuat ID R dan PID setelah batas lima detik | Rangkaian kontrol yang sama | 0 | PASS |
+
+Tidak ada temuan baru. K02 memakai [pemeriksaan host awal](development-report.md#keputusan-o02) yang tidak menemukan konflik. Pemilik menduga PoC belum dibuat. Artefak PoC historis tidak tersedia untuk pembandingan langsung. Periksa kembali jika artefak muncul. Beranda lengkap dan jumlah upaya jaringan per PID tetap memerlukan uji integrasi.
+
+### Handoff final penguji
+
+```yaml
+scope_id: S02
+role: tester
+task_id: bundle
+workstream: bundle
+stage: test
+repo: workspace
+branch: main
+revision: 845ffdc23c055a7a4aa6f95c2b37a7c344f64874
+session: {id: S02-test02, parent: /root, mode: session, kind: delegated-helper}
+placement: coordinated-task
+skill_and_mode: test
+status: PASS
+criteria: [T1, T2, T3, AC-01, AC-10, AC-25, BUG-001, BUG-002]
+checked_left_alone: [G00a, S02-design, S02-develop, S02-verify]
+changed_files: [plan/development-waves/S02/test-report.md]
+commits: []
+evidence: plan/development-waves/S02/test-report.md
+open_issues: []
+next_action: Leader mengevaluasi G01a berdasarkan hasil S02 dan batas bukti K02.
+```

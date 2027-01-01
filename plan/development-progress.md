@@ -6,14 +6,14 @@
 
 | Indikator | Posisi terakhir |
 |---|---|
-| Planning | 17 desain dikonfirmasi. Spesifikasi 0001 Accepted, 0002 In Progress dan 15 lainnya Proposed |
+| Planning | 17 desain dikonfirmasi. Spesifikasi 0001 dan 0002 Accepted, 15 lainnya Proposed |
 | Current phase | Tahap 01, Gelombang 02 |
-| Current scope | [S02](development-waves/S02/development-report.md) memasuki review |
-| Next recommended scope | S03 setelah G01a |
-| Completed scope | 1 dari 17 |
-| Remaining scope | 16, S02 sampai S17 |
+| Current scope | [S02 lulus G01a](development-waves/S02/final-report.md) pada Gelombang 02 |
+| Next recommended scope | [S03](../docs/scope/foundation.md#s03) pada tahap 01 |
+| Completed scope | 2 dari 17 |
+| Remaining scope | 15, S03 sampai S17 |
 | Blocked scope | V5 gagal di probe. G00b pada S16 menahan G09c dan S17 |
-| Overall development progress | **5,88%** · 1 dari 17 scope selesai. Status probe dibatasi pada G00a |
+| Overall development progress | **11,76%** · 2 dari 17 scope selesai. V1 sampai V6 produk tetap wajib pada G00b |
 | Proyeksi | Realistic bersyarat 564 jam aktif dan 24 jam cadangan, 98 hari kerja. Waktu tunggu perangkat dan perbaikan host di luar estimasi |
 
 ## Tracking
@@ -23,8 +23,8 @@ Planning Status mengikuti status scope dan spec. Kotak desain menunjukkan keputu
 | Order | Scope ID | Scope Name | Spec Reference | Planning Status | Development Status | Review Status | Verification Status | Testing Status | Progress | Blocker | Last Updated | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 01 | [S01](../docs/scope/foundation.md#s01) | Kelayakan teknis Blood Native UI | [0001](../docs/specs/0001-technical-feasibility/index.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-01 | [G00a](development-waves/S01/final-report.md) · [review](development-waves/S01/review-report.md) · [uji](development-waves/S01/test-report.md). Jam aktual belum diukur |
-| 02 | [S02](../docs/scope/foundation.md#s02) | Fondasi proyek dan bundle | [0002](../docs/specs/0002-project-foundation/index.md) | in-progress · In Progress | Selesai | Berjalan | Lulus | Belum diuji | 100% tugas, gate terbuka | Review dan tester independen | 2027-01-01 | [R dan U arm64](development-waves/S02/development-report.md). Persentase menunggu gate |
-| 03 | [S03](../docs/scope/foundation.md#s03) | Standar kode dan pemeriksaan lokal | [0003](../docs/specs/0003-local-build-checks.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | /audit setelah S02 |
+| 02 | [S02](../docs/scope/foundation.md#s02) | Fondasi proyek dan bundle | [0002](../docs/specs/0002-project-foundation/index.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-01 | [G01a](development-waves/S02/final-report.md) · [review](development-waves/S02/review-report.md) · [uji](development-waves/S02/test-report.md). Dua kontrol regresi tertutup |
+| 03 | [S03](../docs/scope/foundation.md#s03) | Standar kode dan pemeriksaan lokal | [0003](../docs/specs/0003-local-build-checks.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | /audit dari scaffold S02 |
 | 04 | [S04](../docs/scope/foundation.md#s04) | Kontrak domain dan kepemilikan state | [0004](../docs/specs/0004-shell-domain-contracts/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G02 · kontrak tunggal stabil · RC2 |
 | 05 | [S05](../docs/scope/shell.md#s05) | Siklus jendela tunggal | [0005](../docs/specs/0005-window-lifecycle.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G03 · satu jendela dan satu keluar · RC1 |
 | 06 | [S06](../docs/scope/shell.md#s06) | Token visual dan kontrol dasar | [0006](../docs/specs/0006-visual-controls.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G04a · primitif dapat dipakai |
@@ -119,6 +119,7 @@ P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/s
 | DEV06 · 2027-01-01 | [Bukti F](../experiments/s01/README.md#bukti-native-f). Dua keputusan RC1, sembilan profil V3 dan reopen V2. Jam aktif belum diukur | Dock dipulihkan dengan operator. Sleep dan wake alami terhalang | Tahan keputusan siklus host | Uji ulang BUG-001 serta BUG-002 | S01 T2 | Verifikasi sleep dan wake pada PID sama di V2 |
 | DEV07 · 2027-01-01 | Keputusan pengguna build-first, PRD §3.1 dan §10, O02. Review dan pengujian G00a diperlukan | Validasi host V1 sampai V6 tetap di S16 G00b | Runner sementara dan keputusan akhir sebelum G09c | V5 gagal dan V2 parsial tetap di register | S01 T2 | Periksa G00a lalu serahkan ke Parent |
 | DEV08 · 2027-01-01 | [G00a lulus pada probe](development-waves/S01/final-report.md). Verifikasi, dua review independen dan dua sesi uji. 10 kasus luring, 12 profil V3 dan RC1 F | Native terintegrasi di S16 T5 | Pin sementara dengan adapter dan rollback | Dua batas replay dicocokkan langsung pada bukti F. V5 gagal | S02 oleh Leader berikut | Parent memeriksa rentang commit dan serah terima |
+| DEV09 · 2027-01-01 | [S02 lulus G01a](development-waves/S02/final-report.md) setelah dua review dan dua penguji. R dan U arm64, 3 uji Blood per target | Audit dan kontrol negatif S03 | Dua entrypoint Blood, profil Application Support dan pin G00a | BUG-001 dan BUG-002 ditutup. Bukti K02 tidak langsung | S03 T1 | Audit scaffold dan ulangi dari direktori terpisah |
 
 ### Format catatan sesi berikut
 
@@ -132,8 +133,8 @@ P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/s
 
 ## Resume point
 
-Parent memeriksa G00a dan menyerahkan S02 pada 29aff518. [Bukti R dan U](development-waves/S02/development-report.md) menunggu review independen dan pengujian.
+[G01a pada S02](development-waves/S02/final-report.md) menyediakan dua target dari inti bersama. Lanjut S03 pada sesi Gelombang 02.
 
 ```text
-$workflow-coordination S02. Cocokkan checkpoint dan review rentang dari basis serah terima sebelum menguji G01a.
+$workflow-coordination S03. Jalankan /audit pada scaffold S02, lalu pemeriksaan terisolasi sesuai 0003.
 ```

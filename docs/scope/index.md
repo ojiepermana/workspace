@@ -12,7 +12,7 @@ Satu jendela luring bagi pengguna macOS Apple Silicon. Rilis memulai dengan daft
 | # | Feature | Phase | Status |
 |---|---|---|---|
 | 1 | [Kelayakan teknis Blood Native UI](foundation.md#s01) | Foundation · 00 | done |
-| 2 | [Fondasi proyek dan bundle](foundation.md#s02) | Foundation · 01 | in-progress |
+| 2 | [Fondasi proyek dan bundle](foundation.md#s02) | Foundation · 01 | done |
 | 3 | [Standar kode dan pemeriksaan lokal](foundation.md#s03) | Foundation · 01 | in-progress |
 | 4 | [Kontrak domain dan kepemilikan state](foundation.md#s04) | Foundation · 02 | in-progress |
 | 5 | [Siklus jendela tunggal](shell.md#s05) | Foundation · 03 | in-progress |
@@ -31,7 +31,7 @@ Satu jendela luring bagi pengguna macOS Apple Silicon. Rilis memulai dengan daft
 
 ## Epics
 
-- [Fondasi teknis dan kontrak](foundation.md) · 1 done, 3 in-progress
+- [Fondasi teknis dan kontrak](foundation.md) · 2 done, 2 in-progress
 - [Jendela dan alur shell](shell.md) · 4 in-progress
 - [Preferensi dan pemulihan](preferences.md) · 2 in-progress
 - [Integrasi internal](integration.md) · 3 in-progress
@@ -52,4 +52,4 @@ Seluruh desain dan [enam keputusan hasil review](../../plan/development-progress
 
 ## Keputusan build-first
 
-[S01 lulus G00a](../../plan/development-waves/S01/final-report.md). Parent memverifikasi main dan menyerahkan S02 kepada Gelombang 02. Gelombang 02 sampai 05 memakai adapter terbatas dan menjalankan tes lokal setiap scope. Tugas geometri, aksesibilitas dan keputusan host yang terbuka dipindahkan ke [S16](quality.md#s16) dalam Gelombang 06. S16 memerlukan [G00b](../specs/0001-technical-feasibility/verify.md#g00b) sebelum G09c. S17 bergantung pada keduanya. Semua AC dan gate lokal tetap wajib.
+[S01 lulus G00a](../../plan/development-waves/S01/final-report.md). [S02 lulus G01a](../../plan/development-waves/S02/final-report.md). Gelombang 02 sampai 05 memakai adapter terbatas dan menjalankan tes lokal setiap scope. Tugas geometri, aksesibilitas dan keputusan host yang terbuka dipindahkan ke [S16](quality.md#s16) dalam Gelombang 06. S16 memerlukan [G00b](../specs/0001-technical-feasibility/verify.md#g00b) sebelum G09c. S17 bergantung pada keduanya. Semua AC dan gate lokal tetap wajib.

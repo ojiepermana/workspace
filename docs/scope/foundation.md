@@ -26,11 +26,11 @@ Spec [0001](../specs/0001-technical-feasibility/index.md)
 
 <a id="s02"></a>
 
-### 2. Fondasi proyek dan bundle · in-progress
+### 2. Fondasi proyek dan bundle · done
 
 Siapkan proyek mandiri dengan dua identitas dan satu inti. O02 disetujui. R `io.github.ojiepermana.workspace` dan U `io.github.ojiepermana.workspace.test`. S02 tetap wajib membuktikan keunikan terhadap PoC serta isolasi metadata dan profil sebelum digunakan. Hanya build uji dapat menerima simulasi.
 
-**Done when:** Kedua bundle arm64 dapat dibuka dari luar checkout dengan profil terpisah dan resep build yang dapat diulang.
+**Done when:** Kedua bundle arm64 dapat dibuka dari luar checkout dengan profil terpisah dan resep build yang dapat diulang. [G01a](../../plan/development-waves/S02/final-report.md)
 
 S02 · PRD §2, 3, 7.5, 8.1 · Wajib S01  
 SH-12, SH-19 · AC-01, AC-10, AC-25
@@ -40,7 +40,7 @@ SH-12, SH-19 · AC-01, AC-10, AC-25
    - [x] Bundle rilis dari pin tervalidasi (AC-01, AC-10)
    - [x] Profil terpisah dan build bersih berulang (AC-01, AC-10, AC-25)
 - [x] Verify it: `/check verify Fondasi proyek dan bundle`
-- [ ] Test it: `/test Fondasi proyek dan bundle`
+- [x] Test it: `/test Fondasi proyek dan bundle`
 
 Spec [0002](../specs/0002-project-foundation/index.md)
 

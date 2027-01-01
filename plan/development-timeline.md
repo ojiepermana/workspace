@@ -2,7 +2,7 @@
 
 [Urutan dan dependency](development-order.md) · [Progres](development-progress.md) · [Keterlacakan](requirements-traceability.md) · [PRD v1.1](workpaces.md) §8 dan §10
 
-**Proyeksi Realistic bersyarat** · 564 jam aktif (94 hari, 18,8 minggu). Dengan cadangan 24 jam, total 588 jam (98 hari, 19,6 minggu). S02 menunggu serah terima Parent setelah G00a. S16 memerlukan G00b sebelum G09c. Tanggal selesai belum dapat dipastikan.
+**Proyeksi Realistic bersyarat** · 564 jam aktif (94 hari, 18,8 minggu). Dengan cadangan 24 jam, total 588 jam (98 hari, 19,6 minggu). [G01a](development-waves/S02/final-report.md) lulus setelah serah terima G00a. S16 memerlukan G00b sebelum G09c. Tanggal selesai belum dapat dipastikan.
 
 ## Baseline historis sebelum keputusan build-first
 

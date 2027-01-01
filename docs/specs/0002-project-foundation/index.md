@@ -1,7 +1,7 @@
 # 0002. Fondasi proyek dan bundle
 
 **Date**: 2026-12-31  
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
