@@ -1,3 +1,53 @@
+# Review 03, main, 2027-01-01
+
+**Reviewed by**: gpt-6.2-sol (penulis teknis gpt-6.3-astra)
+**Scope**: 24 berkas, branch main terhadap HEAD~6, S04-review03, contracts T1–T4 dan dua putaran perbaikan
+**Verdict**: Approve with nits
+
+## Summary
+
+Saya meninjau enam commit dari basis sekaligus merge base G01b `f144533c867a94e86271329319b04db961540978` sampai `77056b60793a381f51754639f920fa700530bc58`. Kontrak Blood memisahkan keanggotaan daftar, nomor pilihan, sesi hidup dan pemasangan kontrol. Kelima regresi terdahulu tertutup pada jalur domain G02. Satu kombinasi penggantian kontribusi dan pemulihan fokus masih perlu bukti langsung.
+
+## Minor
+
+### 🟡 Pergantian kontribusi selama panel menutupi sesi belum diuji, `app/tests/sessions_tests.blood:217`
+
+**Problem**: Kasus Replace mencakup sesi aktif dan pesan dari sesi yang telah dilepas. Tes panel di baris 57 memulihkan kontribusi yang sama. Kombinasi perubahan kontribusi saat sesi masih hidup di balik panel belum dijalankan.
+
+**Why it matters**: Menurut 0012 dan 0013, kontribusi terbaru menentukan fokus saat kembali. Jika tombol yang dahulu berfokus hilang selama panel terbuka, kunci asal panel dan memori sesi perlu divalidasi bersama. Tes saat ini dapat tetap lulus jika penggantian itu kelak memasang aksi terlalu awal atau hilang saat sesi diaktifkan kembali.
+
+**Suggested fix**: Fokuskan aksi toolbar A, buka Pengaturan melalui pintasan lalu ganti kontribusi A ke kontrol utama saja. Periksa proyeksi dan fokus panel serta efek kosong. Sesudah Esc, periksa satu aktivasi, SessionId yang sama, pemasangan baru, fokus kontrol utama dan penolakan aksi lama. Penelusuran statis pada `app/core/sessions.blood:179` menunjukkan jalur tersebut menyimpan perubahan sampai aktivasi berikut.
+
+## Strengths
+
+- Validasi mount yang sama melindungi fokus dan dispatch. Ticket pembukaan serta binding panel memisahkan tombol lokal dari perintah menu dan Esc.
+- Replay membandingkan proyeksi dan efek berurutan. Pengamat memeriksa pemilik visual dan sesi hidup, serta membedakan pembersihan hasil sementara dari pelepasan sesi yang sudah diadopsi.
+
+## Test coverage
+
+R dan U lulus 36 dari 36. Replay mencakup empat kombinasi hasil terlambat yang masing-masing dijalankan dua kali. Pemeriksaan pelepasan mencakup penghapusan sesi tersembunyi, pendaftaran ulang, hasil setelah keluar dan 1.000 perpindahan. Tinjauan ini memeriksa kontrak tanpa layar sesuai 0004.
+
+| Temuan | Status | Bukti pada HEAD di atas |
+| --- | --- | --- |
+| BUG-001 | Tertutup | `app/tests/sessions_tests.blood:254` menolak fokus toolbar dan kontrol lama sesudah kunci kembali. Input sah dikirim sekali. |
+| BUG-002 | Tertutup | Baris 91, 124 dan 152 menguji tiket gagal, pilihan lain, panel, host tersembunyi dan pendaftaran ulang. |
+| BUG-003 | Tertutup | Baris 353 dan 387 menolak tombol, fokus dan toggle dari panel sebelumnya. Binding panel bertahan ketika asalnya dihapus. |
+| BUG-004 | Tertutup | Baris 416 dan 451 menolak ikon dan pemicu lokal ketika host tersembunyi. Tombol sah saat terlihat dan perintah global diperiksa terpisah. |
+| BUG-005 | Tertutup | Baris 468 dan 498 menjaga fokus ikon sah, penerus atau pendahulu tanpa pemilihan otomatis dan memeriksa pelepasan sesi asal. |
+
+## Bukti pemeriksaan
+
+| Perintah dari akar checkout | Exit | Hasil |
+| --- | --- | --- |
+| `git branch --show-current`, `git rev-parse HEAD HEAD~6`, `git log -1 --format=%H -- plan/development-waves/S03/final-report.md` | 0 masing-masing | main, basis sesuai commit penutupan S03 |
+| `git diff --name-only HEAD~6 HEAD`, `git diff HEAD~6 HEAD`, `git diff --check HEAD~6 HEAD` | 0 masing-masing | 24 berkas cocok dengan HEAD sebelum penulisan laporan. Pemeriksaan spasi lulus |
+| `python3 -` dengan pathlib, json, hashlib, re, collections dan subprocess | 0 | Kedua hash pada 89 entri manifest cocok dengan isi sumber. Semua sumber dalam delta terwakili pada graf. JSON dan HTML sesuai untuk 653 simpul, 2618 sisi dan 19 hyperedge. Seluruh rujukan simpul valid. Label 17 komunitas, legenda, ringkasan dan basis graf sesuai commit induk `4806cf03` |
+| `DEVELOPER_DIR=/Library/Developer/CommandLineTools sh app/check.sh` | 0 | R dan U arm64 masing-masing 36/36. Peta 125 baris, 8 paket, 10 relasi dan 14 pustaka per target. Sebelas kontrol negatif menghasilkan exit 1. Pengamat menghasilkan 0, 2, 7 dan 124 sesuai skenario |
+
+Review independen mode session menggunakan aturan repo dan aplikasi, Gelombang 2, S04, 0004 beserta rationale, PRD §4, §5, §7 dan §9 serta 0008 dan 0011–0014. Dua review terdahulu tersimpan utuh di bawah.
+
+---
+
 # Review 02, main, 2027-01-01
 
 **Reviewed by**: gpt-6.2-sol (penulis teknis gpt-6.3-astra)

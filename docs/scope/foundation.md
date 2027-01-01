@@ -67,11 +67,11 @@ Spec [0003](../specs/0003-local-build-checks.md)
 
 <a id="s04"></a>
 
-### 4. Kontrak domain dan kepemilikan state · in-progress
+### 4. Kontrak domain dan kepemilikan state · done
 
 Tetapkan identitas, tujuan, data dan transisi bersama. Uji tanpa jendela dan tanpa nilai bisnis.
 
-**Done when:** Aturan identitas dan transisi menolak peristiwa usang dan melindungi sesi pada daftar tidak tepercaya. Klik lama dan aksi dari susunan yang sudah diganti ditolak sebelum state berubah.
+**Done when:** Aturan identitas dan transisi menolak peristiwa usang dan melindungi sesi pada daftar tidak tepercaya. Klik lama dan aksi dari susunan yang sudah diganti ditolak sebelum state berubah. [G02](../../plan/development-waves/S04/final-report.md)
 
 S04 · PRD §4.4, 5.1, 7.1, 7.2, 7.3, 7.4, 7.5 · Wajib S03  
 SH-02, SH-03, SH-04, SH-05, SH-06, SH-07, SH-08, SH-09, SH-11, SH-13, SH-14, SH-15, SH-16, SH-17 · AC-04, AC-05, AC-06, AC-07, AC-09, AC-11, AC-12, AC-13, AC-14, AC-15, AC-16, AC-17, AC-18, AC-19, AC-23, AC-24, AC-27, AC-28
@@ -82,6 +82,6 @@ SH-02, SH-03, SH-04, SH-05, SH-06, SH-07, SH-08, SH-09, SH-11, SH-13, SH-14, SH-
    - [x] Tujuan dan komposisi konsisten (AC-05, AC-07, AC-17, AC-18, AC-28)
    - [x] Sesi, masa berlaku aksi dan efek deterministik (AC-04, AC-09, AC-11, AC-12, AC-13, AC-14, AC-16, AC-19, AC-23, AC-24, AC-27)
 - [x] Verify it: `/check verify Kontrak domain dan kepemilikan state`
-- [ ] Test it: `/test Kontrak domain dan kepemilikan state`
+- [x] Test it: `/test Kontrak domain dan kepemilikan state`
 
 Spec [0004](../specs/0004-shell-domain-contracts/index.md)

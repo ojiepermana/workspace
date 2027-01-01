@@ -14,7 +14,7 @@ Satu jendela luring bagi pengguna macOS Apple Silicon. Rilis memulai dengan daft
 | 1 | [Kelayakan teknis Blood Native UI](foundation.md#s01) | Foundation · 00 | done |
 | 2 | [Fondasi proyek dan bundle](foundation.md#s02) | Foundation · 01 | done |
 | 3 | [Standar kode dan pemeriksaan lokal](foundation.md#s03) | Foundation · 01 | done |
-| 4 | [Kontrak domain dan kepemilikan state](foundation.md#s04) | Foundation · 02 | in-progress |
+| 4 | [Kontrak domain dan kepemilikan state](foundation.md#s04) | Foundation · 02 | done |
 | 5 | [Siklus jendela tunggal](shell.md#s05) | Foundation · 03 | in-progress |
 | 6 | [Token visual dan kontrol dasar](shell.md#s06) | Foundation · 04 | in-progress |
 | 7 | [Beranda kosong dan Tambah Aplikasi](shell.md#s07) | Slice 1 · 04 | in-progress |
@@ -31,7 +31,7 @@ Satu jendela luring bagi pengguna macOS Apple Silicon. Rilis memulai dengan daft
 
 ## Epics
 
-- [Fondasi teknis dan kontrak](foundation.md) · 3 done, 1 in-progress
+- [Fondasi teknis dan kontrak](foundation.md) · 4 done
 - [Jendela dan alur shell](shell.md) · 4 in-progress
 - [Preferensi dan pemulihan](preferences.md) · 2 in-progress
 - [Integrasi internal](integration.md) · 3 in-progress
