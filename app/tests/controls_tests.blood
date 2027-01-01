@@ -176,3 +176,40 @@ test "AC-26 AC-28 Runner redraws the same Retina dialog after appearance changes
         assert turn == 2
     }
 }
+
+priv fn fallback_draw(state: Buttons, mut v: ui.View<Panel>) {
+    v.col("rail", ui.Box { h: .Fill }) { mut v =>
+        rail_button(mut v, "entry", "Édisi", .None, state.appearance, false, false, Panel.AddApps)
+    }
+}
+
+test "AC-26 missing icon draws the initial and preserves the full accessible name" {
+    for dark in [false, true] {
+        let state = Buttons { appearance: Appearance { dark } }
+        let w = ui.Scene.open<Panel>(64, MIN_W, MIN_H)
+        defer w.close()
+        let shell = ui.FakeShell {}
+        let _ = w.step_with(state, mut shell, ui.OutlineText {}, fallback_draw)
+        let entry = ui.key("rail").child("entry")
+        let action = entry.child("action")
+        let glyph = entry.child("overlay").child("initial")
+        let .Some(hit) = w.rect_of(action) else { assert false; return }
+        let .Some(box) = w.rect_of(glyph) else { assert false; return }
+        assert box.w > 0.0 && box.h > 0.0 && box.x >= hit.x && box.y >= hit.y
+        assert box.x + box.w <= hit.x + hit.w && box.y + box.h <= hit.y + hit.h
+        let .Some(ix) = w.slab.v.decl.find(glyph) else { assert false; return }
+        let start = w.slab.v.decl.text_at[ix.to_u64()].to_u64()
+        let end = start + w.slab.v.decl.text_len[ix.to_u64()].to_u64()
+        assert std.bytes.to_str(w.slab.v.decl.bytes[start..end])? == "É"
+        // speak() menyederhanakan byte non-ASCII. Bandingkan UTF-8 pada node sumber.
+        let .Some(node) = w.a11y.node(action) else { assert false; return }
+        let at = node.label_at.to_u64()
+        let limit = at + node.label_len.to_u64()
+        assert std.bytes.to_str(w.a11y.curr.name_bytes()[at..limit])? == "Édisi"
+        assert node.role is .Button && w.a11y.node(glyph) is .None
+        w.input_with(mut state, .Key { key: .Tab }, fallback_draw, controls_on)
+        assert w.focused() == action
+        w.input_with(mut state, .Key { key: .Enter }, fallback_draw, controls_on)
+        assert state.activated.len() == 1
+    }
+}
