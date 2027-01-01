@@ -1,0 +1,9 @@
+namespace workspace
+
+fn launch(id: str, title: str) -> u8 needs { std.sys.Env, std.sys.Fs, ui.WindowHost } {
+    let home = std.sys.home_dir() ?? ""
+    if profile_for(home, id) is .Some(profile) {
+        if prepare(profile) { return show_window(title, move profile) }
+    }
+    return 1
+}

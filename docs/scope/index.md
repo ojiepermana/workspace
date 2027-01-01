@@ -52,4 +52,4 @@ Seluruh desain dan [enam keputusan hasil review](../../plan/development-progress
 
 ## Keputusan build-first
 
-[S01 lulus G00a](../../plan/development-waves/S01/final-report.md). S02 menunggu serah terima Parent. Gelombang 02 sampai 05 memakai adapter terbatas dan menjalankan tes lokal setiap scope. Tugas geometri, aksesibilitas dan keputusan host yang terbuka dipindahkan ke [S16](quality.md#s16) dalam Gelombang 06. S16 memerlukan [G00b](../specs/0001-technical-feasibility/verify.md#g00b) sebelum G09c. S17 bergantung pada keduanya. Semua AC dan gate lokal tetap wajib.
+[S01 lulus G00a](../../plan/development-waves/S01/final-report.md). Parent memverifikasi main dan menyerahkan S02 kepada Gelombang 02. Gelombang 02 sampai 05 memakai adapter terbatas dan menjalankan tes lokal setiap scope. Tugas geometri, aksesibilitas dan keputusan host yang terbuka dipindahkan ke [S16](quality.md#s16) dalam Gelombang 06. S16 memerlukan [G00b](../specs/0001-technical-feasibility/verify.md#g00b) sebelum G09c. S17 bergantung pada keduanya. Semua AC dan gate lokal tetap wajib.

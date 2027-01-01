@@ -6,13 +6,13 @@
 
 | Indikator | Posisi terakhir |
 |---|---|
-| Planning | 17 desain dikonfirmasi. Spesifikasi 0001 Accepted untuk G00a dan 16 lainnya Proposed |
-| Current phase | Tahap 00 selesai. G00b dijadwalkan di S16 |
-| Current scope | [S01 selesai](development-waves/S01/final-report.md) dan menunggu pemeriksaan Parent |
-| Next recommended scope | S02 setelah serah terima Parent pada Gelombang 02 |
+| Planning | 17 desain dikonfirmasi. Spesifikasi 0001 Accepted, 0002 In Progress dan 15 lainnya Proposed |
+| Current phase | Tahap 01, Gelombang 02 |
+| Current scope | [S02](development-waves/S02/development-report.md) memasuki review |
+| Next recommended scope | S03 setelah G01a |
 | Completed scope | 1 dari 17 |
 | Remaining scope | 16, S02 sampai S17 |
-| Blocked scope | S02 menunggu Parent. V5 gagal di probe. G00b pada S16 menahan G09c dan S17 |
+| Blocked scope | V5 gagal di probe. G00b pada S16 menahan G09c dan S17 |
 | Overall development progress | **5,88%** · 1 dari 17 scope selesai. Status probe dibatasi pada G00a |
 | Proyeksi | Realistic bersyarat 564 jam aktif dan 24 jam cadangan, 98 hari kerja. Waktu tunggu perangkat dan perbaikan host di luar estimasi |
 
@@ -23,7 +23,7 @@ Planning Status mengikuti status scope dan spec. Kotak desain menunjukkan keputu
 | Order | Scope ID | Scope Name | Spec Reference | Planning Status | Development Status | Review Status | Verification Status | Testing Status | Progress | Blocker | Last Updated | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 01 | [S01](../docs/scope/foundation.md#s01) | Kelayakan teknis Blood Native UI | [0001](../docs/specs/0001-technical-feasibility/index.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-01 | [G00a](development-waves/S01/final-report.md) · [review](development-waves/S01/review-report.md) · [uji](development-waves/S01/test-report.md). Jam aktual belum diukur |
-| 02 | [S02](../docs/scope/foundation.md#s02) | Fondasi proyek dan bundle | [0002](../docs/specs/0002-project-foundation/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Serah terima Parent | 2027-01-01 | O02 disetujui. Uji keunikan dan isolasi di S02 |
+| 02 | [S02](../docs/scope/foundation.md#s02) | Fondasi proyek dan bundle | [0002](../docs/specs/0002-project-foundation/index.md) | in-progress · In Progress | Selesai | Berjalan | Lulus | Belum diuji | 100% tugas, gate terbuka | Review dan tester independen | 2027-01-01 | [R dan U arm64](development-waves/S02/development-report.md). Persentase menunggu gate |
 | 03 | [S03](../docs/scope/foundation.md#s03) | Standar kode dan pemeriksaan lokal | [0003](../docs/specs/0003-local-build-checks.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | /audit setelah S02 |
 | 04 | [S04](../docs/scope/foundation.md#s04) | Kontrak domain dan kepemilikan state | [0004](../docs/specs/0004-shell-domain-contracts/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G02 · kontrak tunggal stabil · RC2 |
 | 05 | [S05](../docs/scope/shell.md#s05) | Siklus jendela tunggal | [0005](../docs/specs/0005-window-lifecycle.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G03 · satu jendela dan satu keluar · RC1 |
@@ -132,8 +132,8 @@ P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/s
 
 ## Resume point
 
-[Bukti G00a](development-waves/S01/final-report.md) siap diperiksa Parent menurut [protokol](workflow-prompts.md). Sesudah serah terima, Leader baru mengambil S02.
+Parent memeriksa G00a dan menyerahkan S02 pada 29aff518. [Bukti R dan U](development-waves/S02/development-report.md) menunggu review independen dan pengujian.
 
 ```text
-$workflow-coordination S02. Periksa dependensi G00a dan isolasi O02 sesuai spesifikasi 0002 pada sesi Gelombang 02.
+$workflow-coordination S02. Cocokkan checkpoint dan review rentang dari basis serah terima sebelum menguji G01a.
 ```

@@ -1,7 +1,7 @@
 # 0002. Fondasi proyek dan bundle
 
 **Date**: 2026-12-31  
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
@@ -90,4 +90,4 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 
 ## Follow-up
 
-- [ ] Rekam kedua ID O02, hasil uji isolasi, resep build teruji dan hasil pemeriksaan awal untuk S03.
+- [x] Rekam kedua ID O02, hasil uji isolasi, resep build teruji dan hasil pemeriksaan awal untuk S03. [Bukti dan resep](../../../plan/development-waves/S02/development-report.md)

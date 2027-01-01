@@ -1,0 +1,9 @@
+{
+  "tool": "blood test",
+  "gate": null,
+  "additionalTools": [],
+  "e2eTool": "none",
+  "testDir": "app/tests",
+  "filePattern": "*_tests.blood",
+  "packageManager": "blood pkg"
+}

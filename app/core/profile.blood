@@ -1,0 +1,30 @@
+namespace workspace
+
+struct Profile {
+    root: str
+    preferences: str
+    recovery: str
+    logs: str
+}
+
+fn profile_for(home: str, id: str) -> Option<Profile> {
+    if !std.path.is_abs(home) { return .None }
+    let root = std.path.join(home, "Library/Application Support/$id")
+    .Some(Profile {
+        root
+        preferences: std.path.join(root, "preferences.json")
+        recovery: std.path.join(root, "Recovery")
+        logs: std.path.join(root, "Logs")
+    })
+}
+
+priv fn ensure_directory(path: str) -> bool needs { std.sys.Fs } {
+    try {
+        if !std.sys.Fs.exists(path)? { std.sys.Fs.create_dir_mode(path, 448u32)? }
+        std.sys.Fs.lstat(path)?.kind == .Dir
+    } catch { _ => false }
+}
+
+fn prepare(profile: Profile) -> bool needs { std.sys.Fs } {
+    ensure_directory(profile.root) && ensure_directory(profile.recovery) && ensure_directory(profile.logs)
+}

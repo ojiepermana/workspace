@@ -36,10 +36,10 @@ S02 · PRD §2, 3, 7.5, 8.1 · Wajib S01
 SH-12, SH-19 · AC-01, AC-10, AC-25
 
 - [x] Decide the stack (spec): `/architect Fondasi proyek dan bundle`
-- [ ] Build it: `/develop Fondasi proyek dan bundle`
-   - [ ] Bundle rilis dari pin tervalidasi (AC-01, AC-10)
-   - [ ] Profil terpisah dan build bersih berulang (AC-01, AC-10, AC-25)
-- [ ] Verify it: `/check verify Fondasi proyek dan bundle`
+- [x] Build it: `/develop Fondasi proyek dan bundle`
+   - [x] Bundle rilis dari pin tervalidasi (AC-01, AC-10)
+   - [x] Profil terpisah dan build bersih berulang (AC-01, AC-10, AC-25)
+- [x] Verify it: `/check verify Fondasi proyek dan bundle`
 - [ ] Test it: `/test Fondasi proyek dan bundle`
 
 Spec [0002](../specs/0002-project-foundation/index.md)

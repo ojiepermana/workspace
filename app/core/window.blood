@@ -1,0 +1,20 @@
+namespace workspace
+
+@derive(Copy)
+priv enum Msg { Close }
+
+priv fn draw(_profile: Profile, mut v: ui.View<Msg>) {
+    let heading = v.style(ui.Style {
+        font: ui.Font.sized(24.0, 0)
+        color: .Some(ui.Color.srgb(243, 244, 247, 1.0))
+    })
+    v.col("home", ui.Box { h: .Fill }.with_pad_all(28.0)) { mut v =>
+        v.text_box("heading", "Beranda", .Fill, .Fixed { pt: 36.0 }, heading)
+    }
+}
+
+fn show_window(title: str, move profile: Profile) -> u8 needs { ui.WindowHost } {
+    ui.app.run<Profile, Msg>(title, 960.0, 640.0, move profile,
+        |state, mut v| draw(state, mut v),
+        |mut _state, move _msg, mut _cmds| {})
+}
