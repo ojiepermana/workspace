@@ -5,6 +5,8 @@ Satu jendela luring bagi pengguna macOS Apple Silicon. Rilis memulai dengan daft
 **Build approach:** Tracer Bullet (buktikan satu jalur utuh dari daftar kosong ke panel dan kembali, kemudian perluas jalur yang sama).  
 **Workflow:** Beta (setelah `/develop` disarankan `/check verify` lalu `/test`). Tag GA menambahkan `/check review` dan `/document`. Anda dapat menyesuaikan proses dengan tetap memenuhi [PRD v1.1](../../plan/workpaces.md) §10.
 
+[Rencana tujuh gelombang](../../plan/development-waves.md) mengelompokkan 17 scope di bawah menurut hasil yang bisa diuji, dependensi dan estimasi waktu.
+
 ## At a glance
 
 | # | Feature | Phase | Status |

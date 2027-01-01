@@ -1,8 +1,8 @@
 # Urutan development Blood Workspace Shell
 
-**Sumber urutan pengerjaan** · [PRD v1.1](workpaces.md) §10 · [Scope](../docs/scope/index.md) · [Timeline](development-timeline.md) · [Progres](development-progress.md) · [Keterlacakan](requirements-traceability.md)
+**Sumber urutan pengerjaan** · [PRD v1.1](workpaces.md) §10 · [Scope](../docs/scope/index.md) · [Gelombang](development-waves.md) · [Timeline](development-timeline.md) · [Progres](development-progress.md) · [Keterlacakan](requirements-traceability.md)
 
-**Mulai dari [S01](../docs/scope/foundation.md#s01), Kelayakan teknis Blood Native UI**. Tinjau [spesifikasi 0001](../docs/specs/0001-technical-feasibility/index.md) dan [protokol G00](../docs/specs/0001-technical-feasibility/verify.md) sebelum development. Keputusan API tetap bersyarat. R berarti rilis, U berarti uji. Pengujian native belum dilakukan.
+**Mulai dari [S01](../docs/scope/foundation.md#s01), Kelayakan teknis Blood Native UI**. Tinjau [spesifikasi 0001](../docs/specs/0001-technical-feasibility/index.md), [protokol G00](../docs/specs/0001-technical-feasibility/verify.md) dan [hasil percobaan native](../experiments/s01/README.md). Keputusan API dan awal S02 menunggu kelulusan G00. R berarti rilis, U berarti uji.
 
 ## Execution plan
 

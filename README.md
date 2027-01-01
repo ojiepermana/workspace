@@ -30,6 +30,7 @@ Gunakan **Bloodlang** untuk logika aplikasi dan **Blood UI (Blood Native UI)** u
 | Jika ingin memahami… | Mulai dari |
 | --- | --- |
 | Tujuan produk dan batas rilis | [PRD v1.1](plan/workpaces.md) |
+| Target, urutan dan bukti selesai per gelombang | [Rencana tujuh gelombang](plan/development-waves.md) |
 | Pembagian pekerjaan dan spesifikasi | [Indeks 17 lingkup pekerjaan](docs/scope/index.md) · [Spesifikasi teknis](docs/specs/) |
 | Alur pengguna | [Jendela dan navigasi](docs/scope/shell.md) · [Preferensi dan pemulihan](docs/scope/preferences.md) |
 | Perilaku sesi dan kesiapan rilis | [Integrasi internal](docs/scope/integration.md) · [Ketahanan dan penerimaan](docs/scope/quality.md) |
