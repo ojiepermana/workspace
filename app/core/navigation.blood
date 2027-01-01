@@ -4,7 +4,11 @@ namespace workspace
 struct IconBinding { id: AppId, generation: u64 }
 
 @derive(Eq)
-struct Entry { binding: IconBinding }
+struct Entry {
+    binding: IconBinding
+    phase: Phase = .Registered
+    session: Option<Session> = .None
+}
 
 @derive(Eq)
 enum Primary { Home, App(AppId) }
@@ -13,7 +17,12 @@ enum Primary { Home, App(AppId) }
 enum Panel { AddApps, Settings }
 
 @derive(Eq)
-enum FocusKey { Plus, Gear, HomeAdd, RetrySource, Back, ToggleStatus, Icon(IconBinding) }
+enum FocusKey {
+    Plus, Gear, HomeAdd, RetrySource, Back, ToggleStatus, Icon(IconBinding)
+    RetryOpen(IconBinding), ReturnHome(IconBinding)
+    Control { session: SessionId, key: str }
+    Toolbar { session: SessionId, key: str }
+}
 
 // primary selalu menjadi tujuan kembali selama panel ada, termasuk setelah penghapusan.
 @derive(Eq)
@@ -41,6 +50,10 @@ struct Projection {
     count: Option<u64>
     health: Health
     status_visible: bool
+    phase: Option<Phase> = .None
+    mount: Option<Mount> = .None
+    contribution: Option<Contribution> = .None
+    accepts_input: bool = false
 }
 
 @derive(Eq)
@@ -50,6 +63,7 @@ struct Shell {
     generation: u64 = 0
     nav: Navigator = Navigator {}
     status_visible: bool = true
+    host: ContentHost = ContentHost {}
 }
 
 fn Shell.home_state(shell: Shell) -> HomeState {
@@ -79,6 +93,12 @@ fn Shell.selected(shell: Shell) -> Option<u64> {
 
 fn Shell.can_focus(shell: Shell, key: FocusKey) -> bool {
     match key {
+        .RetryOpen(binding) | .ReturnHome(binding) => shell.failed(binding),
+        .Control { .. } | .Toolbar { .. } => {
+            let .Some(i) = shell.selected() else { return false }
+            let .Some(session) = shell.entries[i].session else { return false }
+            session.contains(key)
+        },
         .Plus | .Gear => true,
         .Icon(binding) => shell.registered(binding),
         .Back => shell.nav.overlay is .Some(_),
@@ -98,7 +118,14 @@ fn Shell.restore_focus(mut shell: Shell, origin: Option<FocusKey>) {
     if shell.nav.overlay is .Some(panel) {
         shell.nav.focus = if panel.panel == .Settings { .ToggleStatus } else { .Back }
     } else if shell.selected() is .Some(i) {
-        shell.nav.focus = .Icon(shell.entries[i].binding.clone())
+        let entry = shell.entries[i]
+        if entry.session is .Some(session) {
+            shell.nav.focus = session.preferred_focus()
+        } else if entry.phase == .Failed {
+            shell.nav.focus = .RetryOpen(entry.binding.clone())
+        } else {
+            shell.nav.focus = .Icon(entry.binding.clone())
+        }
     } else {
         shell.nav.focus = match shell.home_state() {
             .Empty => .HomeAdd,
@@ -227,9 +254,22 @@ fn Shell.project(shell: Shell) -> Projection {
             title = snapshot.entries[i].name.clone()
         }
     }
-    Projection {
+    let projection = Projection {
         destination, title, focus: shell.nav.focus.clone()
         count: shell.source.count(), health: shell.source.health
         status_visible: shell.status_visible
     }
+    if shell.selected() is .Some(i) {
+        let entry = shell.entries[i]
+        projection.phase = .Some(entry.phase)
+        if entry.phase == .Active && entry.session is .Some(session) {
+            projection.mount = shell.host.mount
+            projection.accepts_input = shell.host.visible
+            let slots = session.contribution.clone()
+            if slots.label is .Some(label) { projection.title.push(" · $label") }
+            if !shell.status_visible { slots.status = .None }
+            projection.contribution = .Some(move slots)
+        }
+    }
+    move projection
 }

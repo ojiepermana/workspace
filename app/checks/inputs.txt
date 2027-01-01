@@ -1,6 +1,7 @@
 ./core/bootstrap.blood
 ./core/navigation.blood
 ./core/profile.blood
+./core/sessions.blood
 ./core/source.blood
 ./core/window.blood
 ./package.blood
@@ -9,4 +10,5 @@
 ./test/main.blood
 ./tests/navigation_tests.blood
 ./tests/profile_tests.blood
+./tests/sessions_tests.blood
 ./tests/source_tests.blood

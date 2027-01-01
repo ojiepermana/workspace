@@ -1,0 +1,223 @@
+namespace workspace
+
+priv fn context_slots() -> Contribution {
+    Contribution {
+        primary_control: "field"
+        label: .Some("Context")
+        action: .Some("apply")
+        sidebar: true
+        status: .Some("Detail")
+    }
+}
+
+priv fn choose(mut shell: Shell, i: u64) -> OpenTicket {
+    let binding = shell.entries[i].binding.clone()
+    let effects = shell.update(.Navigate(.Select(binding)))
+    let ticket = shell.ticket(i)
+    assert effects.len() > 0 && effects[effects.len() - 1] == .Open(ticket.clone())
+    assert shell.entries[i].phase == .Opening && shell.entries[i].session is .None
+    move ticket
+}
+
+priv fn complete_open(mut shell: Shell, ticket: OpenTicket) -> Mount {
+    let effects = shell.update(.Opened { ticket: ticket.clone(), result: .Success(context_slots()) })
+    let .Some(owner) = shell.project().mount else {
+        assert false
+        return Mount { session: SessionId { value: 0 }, mount_seq: 0 }
+    }
+    assert effects.len() == 2
+    assert effects[0] == .Adopt { ticket: ticket.clone(), session: owner.session }
+    assert effects[1] == .Activate(owner.session)
+    owner
+}
+
+priv fn start_session(mut shell: Shell, i: u64) -> Mount {
+    let ticket = choose(mut shell, i)
+    complete_open(mut shell, ticket)
+}
+
+priv fn update_list(mut shell: Shell, revision: u64, move rows: Vec<SourceRow>) -> Vec<ShellEffect> {
+    let read = shell.update(.Request)
+    assert read.len() == 1 && read[0] == .Read(shell.source.request_seq)
+    let seq = shell.source.request_seq
+    shell.update(.Response { seq, result: source_result(revision, move rows) })
+}
+
+priv fn expect_ignored(mut shell: Shell, message: ShellMessage) {
+    let before = shell.clone()
+    assert shell.update(message).is_empty()
+    assert shell == before
+}
+
+priv fn expect_effect(mut shell: Shell, message: ShellMessage, expected: ShellEffect) {
+    let effects = shell.update(message)
+    assert effects.len() == 1 && effects[0] == expected
+}
+
+test "AC-05 AC-17 AC-19 one panel suspends input and restores the session and logical focus" {
+    let shell = two_apps()
+    let owner = start_session(mut shell, 0)
+    let focus = FocusKey.Toolbar { session: owner.session, key: "apply" }
+    shell.update(.Focus(focus.clone()))
+    let held = Input.Action { mount: owner, key: "apply" }
+    let binding = shell.entries[0].binding.clone()
+    expect_ignored(mut shell, .Navigate(.Select(binding.clone())))
+    expect_effect(mut shell, .Navigate(.Present { panel: .AddApps, trigger: .None }), .Suspend(owner.session))
+    assert shell.entries[0].phase == .Inactive && shell.project().contribution is .None
+    assert shell.update(.Navigate(.Present { panel: .Settings, trigger: .None })).is_empty()
+    expect_ignored(mut shell, .Deliver(held.clone()))
+    expect_ignored(mut shell, .Focus(focus.clone()))
+    assert shell.project().mount is .None && !shell.project().accepts_input
+    expect_effect(mut shell, .Navigate(.Dismiss), .Activate(owner.session))
+    assert shell.project().focus == focus && shell.project().title == "A · Context"
+    expect_ignored(mut shell, .Deliver(held.clone()))
+    expect_effect(mut shell, .Navigate(.Home), .Suspend(owner.session))
+    expect_effect(mut shell, .Navigate(.Select(binding.clone())), .Activate(owner.session))
+    assert shell.nav.focus == focus && shell.host.session_seq == 1
+}
+
+test "AC-09 AC-27 partial failure has only shell recovery and requires the current retry ticket" {
+    let shell = two_apps()
+    let first = choose(mut shell, 0)
+    expect_effect(mut shell, .Opened { ticket: first.clone(), result: .Failed }, .Cleanup(first.clone()))
+    let failed = shell.project()
+    assert failed.phase == .Some(.Failed) && failed.contribution is .None && failed.mount is .None
+    assert failed.focus == .RetryOpen(first.binding.clone()) && shell.host.session_seq == 0
+    assert shell.can_focus(.ReturnHome(first.binding.clone()))
+    expect_ignored(mut shell, .Navigate(.Select(first.binding.clone())))
+    assert shell.update(.Navigate(.Home)).is_empty()
+    assert shell.update(.Navigate(.Select(first.binding.clone()))).is_empty()
+    expect_ignored(mut shell, .Retry(first.clone()))
+    let attempt = shell.ticket(0)
+    let effects = shell.update(.Retry(attempt.clone()))
+    let retry = shell.ticket(0)
+    assert retry.selection_seq > attempt.selection_seq && effects.len() == 1 && effects[0] == .Open(retry.clone())
+    expect_ignored(mut shell, .Retry(attempt.clone()))
+    let owner = complete_open(mut shell, retry)
+    assert owner.session.value == 1
+}
+
+test "AC-16 obsolete open results never take the current owner's routes or release its resources" {
+    let shell = two_apps()
+    let first = choose(mut shell, 0)
+    let b = shell.entries[1].binding.clone()
+    let switch = shell.update(.Navigate(.Select(b)))
+    assert switch.len() == 2 && switch[0] == .Cancel(first.clone())
+    assert shell.entries[0].phase == .Registered
+    let second = shell.ticket(1)
+    let owner = complete_open(mut shell, second)
+    let current = shell.clone()
+    expect_effect(mut shell, .Opened { ticket: first.clone(), result: .Success(context_slots()) }, .Cleanup(first.clone()))
+    assert shell == current && shell.project().title == "B · Context"
+    let control = Input.Control { mount: owner, key: "field" }
+    expect_effect(mut shell, .Deliver(control.clone()), .Dispatch(control.clone()))
+    let another = choose(mut shell, 0)
+    expect_effect(mut shell, .Opened { ticket: first.clone(), result: .Failed }, .Cleanup(first.clone()))
+    assert shell.entries[0].phase == .Opening && shell.host.session_seq == 1
+    assert complete_open(mut shell, another).session != owner.session
+}
+
+test "AC-13 RC2 rejects the old icon before changing a panel and routes only the new session" {
+    let shell = two_apps()
+    let original = shell.entries[0].binding.clone()
+    let old = start_session(mut shell, 0)
+    shell.update(.Navigate(.Present { panel: .Settings, trigger: .None }))
+    let drops = update_list(mut shell, 2, [])
+    assert drops.len() == 1 && drops[0] == .Release(old.session)
+    assert shell.nav.primary == .Home && shell.nav.overlay == .Some(Overlay { panel: .Settings, origin: .None })
+    assert update_list(mut shell, 3, [SourceRow { id: "a", name: "A" }]).is_empty()
+    expect_ignored(mut shell, .Navigate(.Select(original.clone())))
+    let current = start_session(mut shell, 0)
+    assert current.session != old.session && shell.entries[0].binding.generation > original.generation
+    expect_ignored(mut shell, .Deliver(.Control { mount: old, key: "field" }))
+    expect_ignored(mut shell, .Replace { session: old.session, slots: context_slots() })
+    let fresh = Input.Control { mount: current, key: "field" }
+    expect_effect(mut shell, .Deliver(fresh.clone()), .Dispatch(fresh.clone()))
+}
+
+test "AC-19 AC-28 action binding is revoked on replacement even when its local key returns" {
+    let shell = two_apps()
+    let old = start_session(mut shell, 0)
+    let action = Input.Action { mount: old, key: "apply" }
+    assert shell.project().mount == .Some(old) && shell.project().mount == .Some(old)
+    shell.update(.Focus(.Toolbar { session: old.session, key: "apply" }))
+    shell.update(.Replace { session: old.session, slots: Contribution { primary_control: "field" } })
+    let full = shell.project()
+    assert full.title == "A" && full.focus == .Control { session: old.session, key: "field" }
+    assert full.contribution == .Some(Contribution { primary_control: "field" })
+    expect_ignored(mut shell, .Deliver(action.clone()))
+    let right = Contribution { sidebar: false, inspector: true, ..context_slots() }
+    shell.update(.Replace { session: old.session, slots: right.clone() })
+    assert shell.project().contribution == .Some(right.clone())
+    let .Some(current) = shell.project().mount else {
+        assert false
+        return
+    }
+    assert old.session == current.session && current.mount_seq > old.mount_seq
+    expect_ignored(mut shell, .Deliver(action.clone()))
+    expect_ignored(mut shell, .Deliver(.Action { mount: current, key: "unknown" }))
+    shell.update(.Status(false))
+    let hidden = shell.project()
+    assert hidden.mount == .Some(current)
+    assert hidden.contribution == .Some(Contribution { status: .None, ..right })
+    let fresh = Input.Action { mount: current, key: "apply" }
+    expect_effect(mut shell, .Deliver(fresh.clone()), .Dispatch(fresh.clone()))
+    let disabled = Contribution { action_enabled: false, input_enabled: false, ..context_slots() }
+    shell.update(.Replace { session: old.session, slots: disabled })
+    if shell.project().mount is .Some(blocked) {
+        expect_ignored(mut shell, .Deliver(.Action { mount: blocked, key: "apply" }))
+        expect_ignored(mut shell, .Deliver(.Control { mount: blocked, key: "field" }))
+    } else { assert false }
+}
+
+test "AC-11 AC-12 AC-24 removal of inactive entries and exit use one release path" {
+    let shell = two_apps()
+    let a = start_session(mut shell, 0)
+    let b = start_session(mut shell, 1)
+    assert shell.entries[0].phase == .Inactive
+    let before = shell.project()
+    let drops = update_list(mut shell, 2, [SourceRow { id: "b", name: "B" }, SourceRow { id: "uji-17", name: "C" }])
+    assert drops.len() == 1 && drops[0] == .Release(a.session)
+    assert shell.project() == before && shell.host.session_seq == 2
+    let c = start_session(mut shell, 1)
+    assert shell.host.session_seq == 3
+    let releases = update_list(mut shell, 3, [])
+    assert releases.len() == 2 && releases[0] == .Release(b.session) && releases[1] == .Release(c.session)
+    assert shell.entries.is_empty() && shell.project().mount is .None
+    assert update_list(mut shell, 4, []).is_empty()
+    assert shell.update(.Exit).is_empty()
+    expect_ignored(mut shell, .Exit)
+    expect_ignored(mut shell, .Request)
+}
+
+test "AC-19 AC-24 visibility suspends work and exit cancels pending opens without double release" {
+    let shell = two_apps()
+    let a = start_session(mut shell, 0)
+    expect_effect(mut shell, .Visible(false), .Suspend(a.session))
+    expect_ignored(mut shell, .Visible(false))
+    assert !shell.project().accepts_input && shell.project().mount == .Some(a)
+    expect_ignored(mut shell, .Deliver(.Control { mount: a, key: "field" }))
+    expect_effect(mut shell, .Visible(true), .Activate(a.session))
+    let b = choose(mut shell, 1)
+    let stopped = shell.update(.Exit)
+    assert stopped.len() == 2 && stopped[0] == .Release(a.session) && stopped[1] == .Cancel(b.clone())
+    assert shell.host.stopped && shell.entries.is_empty()
+    expect_ignored(mut shell, .Exit)
+    expect_effect(mut shell, .Opened { ticket: b.clone(), result: .Success(context_slots()) }, .Cleanup(b.clone()))
+}
+
+test "AC-23 one thousand switches retain exactly two opened sessions" {
+    let shell = two_apps()
+    let a = start_session(mut shell, 0)
+    let b = start_session(mut shell, 1)
+    for i in 0u64..1000u64 {
+        let index = i % 2
+        let target = shell.entries[index].binding.clone()
+        let effects = shell.update(.Navigate(.Select(target)))
+        assert effects.len() == 2
+        assert effects[0] == .Suspend(if index == 0 { b.session } else { a.session })
+        assert effects[1] == .Activate(if index == 0 { a.session } else { b.session })
+    }
+    assert shell.host.session_seq == 2 && shell.host.mount_seq == 1002
+    assert shell.update(.Exit).len() == 2
+}

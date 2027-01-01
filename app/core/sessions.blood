@@ -1,0 +1,272 @@
+namespace workspace
+
+@derive(Copy, Eq)
+enum Phase { Registered, Opening, Active, Inactive, Failed, Disposed }
+
+@derive(Copy, Eq)
+struct SessionId { value: u64 }
+
+@derive(Eq)
+struct OpenTicket { binding: IconBinding, selection_seq: u64 }
+
+@derive(Copy, Eq)
+struct Mount { session: SessionId, mount_seq: u64 }
+
+@derive(Eq)
+struct Contribution {
+    primary_control: str
+    label: Option<str> = .None
+    action: Option<str> = .None
+    sidebar: bool = false
+    inspector: bool = false
+    status: Option<str> = .None
+    input_enabled: bool = true
+    action_enabled: bool = true
+}
+
+@derive(Eq)
+struct Session {
+    id: SessionId
+    contribution: Contribution
+    focus: Option<FocusKey> = .None
+}
+
+fn Session.contains(session: Session, key: FocusKey) -> bool {
+    let slots = session.contribution
+    match key {
+        .Control { session: id, key: name } => id == session.id && slots.primary_control == name && slots.input_enabled,
+        .Toolbar { session: id, key: name } => id == session.id && slots.action == .Some(name.clone()) && slots.action_enabled,
+        _ => false,
+    }
+}
+
+fn Session.preferred_focus(session: Session) -> FocusKey {
+    if session.focus is .Some(key) {
+        if session.contains(key) { return key.clone() }
+    }
+    if session.contribution.input_enabled {
+        return .Control { session: session.id, key: session.contribution.primary_control.clone() }
+    }
+    .Plus
+}
+
+@derive(Eq)
+struct ContentHost {
+    session_seq: u64 = 0
+    mount_seq: u64 = 0
+    mount: Option<Mount> = .None
+    visible: bool = true
+    stopped: bool = false
+}
+
+@derive(Eq)
+enum Input { Control { mount: Mount, key: str }, Action { mount: Mount, key: str } }
+
+enum OpenResult { Success(Contribution), Failed }
+
+enum ShellMessage {
+    Request
+    Response { seq: u64, result: ReadResult }
+    Navigate(Navigation)
+    Opened { ticket: OpenTicket, result: OpenResult }
+    Retry(OpenTicket)
+    Replace { session: SessionId, slots: Contribution }
+    Focus(FocusKey)
+    Deliver(Input)
+    Visible(bool)
+    Status(bool)
+    Exit
+}
+
+// Adopt memindahkan kepemilikan hasil sementara ke SessionId. Cleanup hanya
+// menyentuh hasil yang belum diadopsi, Release hanya menyentuh sesi hidup.
+@derive(Eq)
+enum ShellEffect {
+    Read(u64)
+    Open(OpenTicket)
+    Cancel(OpenTicket)
+    Adopt { ticket: OpenTicket, session: SessionId }
+    Cleanup(OpenTicket)
+    Activate(SessionId)
+    Suspend(SessionId)
+    Dispatch(Input)
+    Release(SessionId)
+}
+
+fn Shell.failed(shell: Shell, binding: IconBinding) -> bool {
+    let .Some(i) = shell.selected() else { return false }
+    shell.entries[i].binding == binding && shell.entries[i].phase == .Failed
+}
+
+fn Shell.ticket(shell: Shell, i: u64) -> OpenTicket {
+    OpenTicket { binding: shell.entries[i].binding.clone(), selection_seq: shell.nav.selection_seq }
+}
+
+priv fn install(mut host: ContentHost, session: SessionId) {
+    host.mount_seq = host.mount_seq + 1
+    host.mount = .Some(Mount { session, mount_seq: host.mount_seq })
+}
+
+priv fn leave(mut shell: Shell, i: u64, old_seq: u64, mut effects: Vec<ShellEffect>) {
+    shell.host.mount = .None
+    let entry = shell.entries[i]
+    if entry.phase == .Opening {
+        effects.push(.Cancel(OpenTicket { binding: entry.binding.clone(), selection_seq: old_seq }))
+        shell.entries[i].phase = .Registered
+    } else if entry.session is .Some(session) {
+        if shell.host.visible { effects.push(.Suspend(session.id)) }
+        shell.entries[i].phase = .Inactive
+    }
+}
+
+priv fn enter(mut shell: Shell, i: u64, mut effects: Vec<ShellEffect>) {
+    if shell.entries[i].phase == .Registered {
+        shell.entries[i].phase = .Opening
+        effects.push(.Open(shell.ticket(i)))
+    } else if shell.entries[i].session is .Some(session) {
+        install(mut shell.host, session.id)
+        if shell.host.visible { effects.push(.Activate(session.id)) }
+        shell.entries[i].phase = .Active
+    }
+}
+
+priv fn finish_open(mut shell: Shell, ticket: OpenTicket, result: OpenResult, mut effects: Vec<ShellEffect>) {
+    if shell.selected() is .Some(i) {
+        if shell.entries[i].phase == .Opening && shell.ticket(i) == ticket {
+            if result is .Success(slots) {
+                shell.host.session_seq = shell.host.session_seq + 1
+                let id = SessionId { value: shell.host.session_seq }
+                shell.entries[i].session = .Some(Session { id, contribution: slots.clone() })
+                effects.push(.Adopt { ticket: ticket.clone(), session: id })
+                enter(mut shell, i, mut effects)
+            } else {
+                shell.entries[i].phase = .Failed
+                effects.push(.Cleanup(ticket.clone()))
+            }
+            shell.restore_focus(.None)
+            return
+        }
+    }
+    effects.push(.Cleanup(ticket.clone()))
+}
+
+priv fn dispose(mut shell: Shell, move removed: Vec<Entry>, old_seq: u64, mut effects: Vec<ShellEffect>) {
+    for entry in move removed {
+        if entry.phase == .Active { shell.host.mount = .None }
+        if entry.phase == .Opening {
+            effects.push(.Cancel(OpenTicket { binding: entry.binding.clone(), selection_seq: old_seq }))
+        }
+        if entry.session is .Some(session) { effects.push(.Release(session.id)) }
+        entry.phase = .Disposed
+    }
+}
+
+priv fn replace_slots(mut shell: Shell, id: SessionId, slots: Contribution) {
+    for i in 0..shell.entries.len() {
+        let .Some(session) = shell.entries[i].session else { continue }
+        if session.id != id { continue }
+        let updated = Session { id, contribution: slots.clone(), focus: session.focus.clone() }
+        if updated.focus is .Some(key) {
+            if !updated.contains(key) { updated.focus = .None }
+        }
+        shell.entries[i].session = .Some(move updated)
+        if shell.entries[i].phase == .Active {
+            install(mut shell.host, id)
+            if !shell.can_focus(shell.nav.focus) { shell.restore_focus(.None) }
+        }
+        return
+    }
+}
+
+priv fn accepts(shell: Shell, input: Input) -> bool {
+    if !shell.host.visible { return false }
+    let .Some(i) = shell.selected() else { return false }
+    if shell.entries[i].phase != .Active { return false }
+    let .Some(session) = shell.entries[i].session else { return false }
+    let .Some(owner) = shell.host.mount else { return false }
+    if owner.session != session.id { return false }
+    let slots = session.contribution
+    match input {
+        .Control { mount, key } => owner == mount && slots.input_enabled && key == slots.primary_control
+            && shell.nav.focus == .Control { session: session.id, key: key.clone() },
+        .Action { mount, key } => owner == mount && slots.action_enabled && slots.action == .Some(key.clone()),
+    }
+}
+
+// Transaksi murni dengan satu pinjaman mut eksklusif. Tidak memanggil penyedia
+// atau callback selama transisi. Host menjalankan efek setelah transaksi selesai.
+fn Shell.update(mut shell: Shell, message: ShellMessage) -> Vec<ShellEffect> {
+    let effects = Vec.new<ShellEffect>()
+    if shell.host.stopped {
+        if message is .Opened { ticket, .. } { effects.push(.Cleanup(ticket.clone())) }
+        return move effects
+    }
+    let old_seq = shell.nav.selection_seq
+    match message {
+        .Request => {
+            let seq = shell.source.request()
+            effects.push(.Read(seq))
+            if !shell.can_focus(shell.nav.focus) { shell.restore_focus(.None) }
+        },
+        .Response { seq, result } => {
+            let removed = shell.reconcile(seq, result)
+            dispose(mut shell, move removed, old_seq, mut effects)
+        },
+        .Navigate(intent) => {
+            let previous = shell.selected()
+            if shell.navigate(intent) {
+                if previous is .Some(i) { leave(mut shell, i, old_seq, mut effects) }
+                if shell.selected() is .Some(i) { enter(mut shell, i, mut effects) }
+            }
+        },
+        .Opened { ticket, result } => finish_open(mut shell, ticket, result, mut effects),
+        .Retry(ticket) => {
+            if shell.failed(ticket.binding) && ticket.selection_seq == old_seq {
+                if shell.selected() is .Some(i) {
+                    shell.nav.selection_seq = old_seq + 1
+                    shell.entries[i].phase = .Registered
+                    enter(mut shell, i, mut effects)
+                    shell.restore_focus(.None)
+                }
+            }
+        },
+        .Replace { session, slots } => replace_slots(mut shell, session, slots),
+        .Focus(key) => {
+            if shell.host.visible && shell.can_focus(key) {
+                shell.nav.focus = key.clone()
+                if shell.selected() is .Some(i) {
+                    if shell.entries[i].session is .Some(session) {
+                        if session.contains(key) {
+                            let updated = session.clone()
+                            updated.focus = .Some(key.clone())
+                            shell.entries[i].session = .Some(move updated)
+                        }
+                    }
+                }
+            }
+        },
+        .Deliver(input) => {
+            if accepts(shell, input) { effects.push(.Dispatch(input.clone())) }
+        },
+        .Visible(visible) => {
+            if shell.host.visible != visible {
+                shell.host.visible = visible
+                if shell.host.mount is .Some(owner) {
+                    if visible { effects.push(.Activate(owner.session)) }
+                    else { effects.push(.Suspend(owner.session)) }
+                }
+            }
+        },
+        .Status(visible) => { shell.status_visible = visible },
+        .Exit => {
+            let all = std.mem.take(mut shell.entries)
+            shell.host.stopped = true
+            shell.nav = Navigator { selection_seq: old_seq + 1 }
+            shell.source.pending = false
+            shell.source.trusted = .None
+            shell.source.health = .Waiting
+            dispose(mut shell, move all, old_seq, mut effects)
+        },
+    }
+    move effects
+}
