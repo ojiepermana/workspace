@@ -1,7 +1,7 @@
 namespace workspace
 
 @derive(Copy, Eq)
-enum WindowMsg { Close, CloseShortcut, Quit, Host(HostSignal), Saved, Failed, Refocus, Retry, Skip }
+enum WindowMsg { Style(Appearance), Close, CloseShortcut, Quit, Host(HostSignal), Saved, Failed, Refocus, Retry, Skip }
 
 @derive(Copy, Eq)
 enum HostSignal { Hide, Minimize, Sleep, Wake, Reopen, Focus(bool), Restored }
@@ -43,6 +43,8 @@ fn host_signal(mut life: Lifecycle, signal: HostSignal) -> Vec<ShellEffect> {
 struct WorkspaceWindow {
     title: str
     profile: Profile
+    appearance: Appearance = Appearance {}
+    minimum: ui.app.Size = ui.app.Size.new(MIN_W, MIN_H)
     life: Lifecycle = Lifecycle {}
     choices_enabled: bool = false
     focus_pending: bool = true
@@ -52,11 +54,12 @@ struct WorkspaceWindow {
 fn declare_window(state: WorkspaceWindow, mut host: ui.app.Shell<ui.app.Main, WindowMsg>) {
     host.window_with(ui.app.MAIN, state.title, ui.app.WindowSpec {
         kind: .Standard {
-            initial_size: ui.app.Size.new(1100.0, 700.0)
-            min: .Some(ui.app.Size.new(760.0, 480.0))
+            initial_size: ui.app.Size.new(START_W, START_H)
+            min: .Some(state.minimum)
             close: .Ask
         }
-        motion: .Instant
+        theme: if state.appearance.dark { .Dark } else { .Light }
+        motion: state.appearance.motion()
     })
     // Pada pin ini Cmd+Q juga bisa datang sebagai Close.
     host.on_close(.Close)
@@ -64,39 +67,33 @@ fn declare_window(state: WorkspaceWindow, mut host: ui.app.Shell<ui.app.Main, Wi
     host.on_change(|info| WindowMsg.Host(.Focus(info.focused)))
 }
 
-priv fn choice_button(mut v: ui.View<WindowMsg>, key: str, label: str, msg: WindowMsg) {
-    let style = v.style(ui.Style {
-        focus_for: v.scope_id().child(key)
-        bg: .Some(ui.Color.srgb(30, 79, 123, 1.0))
-        color: .Some(ui.Color.srgb(255, 255, 255, 1.0))
-        font: ui.Font.sized(16.0, 0)
-        radius: 8.0
-    })
-    v.button_box(key, label, .Fill, .Fixed { pt: 44.0 }, style, msg)
-}
-
 fn draw_window(state: WorkspaceWindow, mut v: ui.View<WindowMsg>) {
+    let p = state.appearance.colors()
+    let bg = v.style(ui.Style { bg: .Some(p.background) })
     let heading = v.style(ui.Style {
-        font: ui.Font.sized(24.0, 0)
-        color: .Some(ui.Color.srgb(243, 244, 247, 1.0))
+        font: typeface(.Title)
+        color: .Some(if state.life.phase == .AwaitChoice { p.error } else { p.text })
     })
     if state.life.phase == .AwaitChoice {
-        v.col("decision", ui.Box { h: .Fill, gap: 12.0 }.with_pad_all(28.0)) { mut v =>
+        v.col("decision", ui.Box { h: .Fill, gap: MD, style: bg }.with_pad_all(XL)) { mut v =>
             if !state.choices_enabled { v.describe(ui.DISABLED, "") }
-            v.text_box("error", "Perubahan belum tersimpan", .Fill, .Fixed { pt: 36.0 }, heading)
-            choice_button(mut v, "retry", "Coba Lagi", .Retry)
-            choice_button(mut v, "skip", "Keluar Tanpa Menyimpan", .Skip)
+            v.text_box("error", SAVE_ERROR, .Fill, .Fixed { pt: ICON }, heading)
+            v.describe_heading()
+            text_button(mut v, "retry", RETRY_LABEL, p, !state.choices_enabled, WindowMsg.Retry)
+            text_button(mut v, "skip", SKIP_LABEL, p, !state.choices_enabled, WindowMsg.Skip)
         }
     } else if state.life.phase == .Starting || state.life.phase == .Running {
-        v.col("home", ui.Box { h: .Fill }.with_pad_all(28.0)) { mut v =>
+        v.col("home", ui.Box { h: .Fill, style: bg }.with_pad_all(XL)) { mut v =>
             v.key(.Char { ch: 119 }, ui.Mods { cmd: true }, .CloseShortcut)
-            v.text_box("heading", "Beranda", .Fill, .Fixed { pt: 36.0 }, heading)
+            v.text_box("heading", HOME_LABEL, .Fill, .Fixed { pt: ICON }, heading)
+            v.describe_heading()
         }
     }
 }
 
 fn window_event(mut state: WorkspaceWindow, move msg: WindowMsg, mut cmds: ui.Cmds<WindowMsg>) {
     match msg {
+        .Style(next) => state.appearance = next
         .Close => { let _ = state.life.request_exit(.Close) }
         .CloseShortcut => { let _ = state.life.request_exit(.CloseShortcut) }
         .Quit => { let _ = state.life.request_exit(.Quit) }
@@ -153,7 +150,7 @@ fn sample_window(mut life: Lifecycle, info: ui.WindowInfo, frame: WindowFrame, a
     life.measure(mode, frame)
 }
 
-priv fn read_host(mut life: Lifecycle, info: ui.WindowInfo) needs { ui.WindowHost } {
+priv fn read_host(mut life: Lifecycle, mut minimum: ui.app.Size, info: ui.WindowInfo) needs { ui.WindowHost } {
     let xy: [f32; 2] = [0.0, 0.0]
     let display = [ui.DisplayMetrics.zero()]
     if ui.WindowHost.panel_origin(life.handle, mut xy) != 1 ||
@@ -162,6 +159,7 @@ priv fn read_host(mut life: Lifecycle, info: ui.WindowInfo) needs { ui.WindowHos
         return
     }
     let frame = WindowFrame { x: xy[0], y: xy[1], w: info.w, h: info.h, scale: info.scale }
+    minimum = effective_min(display[0].visible_rect())
     sample_window(mut life, info, frame, display[0].visible_rect(), display[0].frame_rect())
 }
 
@@ -209,7 +207,11 @@ fn show_window(title: str, move profile: Profile, fail_first_flush: bool) -> u8 
             std.sys.Stdio.eprintln("Jendela Workspace tidak tersedia")
             return 2
         }
-        if runner.window(ui.app.MAIN) is .Some(info) { read_host(mut state.life, info) }
+        if runner.window(ui.app.MAIN) is .Some(info) {
+            let old = state.minimum
+            read_host(mut state.life, mut state.minimum, info)
+            if old.w != state.minimum.w || old.h != state.minimum.h { runner.wake_now() }
+        }
         else { state.life.observe(WindowStatus { focused: false, screen_valid: false, ..state.life.status }) }
         if state.life.begin_flush() {
             // Sampai S10 belum ada perubahan yang perlu ditulis.

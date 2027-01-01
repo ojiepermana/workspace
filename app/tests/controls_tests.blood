@@ -1,0 +1,178 @@
+namespace workspace
+
+struct Buttons {
+    appearance: Appearance = Appearance {}
+    activated: Vec<Panel> = []
+}
+
+priv fn controls_draw(state: Buttons, mut v: ui.View<Panel>) {
+    let a = state.appearance
+    v.row("root", ui.Box { h: .Fill }) { mut v =>
+        v.col("rail", ui.Box { w: .Fixed { pt: RAIL_W }, h: .Fill, gap: XS, align: .Center }) { mut v =>
+            rail_button(mut v, "add", panel_title(.AddApps), .Some("plus"), a, false, false, Panel.AddApps)
+            rail_button(mut v, "disabled", "Nonaktif", .None, a, false, true, Panel.AddApps)
+            rail_button(mut v, "gear", panel_title(.Settings), .Some("gearshape"), a, true, false, Panel.Settings)
+        }
+        v.col("main", ui.Box { h: .Fill }) { mut v =>
+            v.rect("toolbar", ui.Box { h: .Fixed { pt: TOOLBAR_H } })
+            v.rect("content", ui.Box { h: .Fill })
+            v.rect("status", ui.Box { h: .Fixed { pt: STATUS_H } })
+        }
+    }
+}
+
+priv fn controls_on(mut state: Buttons, move msg: Panel, move cmds: ui.Cmds<Panel>) -> ui.Cmds<Panel> {
+    state.activated.push(msg)
+    cmds
+}
+
+priv fn matrix(dark: bool, scale: f32, width: f32, height: f32) {
+    let state = Buttons { appearance: Appearance { dark } }
+    let w = ui.Scene.open<Panel>(128, width, height)
+    defer w.close()
+    let shell = ui.FakeShell {}
+    w.set_pixel_scale(scale)
+    w.prefer(state.appearance.motion())
+    let _ = w.step_with(state, mut shell, ui.OutlineText {}, controls_draw)
+    let rail = ui.key("root").child("rail")
+    let add = rail.child("add")
+    let plus = add.child("action")
+    let gear = rail.child("gear")
+    let settings = gear.child("action")
+    let disabled = rail.child("disabled").child("action")
+    let .Some(n) = w.a11y.node(plus) else { assert false; return }
+    assert n.role is .Button && n.bounds.w == 44.0 && n.bounds.h == 44.0
+    assert (n.flags & ui.SELECTED) == 0u8
+    assert w.a11y.speak(plus) == "Tambah Aplikasi, button"
+    assert w.a11y.speak(settings) == "Pengaturan, button, selected"
+    assert w.a11y.speak(disabled) == "Nonaktif, button, dimmed"
+    let .Some(icon) = w.rect_of(add.child("overlay").child("icon")) else { assert false; return }
+    assert icon.w == 36.0 && icon.h == 36.0
+    let .Some(bar) = w.rect_of(gear.child("selection").child("bar")) else { assert false; return }
+    assert bar.w == 4.0 && bar.h > bar.w
+    assert w.rect_of(add.child("selection").child("bar")) is .None
+    let .Some(body) = w.rect_of(ui.key("root").child("main").child("content")) else { assert false; return }
+    assert body.x == 64.0 && body.y == 48.0 && body.w == width - 64.0 && body.h == height - 72.0
+    w.input_with(mut state, .Key { key: .Tab }, controls_draw, controls_on)
+    assert w.focused() == plus && w.focus_visible()
+    state.appearance = Appearance { dark: !dark, reduce_motion: .Some(true) }
+    w.invalidate()
+    w.prefer(state.appearance.motion())
+    let _ = w.step_with(state, mut shell, ui.OutlineText {}, controls_draw)
+    assert w.focused() == plus && w.focus_visible()
+    assert w.a11y.speak(settings) == "Pengaturan, button, selected"
+    w.input_with(mut state, .Key { key: .Enter }, controls_draw, controls_on)
+    w.input_with(mut state, .Key { key: .Tab }, controls_draw, controls_on)
+    assert w.focused() == settings && w.focus_visible()
+    w.input_with(mut state, .Key { key: .Space }, controls_draw, controls_on)
+    w.input_with(mut state, .Key { key: .Tab, mods: ui.Mods { shift: true } }, controls_draw, controls_on)
+    assert w.focused() == plus && w.focus_visible()
+    assert state.activated.len() == 2 && state.activated[0] == .AddApps && state.activated[1] == .Settings
+    // Koordinat pointer memakai ruang jendela, bounds AX relatif ke induk.
+    let .Some(hit) = w.rect_of(plus) else { assert false; return }
+    assert hit.x == 10.0 && hit.w == 44.0 && hit.h == 44.0
+    let x = hit.x + 43.5
+    let y = hit.y + 43.5
+    w.input_with(mut state, .Move { x, y }, controls_draw, controls_on)
+    let _ = w.step_with(state, mut shell, ui.OutlineText {}, controls_draw)
+    assert w.hovered() == plus
+    let .Some(tip) = w.rect_of(add.child("hint").child("tip")) else { assert false; return }
+    assert tip.x >= hit.x + 44.0 && tip.w > 44.0 && tip.x + tip.w <= width
+    w.input_with(mut state, .Down { x, y }, controls_draw, controls_on)
+    assert w.pressed() == plus
+    w.input_with(mut state, .Up { x, y }, controls_draw, controls_on)
+    assert state.activated.len() == 3
+    let .Some(dim) = w.rect_of(disabled) else { assert false; return }
+    w.input_with(mut state, .Move { x, y: dim.y + 10.0 }, controls_draw, controls_on)
+    w.input_with(mut state, .Down { x, y: dim.y + 10.0 }, controls_draw, controls_on)
+    w.input_with(mut state, .Up { x, y: dim.y + 10.0 }, controls_draw, controls_on)
+    let _ = w.step_with(state, mut shell, ui.OutlineText {}, controls_draw)
+    assert state.activated.len() == 3
+    assert w.rect_of(add.child("hint").child("tip")) is .None
+}
+
+test "AC-02 AC-08 AC-26 AC-28 targets and AX keep focus and selection independent across themes" {
+    for dark in [false, true] {
+        for scale in [1.0f32, 2.0] {
+            matrix(dark, scale, 760.0, 480.0)
+            matrix(dark, scale, 640.0, 400.0)
+        }
+    }
+}
+
+test "AC-26 AC-28 palette motion labels and work area" {
+    let light = Appearance { dark: false, reduce_motion: .Some(false) }
+    let dark = Appearance { dark: true, reduce_motion: .Some(true) }
+    assert light.motion() is .Instant && dark.motion() is .Instant && Appearance {}.motion() is .Instant
+    assert light.colors().background != dark.colors().background
+    for p in [light.colors(), dark.colors()] {
+        let st = button_style(p, ui.key("add"), p.rail, false)
+        assert st.border_w == 2.0 && st.pressed_border == .Some(p.focus)
+        assert st.bg != st.hover_bg && st.hover_bg != st.pressed_bg && p.rail != p.selected && p.focus != p.accent
+    }
+    assert initial("Édisi") == "É" && initial("") == "?"
+    assert count_label(.Some(0)) == "0 aplikasi" && count_label(.Some(100)) == "100 aplikasi"
+    assert count_label(.None) == ""
+    let normal = effective_min(ui.Rect { x: 0.0, y: 0.0, w: 1280.0, h: 800.0 })
+    assert normal.w == 760.0 && normal.h == 480.0
+    let small = effective_min(ui.Rect { x: -640.0, y: 0.0, w: 640.0, h: 400.0 })
+    assert small.w == 640.0 && small.h == 400.0
+}
+
+priv fn brightness(c: ui.Color) -> f32 {
+    // Color.from_rgb sudah menghasilkan kanal linear.
+    0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b + 0.05
+}
+
+priv fn contrast(a: ui.Color, b: ui.Color) -> f32 {
+    let x = brightness(a)
+    let y = brightness(b)
+    if x >= y { x / y } else { y / x }
+}
+
+test "AC-26 text and indicators retain contrast" {
+    for dark in [false, true] {
+        let p = Appearance { dark }.colors()
+        for fill in [p.surface, p.background, p.rail, p.selected, p.hover, p.pressed] {
+            assert contrast(p.text, fill) >= 4.5 && contrast(p.accent, fill) >= 4.5
+            assert contrast(p.focus, fill) >= 3.0
+        }
+        assert contrast(p.error, p.background) >= 4.5 && contrast(p.subtle, p.surface) >= 4.5
+    }
+}
+
+test "AC-26 AC-28 Runner redraws the same Retina dialog after appearance changes" {
+    provide { ui.WindowHost } {
+        let r = ui.app.Runner.open_headless<ui.app.Main, WindowMsg>(.Retina2x)
+        let s = controlled_window()
+        s.life.phase = .AwaitChoice
+        s.choices_enabled = true
+        let before = s.life.shell.project()
+        let turn: i32 = 0
+        r.wake_now()
+        while r.next(mut s, declare_window, |_id, state, mut v| draw_window(state, mut v), window_event) {
+            turn += 1
+            assert turn <= 2
+            if turn == 1 {
+                press(mut r, mut s, .Key { key: .Tab })
+                assert current_focus(mut r) == ui.key("decision").child("retry")
+                assert r.send(mut s, ui.app.MAIN, .Style(Appearance { dark: false, reduce_motion: .Some(true) }), window_event)
+            } else {
+                assert s.life.shell.project() == before
+                let .Some(ix) = r.find_slot(ui.app.MAIN) else { assert false; break }
+                let .Some(slot) = r.take_slot(ix) else { assert false; break }
+                assert slot.sh.core.theme is .Light
+                assert slot.session.scene.focused() == ui.key("decision").child("retry")
+                assert slot.session.scene.focus_visible()
+                assert slot.session.scene.a11y.speak(ui.key("decision").child("retry")) == "Coba Lagi, button"
+                assert slot.session.scene.a11y.node(ui.key("decision").child("error")) is .Some(_)
+                assert slot.session.scene.a11y.node(ui.key("home").child("heading")) is .None
+                r.restore_slot(ix, move slot)
+                r.request_quit()
+            }
+            r.wake_now()
+        }
+        r.close()
+        assert turn == 2
+    }
+}

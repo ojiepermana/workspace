@@ -281,11 +281,11 @@ fn Shell.reconcile(mut shell: Shell, seq: u64, result: ReadResult) -> Vec<Entry>
 fn Shell.project(shell: Shell) -> Projection {
     let destination = Destination.Home(shell.home_state())
     let panel_binding: Option<PanelBinding> = .None
-    let title = "Workspace"
+    let title = HOME_TITLE
     if shell.nav.overlay is .Some(overlay) {
         panel_binding = .Some(overlay.binding)
         destination = .Panel(overlay.binding.panel)
-        title = if overlay.binding.panel == .AddApps { "Tambah Aplikasi" } else { "Pengaturan" }
+        title = panel_title(overlay.binding.panel)
     } else if shell.selected() is .Some(i) {
         if shell.source.trusted is .Some(snapshot) {
             destination = .App(shell.entries[i].binding.clone())

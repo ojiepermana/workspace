@@ -1,0 +1,161 @@
+namespace workspace
+
+// Semua ukuran memakai pt. WindowSpec.Standard menyisihkan title bar dan area drag.
+priv const START_W: f32 = 1100.0
+priv const START_H: f32 = 700.0
+priv const MIN_W: f32 = 760.0
+priv const MIN_H: f32 = 480.0
+priv const RAIL_W: f32 = 64.0
+priv const TOOLBAR_H: f32 = 48.0
+priv const STATUS_H: f32 = 24.0
+priv const TARGET: f32 = 44.0
+priv const ICON: f32 = 36.0
+priv const RADIUS: f32 = 8.0
+priv const RING: f32 = 2.0
+priv const RULE: f32 = 1.0
+priv const XS: f32 = 4.0
+priv const SM: f32 = 8.0
+priv const MD: f32 = 12.0
+priv const LG: f32 = 16.0
+priv const XL: f32 = 24.0
+
+priv const HOME_TITLE: str = "Workspace"
+priv const HOME_LABEL: str = "Beranda"
+priv const RETRY_LABEL: str = "Coba Lagi"
+priv const SAVE_ERROR: str = "Perubahan belum tersimpan"
+priv const SKIP_LABEL: str = "Keluar Tanpa Menyimpan"
+
+fn panel_title(panel: Panel) -> str {
+    match panel { .AddApps => "Tambah Aplikasi", .Settings => "Pengaturan" }
+}
+
+fn count_label(count: Option<u64>) -> str {
+    if count is .Some(n) { return "$n aplikasi" }
+    ""
+}
+
+fn initial(name: str) -> str {
+    let first = ""
+    for c in name.chars() {
+        first.push_char(std.text.Char(c))
+        return move first
+    }
+    "?"
+}
+
+@derive(Copy, Eq)
+struct Appearance {
+    dark: bool = true
+    reduce_motion: Option<bool> = .None
+}
+
+// Tanpa transisi, juga saat preferensi host belum diketahui.
+fn Appearance.motion(a: Appearance) -> ui.MotionPref {
+    let _ = a
+    .Instant
+}
+
+fn effective_min(area: ui.Rect) -> ui.app.Size {
+    let w = if area.w > 0.0 && area.w < MIN_W { area.w } else { MIN_W }
+    let h = if area.h > 0.0 && area.h < MIN_H { area.h } else { MIN_H }
+    ui.app.Size.new(w, h)
+}
+
+@derive(Copy)
+struct Palette {
+    background: ui.Color, surface: ui.Color, rail: ui.Color, line: ui.Color
+    text: ui.Color, subtle: ui.Color, accent: ui.Color, focus: ui.Color, error: ui.Color
+    hover: ui.Color, pressed: ui.Color, selected: ui.Color
+}
+
+priv fn rgb(value: u32) -> ui.Color { ui.Color.from_rgb(value, 1.0) }
+
+fn Appearance.colors(a: Appearance) -> Palette {
+    if a.dark {
+        return Palette {
+            background: rgb(0x14181f), surface: rgb(0x212833), rail: rgb(0x1b293d), line: rgb(0x48556a)
+            text: rgb(0xf3f6fa), subtle: rgb(0xc0cbd9), accent: rgb(0x99d1ff), focus: rgb(0xffd47c)
+            error: rgb(0xffb5ad), hover: rgb(0x2a405c), pressed: rgb(0x38516f), selected: rgb(0x314c70)
+        }
+    }
+    Palette {
+        background: rgb(0xf7f9fc), surface: rgb(0xffffff), rail: rgb(0xe3f1ff), line: rgb(0xb9cadd)
+        text: rgb(0x12263e), subtle: rgb(0x40546e), accent: rgb(0x003f79), focus: rgb(0x702586)
+        error: rgb(0x982515), hover: rgb(0xd2e6fb), pressed: rgb(0xb3d2f1), selected: rgb(0xc0dcfb)
+    }
+}
+
+@derive(Copy, Eq)
+enum TypeRole { Title, Body, Caption, Status }
+
+fn typeface(role: TypeRole) -> ui.Font {
+    match role {
+        .Title => ui.Font.sized(XL, ui.FACE_MEDIUM)
+        .Body => ui.Font.sized(LG, 0)
+        .Caption => ui.Font.sized(14.0, 0)
+        .Status => ui.Font.sized(MD, 0)
+    }
+}
+
+priv fn button_style(p: Palette, id: ui.Id, fill: ui.Color, disabled: bool) -> ui.Style {
+    if disabled {
+        return ui.Style {
+            bg: .Some(p.surface), color: .Some(p.subtle), radius: RADIUS
+            border: .Some(p.line), border_w: RULE, font: typeface(.Body)
+        }
+    }
+    ui.Style {
+        focus_for: id, font: typeface(.Body), color: .Some(p.accent), radius: RADIUS
+        bg: .Some(fill), hover_bg: .Some(p.hover), pressed_bg: .Some(p.pressed)
+        border_w: RING, border: .Some(ui.Color.clear()), pressed_border: .Some(p.focus)
+    }
+}
+
+fn text_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, p: Palette, disabled: bool, move msg: Msg) {
+    let st = v.style(button_style(p, v.scope_id().child(key), p.surface, disabled))
+    v.button_box(key, label, .Fill, .Fixed { pt: TARGET }, st, move msg)
+    if disabled { v.describe(ui.DISABLED, "") }
+}
+
+// ui.kit.icon_button berhenti pada 40 pt. Lapisan dekoratif berbagi satu sasaran AX.
+fn rail_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, symbol: Option<str>,
+    a: Appearance, selected: bool, disabled: bool, move msg: Msg) {
+    let p = a.colors()
+    v.stack(key, ui.Box { w: .Fixed { pt: TARGET }, h: .Fixed { pt: TARGET } }) { mut v =>
+        let id = v.scope_id().child("action")
+        let fill = if selected { p.selected } else { p.rail }
+        let style = button_style(p, id, fill, disabled)
+        style.font = ui.Font.sized(0.0, 0)
+        style.pad = ui.Insets.zero()
+        let st = v.style(style)
+        v.button_box("action", label, .Fill, .Fill, st, move msg)
+        let flags = if selected { ui.SELECTABLE | ui.SELECTED } else { ui.SELECTABLE }
+        v.describe(if disabled { flags | ui.DISABLED } else { flags }, "")
+        let ink = if disabled { p.subtle } else if selected { p.accent } else { p.text }
+        v.col("overlay", ui.Box { h: .Fill }.with_pad_all((TARGET - ICON) * 0.5)) { mut v =>
+            v.decorative()
+            if symbol is .Some(asset) {
+                v.system_symbol("icon", asset, ICON, XL, ui.FACE_MEDIUM, ui.IconTint.Color { color: ink })
+            } else {
+                let letter = v.style(ui.Style { font: typeface(.Title), text_align: .Some(.Center), color: .Some(ink) })
+                v.text_box("initial", initial(label), .Fill, .Fill, letter)
+                v.decorative()
+            }
+        }
+        if selected {
+            let mark = v.style(ui.Style { bg: .Some(ink), radius: RING })
+            v.col("selection", ui.Box { h: .Fill }.with_pad(ui.Insets.xy(RING, SM))) { mut v =>
+                v.decorative()
+                v.rect("bar", ui.Box { w: .Fixed { pt: XS }, h: .Fill, style: mark })
+            }
+        }
+        if v.is_hovered(id) {
+            // Hug dibatasi lebar stack, sehingga padding bisa meniadakan ruang teks.
+            let offset = TARGET + SM
+            let width = offset + ui.kit.DEFAULT_TOOLTIP_MAX_WIDTH
+            v.col("hint", ui.Box { w: .Fixed { pt: width } }.with_pad(ui.Insets { left: offset })) { mut v =>
+                ui.kit.tooltip_with(mut v, "tip", true, label, if a.dark { .Dark } else { .Light }, ui.kit.TooltipConfig { side: .Right })
+            }
+        }
+    }
+}
