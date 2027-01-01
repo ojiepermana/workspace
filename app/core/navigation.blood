@@ -51,6 +51,7 @@ struct Projection {
     health: Health
     status_visible: bool
     phase: Option<Phase> = .None
+    recovery: Option<OpenTicket> = .None
     mount: Option<Mount> = .None
     contribution: Option<Contribution> = .None
     accepts_input: bool = false
@@ -108,6 +109,13 @@ fn Shell.can_focus(shell: Shell, key: FocusKey) -> bool {
     }
 }
 
+fn Shell.can_focus_shell(shell: Shell, key: FocusKey) -> bool {
+    match key {
+        .Control { .. } | .Toolbar { .. } | .RetryOpen(_) | .ReturnHome(_) => false,
+        _ => shell.can_focus(key),
+    }
+}
+
 fn Shell.restore_focus(mut shell: Shell, origin: Option<FocusKey>) {
     if origin is .Some(key) {
         if shell.can_focus(key) {
@@ -137,6 +145,7 @@ fn Shell.restore_focus(mut shell: Shell, origin: Option<FocusKey>) {
 
 enum Navigation {
     Home
+    ReturnHome(OpenTicket)
     Select(IconBinding)
     Present { panel: Panel, trigger: Option<FocusKey> }
     Dismiss
@@ -145,7 +154,10 @@ enum Navigation {
 fn Shell.navigate(mut shell: Shell, intent: Navigation) -> bool {
     let origin: Option<FocusKey> = .None
     match intent {
-        .Home => {
+        .Home | .ReturnHome(_) => {
+            if intent is .ReturnHome(ticket) {
+                if !shell.can_recover(ticket) { return false }
+            }
             if shell.nav.overlay is .None && shell.nav.primary is .Home { return false }
             shell.nav.primary = .Home
             shell.nav.overlay = .None
@@ -157,11 +169,13 @@ fn Shell.navigate(mut shell: Shell, intent: Navigation) -> bool {
             shell.nav.overlay = .None
         },
         .Present { panel, trigger } => {
+            if trigger is .Some(key) {
+                if !shell.can_focus_shell(key) { return false }
+            }
             if shell.nav.overlay is .Some(previous) {
                 if previous.panel == panel { return false }
                 origin = previous.origin.clone()
             } else if trigger is .Some(key) {
-                if !shell.can_focus(key) { return false }
                 origin = .Some(key.clone())
             } else {
                 origin = .Some(shell.nav.focus.clone())
@@ -262,6 +276,7 @@ fn Shell.project(shell: Shell) -> Projection {
     if shell.selected() is .Some(i) {
         let entry = shell.entries[i]
         projection.phase = .Some(entry.phase)
+        if entry.phase == .Failed { projection.recovery = .Some(shell.ticket(i)) }
         if entry.phase == .Active && entry.session is .Some(session) {
             projection.mount = shell.host.mount
             projection.accepts_input = shell.host.visible

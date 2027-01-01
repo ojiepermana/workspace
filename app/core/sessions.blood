@@ -62,6 +62,9 @@ struct ContentHost {
 @derive(Eq)
 enum Input { Control { mount: Mount, key: str }, Action { mount: Mount, key: str } }
 
+// Event menyimpan pemasangan asal. Navigator dan Session hanya menyimpan kunci logis.
+enum FocusEvent { Shell(FocusKey), Mounted(Input), RetryOpen(OpenTicket), ReturnHome(OpenTicket) }
+
 enum OpenResult { Success(Contribution), Failed }
 
 enum ShellMessage {
@@ -71,7 +74,7 @@ enum ShellMessage {
     Opened { ticket: OpenTicket, result: OpenResult }
     Retry(OpenTicket)
     Replace { session: SessionId, slots: Contribution }
-    Focus(FocusKey)
+    Focus(FocusEvent)
     Deliver(Input)
     Visible(bool)
     Status(bool)
@@ -96,6 +99,11 @@ enum ShellEffect {
 fn Shell.failed(shell: Shell, binding: IconBinding) -> bool {
     let .Some(i) = shell.selected() else { return false }
     shell.entries[i].binding == binding && shell.entries[i].phase == .Failed
+}
+
+// Kedua tombol layar gagal menyalin tiket dari proyeksi saat event dibuat.
+fn Shell.can_recover(shell: Shell, ticket: OpenTicket) -> bool {
+    shell.host.visible && ticket.selection_seq == shell.nav.selection_seq && shell.failed(ticket.binding)
 }
 
 fn Shell.ticket(shell: Shell, i: u64) -> OpenTicket {
@@ -178,18 +186,43 @@ priv fn replace_slots(mut shell: Shell, id: SessionId, slots: Contribution) {
     }
 }
 
-priv fn accepts(shell: Shell, input: Input) -> bool {
-    if !shell.host.visible { return false }
-    let .Some(i) = shell.selected() else { return false }
-    if shell.entries[i].phase != .Active { return false }
-    let .Some(session) = shell.entries[i].session else { return false }
-    let .Some(owner) = shell.host.mount else { return false }
-    if owner.session != session.id { return false }
-    let slots = session.contribution
-    match input {
-        .Control { mount, key } => owner == mount && slots.input_enabled && key == slots.primary_control
-            && shell.nav.focus == .Control { session: session.id, key: key.clone() },
-        .Action { mount, key } => owner == mount && slots.action_enabled && slots.action == .Some(key.clone()),
+priv fn active_key(shell: Shell, input: Input) -> Option<FocusKey> {
+    if !shell.host.visible { return .None }
+    let .Some(i) = shell.selected() else { return .None }
+    if shell.entries[i].phase != .Active { return .None }
+    let .Some(session) = shell.entries[i].session else { return .None }
+    let origin = match input {
+        .Control { mount, .. } | .Action { mount, .. } => mount,
+    }
+    if shell.host.mount != .Some(origin) || origin.session != session.id { return .None }
+    let target = match input {
+        .Control { key, .. } => FocusKey.Control { session: origin.session, key: key.clone() },
+        .Action { key, .. } => FocusKey.Toolbar { session: origin.session, key: key.clone() },
+    }
+    if !session.contains(target) { return .None }
+    .Some(move target)
+}
+
+priv fn focus_event(mut shell: Shell, event: FocusEvent) {
+    match event {
+        .Shell(key) => {
+            if shell.host.visible && shell.can_focus_shell(key) { shell.nav.focus = key.clone() }
+        },
+        .RetryOpen(ticket) => {
+            if shell.can_recover(ticket) { shell.nav.focus = .RetryOpen(ticket.binding.clone()) }
+        },
+        .ReturnHome(ticket) => {
+            if shell.can_recover(ticket) { shell.nav.focus = .ReturnHome(ticket.binding.clone()) }
+        },
+        .Mounted(input) => {
+            let .Some(key) = active_key(shell, input) else { return }
+            let .Some(i) = shell.selected() else { return }
+            let .Some(session) = shell.entries[i].session else { return }
+            let updated = session.clone()
+            updated.focus = .Some(key.clone())
+            shell.entries[i].session = .Some(move updated)
+            shell.nav.focus = move key
+        },
     }
 }
 
@@ -221,7 +254,7 @@ fn Shell.update(mut shell: Shell, message: ShellMessage) -> Vec<ShellEffect> {
         },
         .Opened { ticket, result } => finish_open(mut shell, ticket, result, mut effects),
         .Retry(ticket) => {
-            if shell.failed(ticket.binding) && ticket.selection_seq == old_seq {
+            if shell.can_recover(ticket) {
                 if shell.selected() is .Some(i) {
                     shell.nav.selection_seq = old_seq + 1
                     shell.entries[i].phase = .Registered
@@ -231,22 +264,11 @@ fn Shell.update(mut shell: Shell, message: ShellMessage) -> Vec<ShellEffect> {
             }
         },
         .Replace { session, slots } => replace_slots(mut shell, session, slots),
-        .Focus(key) => {
-            if shell.host.visible && shell.can_focus(key) {
-                shell.nav.focus = key.clone()
-                if shell.selected() is .Some(i) {
-                    if shell.entries[i].session is .Some(session) {
-                        if session.contains(key) {
-                            let updated = session.clone()
-                            updated.focus = .Some(key.clone())
-                            shell.entries[i].session = .Some(move updated)
-                        }
-                    }
-                }
-            }
-        },
+        .Focus(event) => focus_event(mut shell, event),
         .Deliver(input) => {
-            if accepts(shell, input) { effects.push(.Dispatch(input.clone())) }
+            if active_key(shell, input) is .Some(key) {
+                if input is .Action { .. } || shell.nav.focus == key { effects.push(.Dispatch(input.clone())) }
+            }
         },
         .Visible(visible) => {
             if shell.host.visible != visible {

@@ -32,3 +32,9 @@ Leader memeriksa perilaku tanpa layar sesuai 0004 dan mengulang `sh app/build.sh
 | AC-23, 24 | Dua sesi hidup setelah 1.000 pergantian. Penghapusan dan keluar menutup semua sesi yang dibuat tepat sekali | T3 dan T4 | PASS domain |
 
 Pengukuran memori, nilai milik penyedia, icon grafis, preferensi dan input perangkat diulang oleh pemilik tahap produk pada [matriks](../../requirements-traceability.md). Scope 0004 membuktikan aturan transisi dan identitas di domain tanpa menjalankan event loop jendela.
+
+## RC2
+
+[Review independen pertama](review-report.md) menahan G02 pada `3d9d2a5db896398b6a013996bd0cfb236d06d6c6`. Leader mengembalikan contracts ke pengembangan. S04-dev02 Astra high menulis satu kelompok perbaikan untuk [fokus lama](bugs/BUG-001.md) dan [klik pemulihan usang](bugs/BUG-002.md). S04-debug01 dan S04-debug02 Astra high masing masing membuktikan satu gejala di salinan terpisah, lalu berhenti sebelum penyerahan sumber. Pada pelacakan pertama pesan lama merebut fokus dan menghalangi satu pengiriman yang benar. Pada pelacakan kedua pengguna dapat dipulangkan ke Beranda dari sesi B dengan mengklik pesan yang dibuat oleh A.
+
+Kandidat terpadu memeriksa pemasangan dan izin kontrol pada event fokus, serta mengikat pemulihan lokal ke tiket sebelum navigasi. R dan U masing masing lulus 28/28 saat perbaikan fokus dan 30/30 saat perbaikan pemulihan. Leader mengulang kedua staging baru, memeriksa peta dan byte inti lalu menjalankan `sh app/check.sh` dan `git diff --check`, semua exit 0. Sebelas kontrol silang ditolak sebagaimana mestinya. Simulasi observer menghasilkan 0, 2, 7 dan 124. Angka 124 berasal dari proses uji yang sengaja macet. Pengujian terpadu ini menggantikan hasil awal di T4 untuk serah terima teknis. Pemilik gerbang memerlukan review ulang penuh dari basis S03.

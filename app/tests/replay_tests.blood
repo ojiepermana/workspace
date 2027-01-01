@@ -89,6 +89,10 @@ priv fn Replay.verify(replay: Replay, projection: Projection) {
     assert (active == 1) == shell.host.mount.is_some()
     assert (active == 1 && shell.host.visible) == projection.accepts_input
     assert replay.visual.is_some() == projection.accepts_input
+    if projection.recovery is .Some(ticket) {
+        assert projection.phase == .Some(.Failed) && shell.failed(ticket.binding)
+        assert shell.nav.selection_seq == ticket.selection_seq
+    } else { assert projection.phase != .Some(.Failed) }
     if shell.nav.overlay is .Some(overlay) {
         assert projection.destination == .Panel(overlay.panel) && active == 0
     } else if shell.nav.primary is .App(id) {
@@ -178,9 +182,11 @@ priv fn play(late_read: bool, late_open: bool) -> Vec<Frame> {
     replay.read(source_result(9, [a.clone(), b.clone()]))
     assert replay.shell.project() == established
     let held = Input.Action { mount: active, key: "apply" }
+    let delayed_focus = ShellMessage.Focus(.Mounted(held.clone()))
     replay.step(.Replace { session: active.session, slots: Contribution { primary_control: "field" } })
     replay.step(.Replace { session: active.session, slots: context_slots() })
     replay.stale(.Deliver(held.clone()))
+    replay.stale(delayed_focus)
     let new_mount = replay.mount()
     let action = Input.Action { mount: new_mount, key: "apply" }
     replay.step(.Deliver(action.clone()))
@@ -202,6 +208,7 @@ priv fn play(late_read: bool, late_open: bool) -> Vec<Frame> {
     replay.step(.Opened { ticket: ticket.clone(), result: .Failed })
     replay.step(.Retry(ticket.clone()))
     replay.stale(.Retry(ticket.clone()))
+    replay.stale(.Navigate(.ReturnHome(ticket.clone())))
     let retry = replay.shell.ticket(0)
     replay.step(.Opened { ticket: retry, result: .Success(context_slots()) })
     replay.stale(.Deliver(action.clone()))
@@ -245,7 +252,7 @@ test "AC-11 runtime data adds a third session and keeps its logical focus across
     replay.step(.Opened { ticket, result: .Success(context_slots()) })
     let owner = replay.mount()
     let key = FocusKey.Toolbar { session: owner.session, key: "apply" }
-    replay.step(.Focus(key.clone()))
+    replay.step(.Focus(.Mounted(.Action { mount: owner, key: "apply" })))
     for i in 0u64..2u64 {
         let binding = replay.shell.entries[i].binding.clone()
         replay.step(.Navigate(.Select(binding)))
