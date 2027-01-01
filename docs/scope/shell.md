@@ -26,21 +26,21 @@ Spec [0005](../specs/0005-window-lifecycle.md)
 
 <a id="s06"></a>
 
-### 6. Token visual dan kontrol dasar · in-progress
+### 6. Token visual dan kontrol dasar · done
 
 Satukan gaya, bahasa, tema dan perilaku kontrol shell. Batasi pada komponen bersama.
 
-**Done when:** Kontrol terbaca dalam dua tema di Retina dan ukuran minimum. Fokus berbeda dari pilihan dan Reduce Motion dihormati. Di G04a, simulasi tema, skala, fokus, semantik dan pengaturan gerak dengan uji kontrak serta pemeriksaan native lokal. Matriks fisik V5 dan V6 termasuk VoiceOver lengkap wajib di S16 G00b.
+**Done when:** Kontrol terbaca dalam dua tema di Retina dan ukuran minimum. Fokus berbeda dari pilihan dan Reduce Motion dihormati. Di G04a, simulasi tema, skala, fokus, semantik dan pengaturan gerak dengan uji kontrak serta pemeriksaan native lokal. Matriks fisik V5 dan V6 termasuk VoiceOver lengkap wajib di S16 G00b. [G04a](../../plan/development-waves/S06/final-report.md)
 
 S06 · PRD §5.1, 5.2, 5.3, 5.4, 8.1 · Wajib S04 · Disarankan S05  
 SH-03, SH-10, SH-16, SH-18 · AC-02, AC-08, AC-26, AC-28
 
 - [x] Design it (spec): `/architect Token visual dan kontrol dasar`
-- [ ] Build it: `/develop Token visual dan kontrol dasar`
-   - [ ] Token dan kamus Indonesia (AC-02, AC-26)
-   - [ ] Kontrol adaptif dan fokus terbaca (AC-08, AC-26, AC-28)
-- [ ] Verify it: `/check verify Token visual dan kontrol dasar`
-- [ ] Test it: `/test Token visual dan kontrol dasar`
+- [x] Build it: `/develop Token visual dan kontrol dasar`
+   - [x] Token dan kamus Indonesia (AC-02, AC-26)
+   - [x] Kontrol adaptif dan fokus terbaca (AC-08, AC-26, AC-28)
+- [x] Verify it: `/check verify Token visual dan kontrol dasar`
+- [x] Test it: `/test Token visual dan kontrol dasar`
 
 Spec [0006](../specs/0006-visual-controls.md)
 
