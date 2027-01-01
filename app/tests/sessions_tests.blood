@@ -68,7 +68,7 @@ test "AC-05 AC-17 AC-19 one panel suspends input and restores the session and lo
     expect_ignored(mut shell, .Deliver(held.clone()))
     expect_ignored(mut shell, .Focus(.Mounted(held.clone())))
     assert shell.project().mount is .None && !shell.project().accepts_input
-    expect_effect(mut shell, .Navigate(.Dismiss), .Activate(owner.session))
+    expect_effect(mut shell, .Navigate(.Escape), .Activate(owner.session))
     assert shell.project().focus == focus && shell.project().title == "A · Context"
     expect_ignored(mut shell, .Deliver(held.clone()))
     expect_effect(mut shell, .Navigate(.Home), .Suspend(owner.session))
@@ -135,7 +135,7 @@ test "AC-16 AC-19 AC-27 delayed failure Home cannot interrupt B or close its pan
         expect_ignored(mut shell, .Retry(first.clone()))
         if covered {
             assert shell.project().destination == .Panel(.Settings)
-            expect_effect(mut shell, .Navigate(.Dismiss), .Activate(owner.session))
+            expect_effect(mut shell, .Navigate(.Escape), .Activate(owner.session))
         }
         let .Some(current) = shell.project().mount else {
             assert false
@@ -197,9 +197,13 @@ test "AC-13 RC2 rejects the old icon before changing a panel and routes only the
     let original = shell.entries[0].binding.clone()
     let old = start_session(mut shell, 0)
     shell.update(.Navigate(.Present { panel: .Settings, trigger: .None }))
+    let .Some(binding) = shell.project().panel_binding else {
+        assert false
+        return
+    }
     let drops = update_list(mut shell, 2, [])
     assert drops.len() == 1 && drops[0] == .Release(old.session)
-    assert shell.nav.primary == .Home && shell.nav.overlay == .Some(Overlay { panel: .Settings, origin: .None })
+    assert shell.nav.primary == .Home && shell.nav.overlay == .Some(Overlay { binding, origin: .None })
     assert update_list(mut shell, 3, [SourceRow { id: "a", name: "A" }]).is_empty()
     expect_ignored(mut shell, .Navigate(.Select(original.clone())))
     let current = start_session(mut shell, 0)
@@ -231,7 +235,7 @@ test "AC-19 AC-28 action binding is revoked on replacement even when its local k
     assert old.session == current.session && current.mount_seq > old.mount_seq
     expect_ignored(mut shell, .Deliver(action.clone()))
     expect_ignored(mut shell, .Deliver(.Action { mount: current, key: "unknown" }))
-    shell.update(.Status(false))
+    shell.update(.MenuStatus(false))
     let hidden = shell.project()
     assert hidden.mount == .Some(current)
     assert hidden.contribution == .Some(Contribution { status: .None, ..right })
@@ -336,4 +340,182 @@ test "AC-23 one thousand switches retain exactly two opened sessions" {
     }
     assert shell.host.session_seq == 2 && shell.host.mount_seq == 1002
     assert shell.update(.Exit).len() == 2
+}
+
+priv fn current_panel(shell: Shell) -> PanelBinding {
+    let .Some(binding) = shell.project().panel_binding else {
+        assert false
+        return PanelBinding { panel: .AddApps, opened_seq: 0 }
+    }
+    binding
+}
+
+test "AC-17 AC-19 Back and panel focus belong to one presentation even across a reopen" {
+    for reopen in [false, true] {
+        let shell = two_apps()
+        let owner = start_session(mut shell, 0)
+        let action = Input.Action { mount: owner, key: "apply" }
+        shell.update(.Focus(.Mounted(action.clone())))
+        let focus = shell.nav.focus.clone()
+        expect_effect(mut shell, .Navigate(.Present { panel: .AddApps, trigger: .None }), .Suspend(owner.session))
+        let old = current_panel(shell)
+        let held = ShellMessage.Navigate(.Back(old))
+        expect_ignored(mut shell, .PanelStatus { binding: old, visible: false })
+        expect_ignored(mut shell, .Focus(.Panel { binding: old, key: .ToggleStatus }))
+        if reopen {
+            expect_effect(mut shell, .Navigate(.Escape), .Activate(owner.session))
+            expect_effect(mut shell, .Navigate(.Present { panel: .AddApps, trigger: .None }), .Suspend(owner.session))
+        } else {
+            assert shell.update(.Navigate(.Present { panel: .Settings, trigger: .None })).is_empty()
+        }
+        let current = current_panel(shell)
+        assert current.opened_seq > old.opened_seq
+        shell.update(.Focus(.Shell(.Plus)))
+        expect_ignored(mut shell, held)
+        expect_ignored(mut shell, .Focus(.Panel { binding: old, key: .Back }))
+        expect_ignored(mut shell, .Focus(.Shell(.Back)))
+        expect_ignored(mut shell, .Focus(.Panel { binding: current, key: .Gear }))
+        assert shell.update(.Focus(.Panel { binding: current, key: .Back })).is_empty()
+        assert shell.nav.focus == .Back
+        expect_effect(mut shell, .Navigate(.Back(current)), .Activate(owner.session))
+        assert shell.project().panel_binding is .None && shell.nav.focus == focus
+        expect_ignored(mut shell, .Navigate(.Back(current)))
+        expect_ignored(mut shell, .Deliver(action))
+    }
+}
+
+test "AC-07 AC-17 AC-19 local Settings actions survive loss of the origin but require the visible panel" {
+    let shell = two_apps()
+    let owner = start_session(mut shell, 0)
+    expect_effect(mut shell, .Navigate(.Present { panel: .Settings, trigger: .None }), .Suspend(owner.session))
+    let old = current_panel(shell)
+    assert shell.update(.Navigate(.Present { panel: .AddApps, trigger: .None })).is_empty()
+    assert shell.update(.Navigate(.Present { panel: .Settings, trigger: .None })).is_empty()
+    let current = current_panel(shell)
+    shell.update(.Focus(.Panel { binding: current, key: .Back }))
+    assert shell.nav.focus == .Back
+    expect_ignored(mut shell, .Focus(.Shell(.ToggleStatus)))
+    expect_ignored(mut shell, .Focus(.Panel { binding: old, key: .ToggleStatus }))
+    expect_ignored(mut shell, .Navigate(.Present { panel: .AddApps, trigger: .Some(.Back) }))
+    expect_ignored(mut shell, .PanelStatus { binding: old, visible: false })
+    assert shell.update(.Visible(false)).is_empty()
+    expect_ignored(mut shell, .Navigate(.Back(current)))
+    expect_ignored(mut shell, .PanelStatus { binding: current, visible: false })
+    expect_ignored(mut shell, .Focus(.Panel { binding: current, key: .ToggleStatus }))
+    assert shell.update(.Visible(true)).is_empty()
+    let drops = update_list(mut shell, 2, [])
+    assert drops.len() == 1 && drops[0] == .Release(owner.session)
+    assert current_panel(shell) == current && shell.nav.focus == .Back
+    assert shell.update(.Focus(.Panel { binding: current, key: .ToggleStatus })).is_empty()
+    assert shell.update(.PanelStatus { binding: current, visible: false }).is_empty()
+    assert shell.nav.focus == .ToggleStatus && !shell.status_visible
+    assert shell.update(.Navigate(.Back(current))).is_empty()
+    assert shell.project().destination == .Home(.Empty) && shell.nav.focus == .HomeAdd
+}
+
+test "AC-19 hidden dock clicks cannot open an app or replace a panel" {
+    for covered in [false, true] {
+        let shell = two_apps()
+        let a = start_session(mut shell, 0)
+        let b = shell.entries[1].binding.clone()
+        let held = ShellMessage.Navigate(.Select(b.clone()))
+        let plus = ShellMessage.Navigate(.Present { panel: .AddApps, trigger: .Some(.Plus) })
+        if covered {
+            expect_effect(mut shell, .Navigate(.Present { panel: .Settings, trigger: .Some(.Gear) }), .Suspend(a.session))
+            assert shell.update(.Visible(false)).is_empty()
+        } else {
+            expect_effect(mut shell, .Visible(false), .Suspend(a.session))
+        }
+        expect_ignored(mut shell, held)
+        expect_ignored(mut shell, plus)
+        expect_ignored(mut shell, .Focus(.Shell(.Icon(b.clone()))))
+        expect_ignored(mut shell, .Navigate(.Present { panel: .Settings, trigger: .Some(.Gear) }))
+        if covered {
+            assert shell.update(.Visible(true)).is_empty()
+            assert shell.project().destination == .Panel(.Settings)
+        } else {
+            expect_effect(mut shell, .Visible(true), .Activate(a.session))
+        }
+        expect_ignored(mut shell, .Navigate(.Present { panel: .AddApps, trigger: .Some(.Gear) }))
+        expect_ignored(mut shell, .Navigate(.Present { panel: .AddApps, trigger: .Some(.Icon(b.clone())) }))
+        let effects = shell.update(.Navigate(.Present { panel: .AddApps, trigger: .Some(.Plus) }))
+        if covered { assert effects.is_empty() }
+        else { assert effects.len() == 1 && effects[0] == .Suspend(a.session) }
+        assert shell.project().destination == .Panel(.AddApps)
+        let opened = shell.update(.Navigate(.Select(b.clone())))
+        assert opened.len() == 1 && opened[0] == .Open(shell.ticket(1))
+        assert shell.project().destination == .App(b.clone()) && shell.entries[1].phase == .Opening
+    }
+}
+
+test "AC-17 AC-19 global commands remain independent of hidden local panel triggers" {
+    let shell = two_apps()
+    let a = start_session(mut shell, 0)
+    expect_effect(mut shell, .Visible(false), .Suspend(a.session))
+    assert shell.update(.Navigate(.Present { panel: .Settings, trigger: .None })).is_empty()
+    assert shell.project().destination == .Panel(.Settings)
+    assert shell.update(.Navigate(.Escape)).is_empty()
+    assert shell.entries[0].phase == .Active && !shell.project().accepts_input
+    assert shell.update(.Navigate(.Home)).is_empty()
+    assert shell.project().destination == .Home(.Ready)
+    assert update_list(mut shell, 2, []).len() == 1
+    expect_ignored(mut shell, .Navigate(.Present { panel: .AddApps, trigger: .Some(.HomeAdd) }))
+    assert shell.update(.Visible(true)).is_empty()
+    assert shell.update(.Navigate(.Present { panel: .AddApps, trigger: .Some(.HomeAdd) })).is_empty()
+    assert shell.project().destination == .Panel(.AddApps)
+}
+
+test "AC-06 AC-07 AC-18 removal of the active app preserves dock focus or its old neighbor" {
+    let b = SourceRow { id: "b", name: "B" }
+    let c = SourceRow { id: "c", name: "C" }
+    let base = two_apps()
+    assert update_list(mut base, 2, [SourceRow { id: "a", name: "A" }, b.clone(), c.clone()]).is_empty()
+    let a = start_session(mut base, 0)
+    let seq = base.nav.selection_seq
+    let icon_b = base.entries[1].binding.clone()
+    let icon_c = base.entries[2].binding.clone()
+    for keep_b in [true, false] {
+        let shell = base.clone()
+        shell.update(.Focus(.Shell(.Icon(icon_b.clone()))))
+        let rows = Vec.new<SourceRow>()
+        if keep_b { rows.push(b.clone()) }
+        rows.push(c.clone())
+        let effects = update_list(mut shell, 3, move rows)
+        assert effects.len() == 1 && effects[0] == .Release(a.session)
+        assert shell.project().destination == .Home(.Ready) && shell.nav.selection_seq == seq + 1
+        let expected = if keep_b { icon_b.clone() } else { icon_c.clone() }
+        assert shell.project().focus == .Icon(expected) && shell.host.mount is .None
+        for entry in shell.entries { assert entry.phase == .Registered && entry.session is .None }
+        expect_ignored(mut shell, .Focus(.Mounted(.Control { mount: a, key: "field" })))
+        assert shell.update(.Exit).is_empty()
+    }
+    base.update(.Focus(.Shell(.Icon(icon_c.clone()))))
+    let effects = update_list(mut base, 3, [b.clone()])
+    assert effects.len() == 1 && effects[0] == .Release(a.session)
+    assert base.project().destination == .Home(.Ready) && base.nav.focus == .Icon(icon_b.clone())
+}
+
+test "AC-07 AC-18 loss of content uses Home fallback while the empty dock keeps its own focus" {
+    for empty in [true, false] {
+        let shell = two_apps()
+        let a = start_session(mut shell, 0)
+        assert shell.nav.focus == .Control { session: a.session, key: "field" }
+        let rows = Vec.new<SourceRow>()
+        if !empty { rows.push(SourceRow { id: "b", name: "B" }) }
+        let effects = update_list(mut shell, 2, move rows)
+        assert effects.len() == 1 && effects[0] == .Release(a.session)
+        if empty { assert shell.project().destination == .Home(.Empty) && shell.nav.focus == .HomeAdd }
+        else { assert shell.project().destination == .Home(.Ready) && shell.nav.focus == .Plus }
+    }
+    let base = two_apps()
+    let owner = start_session(mut base, 0)
+    for key in [FocusKey.Icon(base.entries[1].binding.clone()), FocusKey.Gear] {
+        let shell = base.clone()
+        shell.update(.Focus(.Shell(key.clone())))
+        let effects = update_list(mut shell, 2, [])
+        assert effects.len() == 1 && effects[0] == .Release(owner.session)
+        assert shell.project().destination == .Home(.Empty)
+        if key == .Gear { assert shell.nav.focus == .Gear }
+        else { assert shell.nav.focus == .Plus }
+    }
 }

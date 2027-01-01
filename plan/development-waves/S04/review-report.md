@@ -1,3 +1,73 @@
+# Review 02, main, 2027-01-01
+
+**Reviewed by**: gpt-6.2-sol (penulis teknis gpt-6.3-astra)
+**Scope**: 21 berkas, branch main terhadap HEAD~5, S04-review02, tugas contracts, T1–T4 dan kedua perbaikan
+**Verdict**: Changes requested
+
+## Summary
+
+Saya meninjau lima commit dari basis dan merge base G01b `f144533c867a94e86271329319b04db961540978` sampai `4806cf03eb9922cb028ca85608b35d0608352304`. BUG-001 dan BUG-002 tertutup pada jalur domain. Dua jalur klik shell masih dapat mengubah tujuan saat input sudah kehilangan pemilik. Rekonsiliasi juga menimpa fokus rel saat aplikasi aktif dihapus.
+
+## Major
+
+### 🟠 Tombol Kembali lama dapat menutup panel pengganti, `app/core/navigation.blood:186`
+
+**Problem**: Tombol Kembali dan Esc hanya mempunyai intent `Dismiss`. Navigator mengambil overlay yang ada saat pesan diproses. Pesan tombol Kembali kehilangan identitas panel ketika dibuat.
+
+**Why it matters**: G02 dan 0004 mewajibkan penolakan klik usang sebelum perubahan state. Klik dari panel Tambah Aplikasi dapat menutup Pengaturan yang baru dibuka, mengaktifkan kembali sesi asal dan mengubah rute input AC-17 dan AC-19.
+
+**Reproduksi statis**: Aktifkan A, buka Tambah Aplikasi, simpan klik Kembali lalu ganti panel menjadi Pengaturan. Kirim `Navigate(.Dismiss)` dari klik pertama. Cabang Dismiss menghapus Pengaturan, menaikkan selection_seq dan mengeluarkan Activate untuk A. Ulangi dengan menutup lalu membuka lagi jenis panel yang sama.
+
+**Suggested fix**: Bedakan Esc global dari klik lokal. Sertakan identitas pemasangan panel saat tombol dibuat dan validasi sebelum navigasi. Uji dua urutan tadi dengan pembandingan state utuh dan efek kosong, lalu pastikan klik terkini mengembalikan fokus dan sesi sekali.
+
+### 🟠 Aktivasi ikon lolos ketika jendela tersembunyi, `app/core/navigation.blood:166`
+
+**Problem**: Select memeriksa pendaftaran ikon dan tujuan yang sama. Jalur Navigate pada `app/core/sessions.blood:248` langsung memanggil Navigator. Jendela yang sudah menerima Visible(false) masih dapat memproses klik ikon tertahan.
+
+**Why it matters**: RC2 dan AC-19 meminta pemeriksaan pemilik input saat dispatch. Walaupun host menahan efek Activate, klik tersebut dapat mengganti tujuan, menutup panel dan meminta sesi baru saat rel sudah tersembunyi.
+
+**Reproduksi statis**: Saat A aktif, simpan binding ikon B yang terdaftar dan belum pernah dibuka. Kirim Visible(false), lalu Navigate(Select(binding B)). Urutan pilihan naik, pemasangan A dicabut, B masuk Opening dan efek Open diterbitkan. Setelah Visible(true) pengguna dapat kembali ke B tanpa aktivasi baru.
+
+**Suggested fix**: Terapkan pemeriksaan visibilitas sebelum mutasi dari input ikon dan pemicu panel yang berasal dari klik. Uji klik tertahan ketika host tersembunyi dengan dan tanpa panel, kemudian uji aktivasi baru setelah jendela kembali terlihat. Pertahankan jalur perintah global yang sah.
+
+## Minor
+
+### 🟡 Penghapusan tujuan aktif menimpa fokus ikon rel, `app/core/navigation.blood:255`
+
+**Problem**: Kondisi `lost` selalu meminta pemulihan fokus ketika panel tertutup. Langkah ini menimpa ikon lain yang tetap sah maupun hasil successor yang baru dihitung.
+
+**Why it matters**: PRD §5.2 dan 0011 membedakan pilihan aktif dari fokus keyboard. Pengguna kehilangan posisi di rel sesudah perubahan data yang menghapus konten aktif.
+
+**Reproduksi statis**: Daftarkan A, B, C. Aktifkan A dan pindahkan fokus ke ikon B. Terapkan daftar B, C. Tujuan berpindah ke Beranda dan fokus pindah ke Plus walaupun B tetap ada. Jika daftar baru hanya C, successor telah memilih C sebelum pemulihan menimpanya.
+
+**Suggested fix**: Pertahankan fokus rel yang valid dan hasil pencarian tetangga. Gunakan fallback Beranda saat kontrol konten asal hilang. Uji kedua urutan dengan verifikasi tujuan Beranda, satu pelepasan A dan tanpa aktivasi ikon lain.
+
+## Strengths
+
+- Pemeriksaan active_key memvalidasi pemasangan, pemilik sesi, izin, visibilitas serta jenis kontrol untuk fokus dan pengiriman. Fokus logis tetap dapat pulih lintas panel.
+- Replay memeriksa kepemilikan sesi, urutan efek, tujuan, pemasangan dan pelepasan pada tiap pesan. Pemisahan Cleanup dari Release menjaga hasil sementara terpisah dari sesi yang diadopsi.
+
+## Test coverage
+
+**BUG-001 tertutup.** Regresi `app/tests/sessions_tests.blood:250` menahan event toolbar dan kontrol, mengembalikan kunci yang sama pada pemasangan baru, lalu membandingkan seluruh state dan efek. Pengiriman kontrol yang benar tetap berhasil. Replay juga menolak event lama dan tes panel memulihkan fokus logis.
+
+**BUG-002 tertutup.** Kasus pada `app/tests/sessions_tests.blood:91`, baris 124 dan 152 mengikat Retry, ReturnHome dan kedua event fokus ke tiket proyeksi. Pesan lama ditolak setelah B aktif, pergantian pilihan, panel, pendaftaran ulang dan saat tersembunyi. Pemulihan terkini dan Beranda global tetap berfungsi.
+
+Kedua target lulus 30/30. Ketiga reproduksi di atas berasal dari penelusuran statis. Tes visibilitas yang ada mengirim kontrol dan aksi penyedia. Kasus tetangga memakai Beranda sebagai tujuan awal. Tes panel memproses Dismiss pada panel yang dituju. Tiga urutan tambahan perlu pengujian regresi.
+
+## Bukti pemeriksaan
+
+| Perintah dari akar proyek | Exit | Hasil |
+| --- | --- | --- |
+| `git branch --show-current`, `git rev-parse HEAD HEAD~5`, `git log -1 --format=%H -- plan/development-waves/S03/final-report.md` | 0 masing-masing | main dan basis cocok dengan penutupan S03 |
+| `git diff --name-only HEAD~5 HEAD`, `git diff HEAD~5 HEAD`, `git diff --check HEAD~5 HEAD` | 0 masing-masing | 21 berkas. Diff bersih dari galat spasi |
+| `python3 -` memakai pathlib, subprocess, json dan hashlib | 0 | Seluruh berkas cocok byte demi byte dengan HEAD sebelum laporan. Seluruh 86 entri manifest cocok dengan kedua hash. JSON graf dan data HTML berisi 639 simpul serta 2494 relasi. Seluruh ujung relasi dan anggota 17 hyperedge merujuk simpul sah. Semua sumber delta di luar keluaran graf terwakili |
+| `DEVELOPER_DIR=/Library/Developer/CommandLineTools sh app/check.sh` | 0 | R dan U arm64 masing-masing 30/30. Peta 125 baris, 8 paket, 10 sisi, 14 pustaka. Sebelas kontrol negatif ditolak. Kontrol pengamat menghasilkan 0, 2, 7 dan 124 |
+
+Review independen mode session tanpa layar. Acuan AGENTS.md, aturan aplikasi, Gelombang 2, S04, 0004 beserta rationale, PRD §4.4, §5, §7, §9, 0008 serta 0011–0014. Riwayat pertama dipertahankan utuh di bawah.
+
+---
+
 # Review, main, 2027-01-01
 
 **Reviewed by**: gpt-6.2-sol (penulis teknis gpt-6.3-astra)

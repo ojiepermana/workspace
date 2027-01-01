@@ -63,7 +63,13 @@ struct ContentHost {
 enum Input { Control { mount: Mount, key: str }, Action { mount: Mount, key: str } }
 
 // Event menyimpan pemasangan asal. Navigator dan Session hanya menyimpan kunci logis.
-enum FocusEvent { Shell(FocusKey), Mounted(Input), RetryOpen(OpenTicket), ReturnHome(OpenTicket) }
+enum FocusEvent {
+    Shell(FocusKey)
+    Panel { binding: PanelBinding, key: FocusKey }
+    Mounted(Input)
+    RetryOpen(OpenTicket)
+    ReturnHome(OpenTicket)
+}
 
 enum OpenResult { Success(Contribution), Failed }
 
@@ -77,7 +83,8 @@ enum ShellMessage {
     Focus(FocusEvent)
     Deliver(Input)
     Visible(bool)
-    Status(bool)
+    MenuStatus(bool)
+    PanelStatus { binding: PanelBinding, visible: bool }
     Exit
 }
 
@@ -208,6 +215,15 @@ priv fn focus_event(mut shell: Shell, event: FocusEvent) {
         .Shell(key) => {
             if shell.host.visible && shell.can_focus_shell(key) { shell.nav.focus = key.clone() }
         },
+        .Panel { binding, key } => {
+            if !shell.owns_panel(binding) { return }
+            match key {
+                .Back | .ToggleStatus => {
+                    if shell.can_focus(key) { shell.nav.focus = key.clone() }
+                },
+                _ => {},
+            }
+        },
         .RetryOpen(ticket) => {
             if shell.can_recover(ticket) { shell.nav.focus = .RetryOpen(ticket.binding.clone()) }
         },
@@ -279,7 +295,10 @@ fn Shell.update(mut shell: Shell, message: ShellMessage) -> Vec<ShellEffect> {
                 }
             }
         },
-        .Status(visible) => { shell.status_visible = visible },
+        .MenuStatus(visible) => { shell.status_visible = visible },
+        .PanelStatus { binding, visible } => {
+            if binding.panel == .Settings && shell.owns_panel(binding) { shell.status_visible = visible }
+        },
         .Exit => {
             let all = std.mem.take(mut shell.entries)
             shell.host.stopped = true

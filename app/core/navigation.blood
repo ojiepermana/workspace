@@ -26,7 +26,11 @@ enum FocusKey {
 
 // primary selalu menjadi tujuan kembali selama panel ada, termasuk setelah penghapusan.
 @derive(Eq)
-struct Overlay { panel: Panel, origin: Option<FocusKey> }
+struct Overlay { binding: PanelBinding, origin: Option<FocusKey> }
+
+// Nomor saat panel dibuka bertahan jika yang hilang hanya tujuan kembali.
+@derive(Copy, Eq)
+struct PanelBinding { panel: Panel, opened_seq: u64 }
 
 @derive(Eq)
 struct Navigator {
@@ -52,6 +56,7 @@ struct Projection {
     status_visible: bool
     phase: Option<Phase> = .None
     recovery: Option<OpenTicket> = .None
+    panel_binding: Option<PanelBinding> = .None
     mount: Option<Mount> = .None
     contribution: Option<Contribution> = .None
     accepts_input: bool = false
@@ -103,7 +108,7 @@ fn Shell.can_focus(shell: Shell, key: FocusKey) -> bool {
         .Plus | .Gear => true,
         .Icon(binding) => shell.registered(binding),
         .Back => shell.nav.overlay is .Some(_),
-        .ToggleStatus => shell.nav.overlay is .Some(panel) && panel.panel == .Settings,
+        .ToggleStatus => shell.nav.overlay is .Some(panel) && panel.binding.panel == .Settings,
         .HomeAdd => shell.nav.overlay is .None && shell.nav.primary is .Home && shell.home_state() == .Empty,
         .RetrySource => shell.nav.overlay is .None && shell.source.health is .Failed(_),
     }
@@ -111,9 +116,14 @@ fn Shell.can_focus(shell: Shell, key: FocusKey) -> bool {
 
 fn Shell.can_focus_shell(shell: Shell, key: FocusKey) -> bool {
     match key {
-        .Control { .. } | .Toolbar { .. } | .RetryOpen(_) | .ReturnHome(_) => false,
+        .Back | .ToggleStatus | .Control { .. } | .Toolbar { .. } | .RetryOpen(_) | .ReturnHome(_) => false,
         _ => shell.can_focus(key),
     }
+}
+
+fn Shell.owns_panel(shell: Shell, binding: PanelBinding) -> bool {
+    let .Some(overlay) = shell.nav.overlay else { return false }
+    shell.host.visible && overlay.binding == binding
 }
 
 fn Shell.restore_focus(mut shell: Shell, origin: Option<FocusKey>) {
@@ -124,7 +134,7 @@ fn Shell.restore_focus(mut shell: Shell, origin: Option<FocusKey>) {
         }
     }
     if shell.nav.overlay is .Some(panel) {
-        shell.nav.focus = if panel.panel == .Settings { .ToggleStatus } else { .Back }
+        shell.nav.focus = if panel.binding.panel == .Settings { .ToggleStatus } else { .Back }
     } else if shell.selected() is .Some(i) {
         let entry = shell.entries[i]
         if entry.session is .Some(session) {
@@ -148,7 +158,8 @@ enum Navigation {
     ReturnHome(OpenTicket)
     Select(IconBinding)
     Present { panel: Panel, trigger: Option<FocusKey> }
-    Dismiss
+    Escape
+    Back(PanelBinding)
 }
 
 fn Shell.navigate(mut shell: Shell, intent: Navigation) -> bool {
@@ -163,27 +174,37 @@ fn Shell.navigate(mut shell: Shell, intent: Navigation) -> bool {
             shell.nav.overlay = .None
         },
         .Select(binding) => {
-            if !shell.registered(binding) { return false }
+            if !shell.host.visible || !shell.registered(binding) { return false }
             if shell.nav.overlay is .None && shell.nav.primary == .App(binding.id.clone()) { return false }
             shell.nav.primary = .App(binding.id.clone())
             shell.nav.overlay = .None
         },
         .Present { panel, trigger } => {
             if trigger is .Some(key) {
-                if !shell.can_focus_shell(key) { return false }
+                if !shell.host.visible || !shell.can_focus_shell(key) { return false }
+                let target = match key {
+                    .Plus | .HomeAdd => Panel.AddApps,
+                    .Gear => Panel.Settings,
+                    _ => return false,
+                }
+                if target != panel { return false }
             }
             if shell.nav.overlay is .Some(previous) {
-                if previous.panel == panel { return false }
+                if previous.binding.panel == panel { return false }
                 origin = previous.origin.clone()
             } else if trigger is .Some(key) {
                 origin = .Some(key.clone())
             } else {
                 origin = .Some(shell.nav.focus.clone())
             }
-            shell.nav.overlay = .Some(Overlay { panel, origin })
+            let binding = PanelBinding { panel, opened_seq: shell.nav.selection_seq + 1 }
+            shell.nav.overlay = .Some(Overlay { binding, origin })
             origin = .None
         },
-        .Dismiss => {
+        .Escape | .Back(_) => {
+            if intent is .Back(binding) {
+                if !shell.owns_panel(binding) { return false }
+            }
             let .Some(previous) = shell.nav.overlay else { return false }
             origin = previous.origin.clone()
             shell.nav.overlay = .None
@@ -222,7 +243,7 @@ fn Shell.reconcile(mut shell: Shell, seq: u64, result: ReadResult) -> Vec<Entry>
         shell.nav.primary = .Home
         shell.nav.selection_seq = shell.nav.selection_seq + 1
         if shell.nav.overlay is .Some(panel) {
-            shell.nav.overlay = .Some(Overlay { panel: panel.panel, origin: .None })
+            shell.nav.overlay = .Some(Overlay { binding: panel.binding, origin: .None })
         }
     }
     if shell.nav.focus is .Icon(icon) {
@@ -248,20 +269,23 @@ fn Shell.reconcile(mut shell: Shell, seq: u64, result: ReadResult) -> Vec<Entry>
     if shell.nav.overlay is .Some(panel) {
         if panel.origin is .Some(.Icon(icon)) {
             if !shell.registered(icon) {
-                shell.nav.overlay = .Some(Overlay { panel: panel.panel, origin: .None })
+                shell.nav.overlay = .Some(Overlay { binding: panel.binding, origin: .None })
             }
         }
     }
-    if (lost && shell.nav.overlay is .None) || !shell.can_focus(shell.nav.focus) { shell.restore_focus(.None) }
+    // Tujuan aktif dan fokus rel dapat berbeda. Hanya ganti fokus yang sudah tidak sah.
+    if !shell.can_focus(shell.nav.focus) { shell.restore_focus(.None) }
     move removed
 }
 
 fn Shell.project(shell: Shell) -> Projection {
     let destination = Destination.Home(shell.home_state())
+    let panel_binding: Option<PanelBinding> = .None
     let title = "Workspace"
     if shell.nav.overlay is .Some(overlay) {
-        destination = .Panel(overlay.panel)
-        title = if overlay.panel == .AddApps { "Tambah Aplikasi" } else { "Pengaturan" }
+        panel_binding = .Some(overlay.binding)
+        destination = .Panel(overlay.binding.panel)
+        title = if overlay.binding.panel == .AddApps { "Tambah Aplikasi" } else { "Pengaturan" }
     } else if shell.selected() is .Some(i) {
         if shell.source.trusted is .Some(snapshot) {
             destination = .App(shell.entries[i].binding.clone())
@@ -269,7 +293,7 @@ fn Shell.project(shell: Shell) -> Projection {
         }
     }
     let projection = Projection {
-        destination, title, focus: shell.nav.focus.clone()
+        destination, title, panel_binding, focus: shell.nav.focus.clone()
         count: shell.source.count(), health: shell.source.health
         status_visible: shell.status_visible
     }

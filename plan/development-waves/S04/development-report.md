@@ -38,3 +38,15 @@ Pengukuran memori, nilai milik penyedia, icon grafis, preferensi dan input peran
 [Review independen pertama](review-report.md) menahan G02 pada `3d9d2a5db896398b6a013996bd0cfb236d06d6c6`. Leader mengembalikan contracts ke pengembangan. S04-dev02 Astra high menulis satu kelompok perbaikan untuk [fokus lama](bugs/BUG-001.md) dan [klik pemulihan usang](bugs/BUG-002.md). S04-debug01 dan S04-debug02 Astra high masing masing membuktikan satu gejala di salinan terpisah, lalu berhenti sebelum penyerahan sumber. Pada pelacakan pertama pesan lama merebut fokus dan menghalangi satu pengiriman yang benar. Pada pelacakan kedua pengguna dapat dipulangkan ke Beranda dari sesi B dengan mengklik pesan yang dibuat oleh A.
 
 Kandidat terpadu memeriksa pemasangan dan izin kontrol pada event fokus, serta mengikat pemulihan lokal ke tiket sebelum navigasi. R dan U masing masing lulus 28/28 saat perbaikan fokus dan 30/30 saat perbaikan pemulihan. Leader mengulang kedua staging baru, memeriksa peta dan byte inti lalu menjalankan `sh app/check.sh` dan `git diff --check`, semua exit 0. Sebelas kontrol silang ditolak sebagaimana mestinya. Simulasi observer menghasilkan 0, 2, 7 dan 124. Angka 124 berasal dari proses uji yang sengaja macet. Pengujian terpadu ini menggantikan hasil awal di T4 untuk serah terima teknis. Pemilik gerbang memerlukan review ulang penuh dari basis S03.
+
+## Navigasi
+
+Pada revisi `4806cf03eb9922cb028ca85608b35d0608352304`, [S04-review02](review-report.md) menutup dua temuan sebelumnya dan menahan persetujuan atas tiga pesan atau urutan tambahan. Leader mengembalikan pekerjaan pada Developer baru. S04-dev03 Astra high menulis revisi berikut. Tiga investigator Astra high selesai bergiliran sebelum perbaikan. Setiap temuan memiliki bukti gagal dan pengulangan setelah koreksi.
+
+| Temuan | Pengamatan pembeda | Tes Blood setelah koreksi |
+| --- | --- | --- |
+| [BUG-003](bugs/BUG-003.md) | Tombol Kembali lama tidak menutup panel berikut, termasuk panel sejenis yang dibuka ulang. Esc masih bekerja dan aktivasi terjadi sekali | 32 dari 32 per target |
+| [BUG-004](bugs/BUG-004.md) | Ikon dan tombol plus saat host tersembunyi tidak boleh mengubah susunan atau meminta sesi. Klik sah setelah tampil berlaku sekali | 34 dari 34 per target |
+| [BUG-005](bugs/BUG-005.md) | Saat A dilepas, fokus yang sah pada B bertahan. Jika B juga hilang, tetangga C menerima fokus tanpa aktivasi. Konten hilang tetap meminta pemulihan | 36 dari 36 per target |
+
+Leader memeriksa seluruh kandidat sesudah setiap pengalihan hak tulis memakai sumber staging baru. R dan U menghasilkan check exit 0 dan 36 tes lulus dari 36, peta sama 125 baris. Pemeriksaan akhir `sh app/check.sh` dan `git diff --check` exit 0. Paket, lock dan graf sesuai acuan. Sebelas kontrol negatif keluar 1 sesuai alasan yang disyaratkan. Kontrol observer tetap 0, 2, 7 dan 124. Sebelum mengikat tampilan, pertahankan pemisahan tombol lokal dengan perintah global. Gunakan binding milik kontrol saat pesan dibuat. Pengikat UI menggunakan jalur global hanya untuk permintaan host dan perintah menu yang sah. Review berikutnya harus menjangkau keseluruhan rentang terhadap G01b.

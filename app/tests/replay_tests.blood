@@ -94,7 +94,7 @@ priv fn Replay.verify(replay: Replay, projection: Projection) {
         assert shell.nav.selection_seq == ticket.selection_seq
     } else { assert projection.phase != .Some(.Failed) }
     if shell.nav.overlay is .Some(overlay) {
-        assert projection.destination == .Panel(overlay.panel) && active == 0
+        assert projection.destination == .Panel(overlay.binding.panel) && active == 0
     } else if shell.nav.primary is .App(id) {
         if projection.destination is .App(binding) { assert binding.id == id } else { assert false }
     } else { assert projection.destination == .Home(shell.home_state()) && active == 0 }
@@ -200,7 +200,7 @@ priv fn play(late_read: bool, late_open: bool) -> Vec<Frame> {
     assert replay.releases == 2 && replay.shell.nav.primary == .Home
     replay.read(source_result(11, [a.clone()]))
     replay.stale(.Navigate(.Select(first.clone())))
-    replay.step(.Navigate(.Dismiss))
+    replay.step(.Navigate(.Escape))
     assert replay.shell.project().destination == .Home(.Ready)
     let replacement = replay.shell.entries[0].binding.clone()
     replay.step(.Navigate(.Select(replacement.clone())))
