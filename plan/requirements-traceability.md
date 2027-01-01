@@ -111,6 +111,8 @@ Angka adalah target awal. Pengukuran dan review wajib dilakukan. Penyimpangan ha
 
 ## Bukti host bertahap
 
+[S05 · G03](development-waves/S05/final-report.md) · AC-01, AC-03, AC-19 sampai AC-22 pada kontrak jendela dan RC1, 53/53 per profil. [Bukti lokal dan batas S16](development-waves/S05/development-report.md).
+
 [S01 lulus G00a](development-waves/S01/final-report.md) dengan bukti awal V1 untuk AC-01 dan AC-10 serta keluar F untuk AC-20 dan AC-22 termasuk RC1. Lihat [jejak F](../experiments/s01/README.md#bukti-native-f). Seluruh 19 SH, 28 AC, 11 ketentuan wajib dan 5 sasaran pengukuran tetap berlaku. O02 dikonfirmasi pengguna. [G01a S02](development-waves/S02/final-report.md) menetapkan identitas, build dan profil awal. [G01b](development-waves/S03/final-report.md) menutup kontrol graf, profil dan paket pada cakupan awal. [G02](development-waves/S04/final-report.md) membuktikan keputusan domain dan penolakan input lama pada kedua target tanpa jendela.
 
 | Beban native §3.1 | Pengukuran lokal | Penutup |

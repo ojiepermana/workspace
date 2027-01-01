@@ -6,21 +6,21 @@
 
 <a id="s05"></a>
 
-### 5. Siklus jendela tunggal · in-progress
+### 5. Siklus jendela tunggal · done
 
 Hubungkan satu jendela native dengan perintah proses, geometri normal dan izin input. Penyimpanan menyusul.
 
-**Done when:** Buka ulang, Dock, hide, minimize, fullscreen, sleep dan wake menjaga konteks. Ketiga aksi keluar melalui satu prosedur. Saat keluar menunggu keputusan, Dock dapat memfokuskan modal di jendela yang sama. Di G03, buktikan reducer dan adapter dengan urutan hide, minimize, sleep dan wake terkendali, uji positif serta negatif dan regresi native lokal yang tersedia. Bukti fisik dan integrasi lintas host wajib di S16 G00b.
+**Done when:** Buka ulang, Dock, hide, minimize, fullscreen, sleep dan wake menjaga konteks. Ketiga aksi keluar melalui satu prosedur. Saat keluar menunggu keputusan, Dock dapat memfokuskan modal di jendela yang sama. Di G03, buktikan reducer dan adapter dengan urutan hide, minimize, sleep dan wake terkendali, uji positif serta negatif dan regresi native lokal yang tersedia. Bukti fisik dan integrasi lintas host wajib di S16 G00b. [G03](../../plan/development-waves/S05/final-report.md)
 
 S05 · PRD §3.1, 4.3, 5.1, 7.5 · Wajib S04  
 SH-01, SH-06, SH-09, SH-17 · AC-01, AC-03, AC-19, AC-20, AC-21, AC-22
 
 - [x] Design it (spec): `/architect Siklus jendela tunggal`
-- [ ] Build it: `/develop Siklus jendela tunggal`
-   - [ ] Satu jendela dan izin interaksi (AC-01, AC-19, AC-22)
-   - [ ] Frame normal, modal terjangkau dan keluar sekali (AC-03, AC-20, AC-21, AC-22)
-- [ ] Verify it: `/check verify Siklus jendela tunggal`
-- [ ] Test it: `/test Siklus jendela tunggal`
+- [x] Build it: `/develop Siklus jendela tunggal`
+   - [x] Satu jendela dan izin interaksi (AC-01, AC-19, AC-22)
+   - [x] Frame normal, modal terjangkau dan keluar sekali (AC-03, AC-20, AC-21, AC-22)
+- [x] Verify it: `/check verify Siklus jendela tunggal`
+- [x] Test it: `/test Siklus jendela tunggal`
 
 Spec [0005](../specs/0005-window-lifecycle.md)
 

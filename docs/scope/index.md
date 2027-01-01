@@ -15,7 +15,7 @@ Satu jendela luring bagi pengguna macOS Apple Silicon. Rilis memulai dengan daft
 | 2 | [Fondasi proyek dan bundle](foundation.md#s02) | Foundation · 01 | done |
 | 3 | [Standar kode dan pemeriksaan lokal](foundation.md#s03) | Foundation · 01 | done |
 | 4 | [Kontrak domain dan kepemilikan state](foundation.md#s04) | Foundation · 02 | done |
-| 5 | [Siklus jendela tunggal](shell.md#s05) | Foundation · 03 | in-progress |
+| 5 | [Siklus jendela tunggal](shell.md#s05) | Foundation · 03 | done |
 | 6 | [Token visual dan kontrol dasar](shell.md#s06) | Foundation · 04 | in-progress |
 | 7 | [Beranda kosong dan Tambah Aplikasi](shell.md#s07) | Slice 1 · 04 | in-progress |
 | 8 | [Navigasi, menu dan fokus](shell.md#s08) | Slice 2 · 05 | in-progress |

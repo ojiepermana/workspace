@@ -1,3 +1,38 @@
+# Review, main, 2027-01-01 · S05-review03
+
+**Reviewed by**: gpt-6.2-sol high (penulis gpt-6.3-astra, verifikasi host oleh Leader)
+**Scope**: 18 berkas, main terhadap basis `de9057dbf7b28475a8620949d7616d3c5729d45b`, T1–T4 pada `5bf3f9ee003e008d325b8e367a7fba43d5f84a82`, tree app `8a13ebf951e32c53a9566245d695199a2819ccaa`.
+**Verdict**: Approve
+
+## Ringkasan
+
+Pemulihan modal RC1 lulus penelusuran kontrak lokal G03. Setelah konfirmasi, Lifecycle menghapus permintaan tampil beserta pengakuan host. Hide, Minimize atau Sleep baru juga membatalkan permintaan yang masih tertunda sehingga aktivasi atau Wake berikutnya dapat memulai pemulihan pada handle asal.
+
+## Kekuatan
+
+- [Adapter jendela](../../../app/core/window.blood) menahan keputusan sampai fokus dan area kerja sah serta fokus tombol selesai diterapkan. [Lifecycle](../../../app/core/lifecycle.blood) menjaga satu urutan keluar pada tiga pemicu, termasuk permintaan sebelum handle tersedia.
+- [Regresi fokus G02](../../../app/tests/sessions_tests.blood) mengganti kontribusi saat Pengaturan terbuka, menolak input dan fokus dari pemasangan lama, lalu memeriksa pengiriman tunggal ke kontrol pengganti.
+
+## Cakupan pengujian
+
+| Tahap | Hasil penelusuran independen |
+| --- | --- |
+| T1 | Handle nol mengakhiri startup. Pembukaan ulang menggunakan handle yang sama dan menjaga tujuan. Tes Runner memeriksa satu jendela. |
+| T2 | Blur menahan input. Hide, Minimize dan Sleep menjeda sesi. Wake menunggu sampel layar sah sebelum input diterima. Sampel ukuran lama tertolak. |
+| T3 | Dua pengukuran stabil menangkap gerak tanpa resize dan perubahan skala. Transisi, fullscreen terkendali dan sampel di luar layar menjaga frame normal terakhir. |
+| T4 | Close, Cmd+W dan Cmd+Q mencapai satu prosedur. [Regresi BUG-001 hingga BUG-004](../../../app/tests/lifecycle_tests.blood) mencakup kegagalan simpan, konfirmasi host, Shift+Tab dini, fokus awal Coba Lagi, aktivasi setelah Hide atau Minimize, Wake, Reopen dan satu Release per sesi. |
+
+## Bukti pemeriksaan
+
+- Review statis tanpa layar dalam sesi Codex independen, mode branch, upstream-delegated check review. `git diff HEAD~3..HEAD`, `git diff --check HEAD~3..HEAD`, `git status --short --branch`, `git ls-files --others --exclude-standard` dan `git rev-parse HEAD:app` keluar 0. Checkout awal bersih. Rentang meliputi tujuh berkas aplikasi, lima artefak graf dan enam catatan S05.
+- Pemeriksaan graf via Python 3 keluar 0. Seluruh ujung 2995 sisi memiliki referensi sah pada 728 simpul. BUG-004 tercatat dalam graf, manifest dan HTML.
+- Leader melaporkan `sh app/check.sh` lulus 53/53 pada R dan U serta `sh app/smoke.sh` keluar 0 pada tree app di atas. Pada U, dua permintaan terminasi saat simulasi gagal simpan mempertahankan nomor jendela CG yang sama. Bukti ini berasal dari eksekusi Leader.
+- [Laporan pengembangan](development-report.md) mencatat keterbatasan notifikasi pin dan klasifikasi fullscreen berbasis ukuran. S16 memegang konfirmasi fisik Dock, input saat tersembunyi, fokus modal native, sleep dan geometri dua layar pada G00b.
+
+**Handoff**: S05-review03, PASS. Lanjutkan pengujian independen G03 pada tree app di atas. Leader memegang commit lokal dan verifikasi akhir gerbang.
+
+---
+
 # Review, main, 2027-01-01 · S05-review02
 
 **Reviewed by**: gpt-6.2-sol high (penulis gpt-6.3-astra, verifikasi host oleh Leader)

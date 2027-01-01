@@ -6,14 +6,14 @@
 
 | Indikator | Posisi terakhir |
 |---|---|
-| Planning | 17 desain dikonfirmasi. Spesifikasi 0001 sampai 0004 Accepted dan 13 sisanya Proposed |
-| Current phase | Tahap 02 selesai di Gelombang 02 |
-| Current scope | [S04 lulus G02](development-waves/S04/final-report.md) di Gelombang 02 |
-| Next recommended scope | Keputusan Parent tentang Gelombang 03 setelah serah terima lokal |
-| Completed scope | 4 dari 17 |
-| Remaining scope | 13, S05 sampai S17 |
+| Planning | 17 desain dikonfirmasi. Spesifikasi 0001 sampai 0005 Accepted dan 12 sisanya Proposed |
+| Current phase | Tahap 03 di Gelombang 03 |
+| Current scope | [S05 lulus G03](development-waves/S05/final-report.md) di Gelombang 03 |
+| Next recommended scope | S06 melanjutkan token visual dan kontrol |
+| Completed scope | 5 dari 17 |
+| Remaining scope | 12, S06 sampai S17 |
 | Blocked scope | V5 gagal di probe. G00b pada S16 menahan G09c dan S17 |
-| Overall development progress | **23,53%** · 4 dari 17 scope selesai. G00b tetap pada S16 |
+| Overall development progress | **29,41%** · 5 dari 17 scope selesai. G00b tetap pada S16 |
 | Proyeksi | Realistic bersyarat 564 jam aktif dan 24 jam cadangan, 98 hari kerja. Waktu tunggu perangkat dan perbaikan host di luar estimasi |
 
 ## Tracking
@@ -26,7 +26,7 @@ Planning Status mengikuti status scope dan spec. Kotak desain menunjukkan keputu
 | 02 | [S02](../docs/scope/foundation.md#s02) | Fondasi proyek dan bundle | [0002](../docs/specs/0002-project-foundation/index.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-01 | [G01a](development-waves/S02/final-report.md) · [review](development-waves/S02/review-report.md) · [uji](development-waves/S02/test-report.md). Dua kontrol regresi tertutup |
 | 03 | [S03](../docs/scope/foundation.md#s03) | Standar kode dan pemeriksaan lokal | [0003](../docs/specs/0003-local-build-checks.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-01 | [G01b](development-waves/S03/final-report.md) · [review](development-waves/S03/review-report.md) · [uji](development-waves/S03/test-report.md). Dua temuan ditutup |
 | 04 | [S04](../docs/scope/foundation.md#s04) | Kontrak domain dan kepemilikan state | [0004](../docs/specs/0004-shell-domain-contracts/index.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-01 | [G02](development-waves/S04/final-report.md) · [review](development-waves/S04/review-report.md) · [uji](development-waves/S04/test-report.md). Domain tanpa layar |
-| 05 | [S05](../docs/scope/shell.md#s05) | Siklus jendela tunggal | [0005](../docs/specs/0005-window-lifecycle.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G03 · satu jendela dan satu keluar · RC1 |
+| 05 | [S05](../docs/scope/shell.md#s05) | Siklus jendela tunggal | [0005](../docs/specs/0005-window-lifecycle.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-01 | [G03](development-waves/S05/final-report.md) · [review](development-waves/S05/review-report.md) · [uji](development-waves/S05/test-report.md). AC-01, AC-03, AC-19 sampai AC-22 pada kontrak jendela dan RC1, 53/53 per profil |
 | 06 | [S06](../docs/scope/shell.md#s06) | Token visual dan kontrol dasar | [0006](../docs/specs/0006-visual-controls.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G04a · primitif dapat dipakai |
 | 07 | [S07](../docs/scope/shell.md#s07) | Beranda kosong dan Tambah Aplikasi | [0007](../docs/specs/0007-empty-home.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G04b · perjalanan kosong lengkap · RC5 |
 | 08 | [S08](../docs/scope/shell.md#s08) | Navigasi, menu dan fokus | [0008](../docs/specs/0008-navigation-input/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G05 · shell dapat dioperasikan · RC2 |
@@ -122,6 +122,7 @@ P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/s
 | DEV09 · 2027-01-01 | [S02 lulus G01a](development-waves/S02/final-report.md) setelah dua review dan dua penguji. R dan U arm64, 3 uji Blood per target | Audit dan kontrol negatif S03 | Dua entrypoint Blood, profil Application Support dan pin G00a | BUG-001 dan BUG-002 ditutup. Bukti K02 tidak langsung | S03 T1 | Audit scaffold dan ulangi dari direktori terpisah |
 | DEV10 · 2027-01-01 | [G01b S03](development-waves/S03/final-report.md), audit, build arm64 pada dua lokasi, graf dan sebelas kontrol negatif | Pengamatan per PID pada produk tetap wajib | Pin graf, uji profil startup dan inspeksi artefak | [BUG-001](development-waves/S03/bugs/BUG-001.md) dan [BUG-002](development-waves/S03/bugs/BUG-002.md) selesai | S04 T1 | Validasi kontrak Blood tanpa jendela |
 | DEV11 · 2027-01-01 | [G02 S04](development-waves/S04/final-report.md) · data, navigasi, sesi dan replay deterministik per pesan | Integrasi pemilik native di scope berikutnya | Generasi per pendaftaran dan identitas pemasangan per kontribusi | [Persetujuan independen](development-waves/S04/review-report.md) dan [hasil pengujian](development-waves/S04/test-report.md) | Parent · tinjau rentang lokal | sh app/check.sh lalu periksa hasil R dan U |
+| DEV12 · 2027-01-01 | [G03 S05](development-waves/S05/final-report.md) · AC-01, AC-03, AC-19 sampai AC-22 pada kontrak jendela dan RC1, 53/53 per profil | G00b di S16 | Blood UI 0.0.23 sesuai G00a | [Review dan batas](development-waves/S05/review-report.md) | S06 melanjutkan token visual dan kontrol | sh app/check.sh |
 
 ### Format catatan sesi berikut
 
@@ -135,7 +136,7 @@ P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/s
 
 ## Resume point
 
-[G02](development-waves/S04/final-report.md) menutup kontrak identitas, tujuan, panel dan sesi. Parent memeriksa hasil lokal dari akar repo sebelum memutuskan publikasi dan pekerjaan selanjutnya.
+[G03](development-waves/S05/final-report.md) · AC-01, AC-03, AC-19 sampai AC-22 pada kontrak jendela dan RC1, 53/53 per profil. S06 melanjutkan token visual dan kontrol.
 
 ```text
 sh app/check.sh

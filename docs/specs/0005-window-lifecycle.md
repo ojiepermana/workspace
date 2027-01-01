@@ -1,7 +1,7 @@
 # 0005. Siklus jendela tunggal
 
 **Date**: 2026-12-31  
-**Status**: Proposed
+**Status**: Accepted
 
 ## Summary
 
