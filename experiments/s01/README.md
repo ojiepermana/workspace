@@ -294,3 +294,50 @@ Ketiga perubahan temuan Parent, yaitu keputusan pada baris kedua sebelum simpan,
 `blood check` dilanjutkan `BLOOD_NO_VERDICT_CACHE=1 blood test --frozen` berhasil dengan 10 dari 10 dijalankan dan lulus. Saat checkout belum diterima, gabungan opsi test frozen dan pemilihan engine native pernah keluar 2. Opsi test frozen standar di atas pulih setelah check. Pilihan engine native terpisah juga berhasil pada sepuluh kasus. Build `blood build --frozen` menghasilkan binary tanpa menjalankannya. Perintah tunggal headless memakai urutan standar dan memeriksa jumlah yang dipilih, dijalankan serta lulus. Bila ada cache, kasus ditolak atau hasil uji gagal, perintah berhenti.
 
 Mode `sh experiments/s01/rc1.sh inspect` membaca identitas satu PID lama tanpa meluncurkan ulang. Mode `collect-trace` membaca jejak V2 atau V3 depan dan mengeluarkan tanda `COLLECTED_NEEDS_NATIVE_REVIEW`. Kedua kontrol reopen dengan Pengaturan berubah dan tombol merah dari depan diterima sebagai bahan observasi. Mode ketat menolak keduanya. Gunakan [panduan sesi native](native-session.md#dua-jalur-peluncuran) untuk aksi langsung, pilihan profil serta pemilik tiap tahap. Semua aksi input berasal dari sesi native tersendiri.
+
+## Bukti native F
+
+Build F diuji setelah desktop dibuka. Basis DEV05 pada main, dengan sumber produksi, pin, paket dan build dari DEV04. Hash executable S01 pada semua peluncuran di tabel cocok dengan F sebelumnya. Profil peluncuran yang terhenti dari sesi terkunci tidak punya exit. Validasi menggunakan proses baru dan keputusan manual melalui Computer. Perangkat dan toolchain mengikuti [lingkungan](#lingkungan). Ukuran awal 520 × 300 pt, area layar 1710 × 1039 pt, skala 2. Host melaporkan satu layar dan satu jendela probe.
+
+```text
+SHA256 S01 F b8618bb748aa0f5e8c5f6604ba6b793ed5238c878e43b5bf9e4aeb11f866bce6
+```
+
+Sebelum input, agen menjalankan [inspect](native-session.md#dua-jalur-peluncuran) dan memeriksa satu PID, bundle bertanda tangan, header profil, sesi aktif, AX S01 Runner dan bundle ID. Setiap profil punya folder uji baru. Computer memilih aplikasi S01 secara terarah. Log menyimpan permintaan yang sampai ke Runner. Catatan di bawah merekam aksi dan fokus yang dibaca terpisah dari Runner. Angka dalam tabel menunjukkan jumlah permintaan yang teramati. Hasil di luar mode ketat menjalani pemeriksaan manual atas tindakan, fokus dan hasil berkas.
+
+### RC1 dan pemulihan fokus
+
+| Log dan PID | Tindakan host | Bukti |
+|---|---|---|
+| [Coba Lagi](evidence/rc1-f-retry.log) · 87805 | Reopen, ⌘M, tunggu animasi, ⌘Q dua kali, tunggu dialog lalu ⌘Q. Pembacaan AX kedua hanya menampilkan berbagi jendela sehingga agen menggunakan pintasan. Setelah fokus lepas, open dan AX Raise ditujukan ke probe yang sama | 3 permintaan. Tab ke Keluar Tanpa Menyimpan lalu Shift+Tab kembali. Enter gagal menulis ulang. AX masih pada Coba Lagi. Setelah direktori profil pulih, Spasi berhasil. Byte 01 |
+| [Keluar Tanpa Menyimpan](evidence/rc1-f-skip.log) · 94559 | Klik minimize AX, tunggu animasi, dua ⌘Q selama hitungan. ⌘Q ketiga saat Coba Lagi terpilih dan keempat sesudah Tab | 4 permintaan. AX tetap pada Keluar Tanpa Menyimpan setelah permintaan keempat. Shift+Tab, Tab lalu Spasi. Target absen |
+
+Dua proses menunjukkan Menunggu simpan. Permintaan pertama ketika jendela kehilangan fokus membawa 12 tick. Permintaan kedua tiba pada 11 tick. Sesudah `show=1`, Computer mengidentifikasi tombol Coba Lagi sebagai kontrol berfokus sebelum Tab pada keduanya. Ketika ⌘Q diulang, satu dialog dan kontrol semula bertahan. Setelah setiap keputusan, Runner melaporkan 0 jendela dan handle 0 satu kali, proses keluar 0. Validator ketat lulus. Pengamatan minimize mengandalkan aksi terhadap tombol atau pintasan dan urutan log. Flag AXMinimized pasif belum terbaca. Computer mengalami timeout pada Dock. Operator mengonfirmasi klik ikon aplikasi saat dialog retry tertunda dan melaporkan jendela sama dengan fokus Coba Lagi. Sampel sebelum navigasi pertama memperlihatkan kontrol retry saat kembali aktif. Jejak tidak membedakan klik operator dari setiap aktivasi lain. Open dan Raise adalah tindakan terpisah. Kesimpulan RC1 lulus pada probe F dengan pengamatan operator terbatas pada Dock. F juga lulus jalur skip melalui keyboard.
+
+### Fokus ketika dialog dipertahankan
+
+Pada [profil tambahan](evidence/rc1-f-hold.log) dengan PID 10349, agen menekan tombol minimize AX lalu mengirim dua ⌘Q. Pada status gagal Coba Lagi langsung berfokus. ⌘Q ketiga mempertahankan kontrol tersebut. Setelah pembacaan Dock melalui Computer timeout, agen menekan Tab, lalu ⌘Q keempat. AX masih memilih Keluar Tanpa Menyimpan. Shift+Tab kemudian memulihkan Coba Lagi. Agen mengulang navigasi dua arah. Enter memicu kegagalan ulang, Spasi berhasil setelah pemulihan direktori. Jejak menunjukkan satu dialog dan exit 0. Operator melaporkan klik ikon S01 saat dialog ini terbuka dan Coba Lagi berfokus. Runner tetap aktif pada tiga permintaan sampai navigasi. Di percobaan ini tidak ada transisi kehilangan fokus ketika operator mengklik.
+
+### Matriks V3 pada F
+
+| Pemicu pertama | Simpan normal | Coba Lagi setelah gagal | Keluar Tanpa Menyimpan |
+|---|---|---|---|
+| Tombol merah AX | [1 permintaan](evidence/v3-f-red.log) | [2 permintaan](evidence/v3-f-red-retry.log) | [3 permintaan](evidence/v3-f-red-skip.log) |
+| ⌘W | [2 permintaan](evidence/v3-f-cmdw.log) | [3 permintaan](evidence/v3-f-cmdw-retry.log) | [3 permintaan](evidence/v3-f-cmdw-skip.log) |
+| ⌘Q | [2 permintaan](evidence/v3-f-cmdq.log) | [3 permintaan](evidence/v3-f-cmdq-retry.log) | [3 permintaan](evidence/v3-f-cmdq-skip.log) |
+
+Pada jalur normal, satu tulis sukses, target persis 01 dan satu pelepasan setelah simpan. ⌘W dan ⌘Q diulang selama Menunggu simpan. Pada jalur gagal dari depan, Computer membaca Coba Lagi sebelum Tab dan sesudah permintaan tambahan. Navigasi Tab serta Shift+Tab mencapai kedua tombol. Enter gagal menulis lagi, AX tetap di Coba Lagi, watcher menyiapkan direktori dan Spasi berhasil. Pada profil keluar, Spasi di pilihan kedua mengakhiri proses tanpa berkas. Enam profil gagal divalidasi dengan collect dan pemeriksaan aksi oleh agen. Kesembilan proses berakhir dengan satu keputusan, pelepasan tunggal dan exit 0.
+
+Pada percobaan tombol merah, kontrol close sempat diganti antarmuka berbagi jendela. Agen hanya menekan tombol merah yang teridentifikasi. Permintaan lanjutan retry menggunakan ⌘W saat dialog menunggu. Pada skip, ⌘W juga dikirim saat penundaan. Dua profil ini membuktikan tombol merah sebagai pemicu awal dan pengulangan lintas pemicu. Uji penekanan merah berulang tetap perlu bukti jika kontrol itu tersedia.
+
+### V2 pada F
+
+[Reopen, hide dan minimize](evidence/v2-f-reopen.log) memakai PID 8683. Agen memilih Pengaturan dengan Tab dan Spasi. Reopen saat aktif memakai bundle yang identik. ⌘H menghasilkan keadaan hidden yang dikonfirmasi dengan lsappinfo pada PID itu. Setelah reopen dan verifikasi fokus, ⌘M dijalankan lalu bundle dibuka ulang. Pada ketiga pemulihan AX menunjukkan tombol Pengaturan sebelum Spasi. Penghitung naik sekali per Spasi, dari 1 menjadi 2, 3 dan 4. Jendela, handle, posisi dan ukuran bertahan. Saat tersembunyi, penghitung tetap 2. Agen menahan input karena pembacaan AX dapat mengaktifkan jendela. Dua ⌘W menutup satu kali sesudah tulis berhasil.
+
+Pada [proses Dock](evidence/v2-f-dock-pending.log) dengan PID 14094, jendela Runner tunggal memakai handle 4294967297. Agen menjalankan ⌘M ketika fokus AX di Pengaturan, hitungan 1. Pengamatan host pasif CoreGraphics terbatas pada PID S01 dan layer 0. Dua permukaan terlihat semula, nol sesudah ⌘M. [Pengamatan host](evidence/v2-f-host.log) menggabungkan pintasan dan visibilitas. AXMinimized belum terukur langsung. Saat semua permukaan hilang, agen tidak mengirim aksi ke jendela. Penghitung bertahan sepanjang observasi pasif. Perilaku input sengaja saat tersembunyi belum terukur karena alat bertarget dapat mengaktifkan S01. Runner mengukur satu jendela pada handle yang sama di kedua kondisi.
+
+Operator mengonfirmasi klik ikon aplikasi. Dua pembacaan sesudah laporan pertama masih menunjukkan nol permukaan di layar dan Runner tanpa fokus. Agen meminta pemulihan lewat miniatur atau ikon sekali lagi. Operator melihat S01 Runner dengan Pengaturan 1. Sebelum pembacaan AX, host sudah menunjukkan dua permukaan, termasuk nomor 32065 yang sama. Fokus Runner aktif dengan kontrol settings. AX menunjukkan tombol Pengaturan sebelum Spasi dan sesudahnya. Pengaturan naik tepat satu, menjadi 2. Urutan ini membuktikan pemulihan lewat Dock setelah bantuan operator. Jenis entri yang diklik pada langkah terakhir belum direkam.
+
+Jejak PID 14094 adalah sampel sementara sebelum keputusan akhir. Profil collect normal dipertahankan untuk siklus daya. `pmset -g` melaporkan sleep 0 dan displaysleep 10. Pemeriksaan tersaring selama eksperimen tidak menemukan pasangan Sleep dan Wake. Pemilik perangkat mengonfirmasi baru layar padam. Perilaku host ketika tidur masih terhalang. Setelah wake alami periksa PID, handle, satu jendela dan fokus sebelum satu Spasi. Pengaturan diharapkan 3. Simpan ulang jejak akhir secara terpisah setelah exit. Tahan input pada desktop terkunci.
+
+V2 parsial. V3 pada probe F memiliki bukti tiga jalur awal dan dua keputusan termasuk fokus dan pengamatan operator. Peluncuran dari kondisi minimize terbukti dengan AX dan jejak keyboard. Klik Dock pada dialog berasal dari pengamatan operator. Perbandingan jumlah callback produk tetap di tahap penerapan. S01 T2 masih menunggu pasangan sleep dan wake. V4 sampai V6 mengikuti gerbang masing masing.

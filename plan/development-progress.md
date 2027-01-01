@@ -114,6 +114,7 @@ P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/s
 | DEV03 · 2027-01-01 | [Fokus RC1](../experiments/s01/README.md#fokus-awal-dan-permintaan-berulang) pulih sebelum Tab di dua proses. Kedua pilihan lulus pada probe. Jam aktif dan pasif belum diukur | V2 serta V3, termasuk pembukaan lewat Dock setelah sleep alami | D06 tetap bersyarat | BUG-001 diperbaiki di eksperimen | S01 T2 | [Lanjutkan V2](../experiments/s01/README.md#hasil-rc1-d) dan lengkapi matriks V3 |
 | DEV04 · 2027-01-01 | [Tiga jalur simpan normal E](../experiments/s01/README.md#v3-pada-target-tersedia), 5 uji logika dan headless pada F. Jam aktif dan pasif belum diukur | V2 dan regresi gagal simpan pada F | D06 tetap bersyarat | BUG-002 diperbaiki. BUG-001 diulang setelah draw | S01 T2 | Periksa kedua pilihan tanpa injeksi keputusan pada build yang sama |
 | DEV05 · 2027-01-01 | [Uji tanpa layar](../experiments/s01/README.md#t2-tanpa-layar). 10 kasus tanpa cache, 9 replay, 48 mutasi dan kontrol guard. Jam aktif belum diukur | Masih perlu desktop native di F untuk bukti host | Bukti replay terpisah dari acceptance | BUG-003 dan uji pin | S01 T2 | [Satu sesi Mac](../experiments/s01/native-session.md) setelah desktop aktif |
+| DEV06 · 2027-01-01 | [Bukti F](../experiments/s01/README.md#bukti-native-f). Dua keputusan RC1, sembilan profil V3 dan reopen V2. Jam aktif belum diukur | Dock dipulihkan dengan operator. Sleep dan wake alami terhalang | Tahan keputusan siklus host | Uji ulang BUG-001 serta BUG-002 | S01 T2 | Verifikasi sleep dan wake pada PID sama di V2 |
 
 ### Format catatan sesi berikut
 
@@ -127,7 +128,7 @@ P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/s
 
 ## Resume point
 
-Lanjutkan S01 T2 dari [sesi native](../experiments/s01/native-session.md). Pertahankan adopsi desain dan T1. V2 dan V3 masih menunggu host. S02 tertahan oleh G00.
+Lanjutkan S01 T2 dari [sesi native](../experiments/s01/native-session.md). Pertahankan adopsi desain dan T1. Build F memulihkan fokus dan simpan. Bukti V2 dan V3 tersisa pada host. S02 tertahan oleh G00.
 
 ```text
 $develop Kelayakan teknis Blood Native UI (S01). Ikuti docs/specs/0001-technical-feasibility/index.md dan verify.md. Periksa pekerjaan S01 yang sudah ada dan lanjutkan hanya tahap 00 pada Mac arm64, catat bukti G00 dan perbarui plan/development-progress.md serta estimasi. Berhenti sebelum S02.

@@ -17,6 +17,18 @@ Saat pemulihan, main memiliki empat commit lokal dengan trailer, index dan check
 
 Mac tetap terkunci. PID 3401 milik peluncuran F masih hidup, input belum dikirim. Pada sesi ini pembacaan status pasif diizinkan. Pertahankan proses dan pengamat yang sudah ada. T2 tetap menjadi satu satunya task aktif. DEV05 menuntaskan pengujian tanpa layar. Setelah blood check, sepuluh uji frozen lulus tanpa cache. Bukti V2 dan V3 pada sesi native masih diperlukan.
 
-## Titik lanjut T2
+## Titik lanjut T2 sebelum DEV06
 
 Jalankan [headless](../../../experiments/s01/README.md#t2-tanpa-layar) untuk memeriksa sumber lalu lanjutkan [sesi native](../../../experiments/s01/native-session.md). PID pencocokan awal 3401 berasal dari proses F yang sudah ada sebelum DEV05. Verifikasi ulang PID, bundle, log dan hash sebelum tiap input. Jangan mulai profil kedua selagi proses itu aktif. Simpan rekaman T2 pada build yang sama dan scan ulang. V2 masih memerlukan status minimize host, Dock, aksi ketika tersembunyi, serta sleep dan wake alami. Tanpa pengamatan, V2 belum lulus dan T3 sampai T5 menunggu. Kontrol yang perlu diperiksa lagi pada F adalah fokus awal Coba Lagi, pemulihan ketika aktif kembali dan aksi keyboard sesudah Refocus. [DEV05](development-report.md) hanya mencakup pemeriksaan tanpa layar.
+
+## DEV06 · Desktop terbuka
+
+Pemilik Mac membuka sesi untuk T2. Scan pada main setelah DEV05 mempertahankan desain dan T1. Lima commit lokal dengan trailer teridentifikasi. HEAD awal `95480723da8bbf1d42ebdce167d7b5438763b3b0`, index dan worktree bersih, tanpa worker atau pemilik lama. Satu scope S01. BUG-003 memiliki bukti regresi validator. Jalur native F menjadi pemeriksaan berikutnya untuk BUG-001 dan BUG-002.
+
+PID awal F dari DEV05 tidak ditemukan oleh pgrep. Inspect keluar 2. Di profil lama, operator.log memuat dua baris identitas, runner.log memuat kapabilitas dan dua sampel awal. Tidak ada keputusan akhir atau status keluar. Simpan profil sebagai percobaan terputus. Keputusan memulai profil baru mengikuti [preflight](../../../experiments/s01/native-session.md#1-preflight-melalui-terminal). Perintah headless kembali exit 0, 10 dari 10 dijalankan. Hash executable peluncuran baru harus sama dengan F dan identitas S01 diverifikasi kembali sebelum input.
+
+Bukti baru ada di [DEV06](development-report.md#dev06--validasi-native-f-pada-desktop-terbuka). Simpan normal dan pemulihan fokus diuji pada executable identik. Tahan T3, T4 dan T5. Gunakan ulang hanya PID yang lolos inspect dan cek fokus S01 Runner. Amati sleep dan wake dari riwayat daya tersaring ke interval hidup PID. Sleep alami dan klik Dock masih perlu dibuktikan di F. Pertahankan batas izin dan desktop.
+
+## Titik lanjut setelah DEV06
+
+Tiga belas PID baru telah menutup Runner dengan exit 0. [Bukti F](../../../experiments/s01/README.md#bukti-native-f) memasangkan fokus, Dock menurut operator dan tiga jalur simpan. Sesi daya menunggu pada PID 14094 saat pengambilan [sampel awal](../../../experiments/s01/evidence/v2-f-dock-pending.log). Profil collect normal memakai Pengaturan 2. Komunikasi GUI hanya setelah perangkat terbuka dan kepemilikan diperiksa. Lakukan scan dan `sh experiments/s01/rc1.sh inspect`. Cek SHA F, PID, handle 4294967297, satu jendela, pending requests 0 dan kontrol settings. Cocokkan log daya dengan umur proses. Bila terdapat Sleep lalu Wake biasa, periksa fokus sebelum Spasi dan nilai 3 sesudahnya. Tutup lewat ⌘W terarah, periksa operator.log, byte 01, terminasi dan collect-trace. Jika proses terputus, simpan batas bukti, periksa log dan gunakan satu profil baru sesudah rekonsiliasi. Tahan T3. Riwayat terminal lama dapat hilang saat sesi berubah.

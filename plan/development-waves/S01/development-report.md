@@ -75,3 +75,24 @@ Perangkat, build host, satu layar, skala dan pin mengikuti [lingkungan S01](../.
 Masih perlu bukti satu build GUI yang sama untuk simpan normal, gagal ulang, kedua keputusan RC1 dan aktivasi. Catatan D serta E tetap riwayat. Kekurangan sleep alami dan observasi lintas perangkat tidak dapat dipenuhi lewat replay. Panduan baru menyiapkan urutan V2 sampai V6 tanpa mengeksekusi T3 dan T4. G00 masih tertahan dan status T2 parsial. Sesi headless ini bukan review atau verifikasi penerimaan.
 
 Perintah test dengan kombinasi flag `--frozen --engine native` sempat ditolak dengan exit 2. Setelah `blood check`, perintah `BLOOD_NO_VERDICT_CACHE=1 blood test --frozen` berhasil. Sepuluh kasus dipilih dan dijalankan, tanpa skip atau cache. Build frozen exit 0. Jalur build dan tes luring tersedia tanpa perubahan otorisasi host. Mode collect-trace menerima dua kontrol observasi yang ditolak pemeriksaan RC1. Keduanya memerlukan keputusan pengamat. Mode collect native tetap memeriksa berkas, keputusan, PID, handle dan exit pada akhir percobaan. Pemeriksaan `inspect` memakai hash dan PID aktual secara pasif.
+
+## DEV06 · Validasi native F pada desktop terbuka
+
+Mandat pengguna untuk Computer mencakup S01. Sesi delegated helper S01-T2-dev05 menemukan adaptor resmi, lalu berhenti. Leader mengirim input khusus probe lewat Computer. Model yang diminta untuk helper adalah Sol medium. Tidak ada pengesahan runtime efektif. T2 saja. Bukti lama terputus disimpan terpisah. Lihat [matriks peluncuran F](../../../experiments/s01/README.md#bukti-native-f) dan [titik lanjut](resume-report.md#dev06--desktop-terbuka).
+
+| Kriteria | Bukti dan hasil | Validasi |
+|---|---|---|
+| Pemulihan | main bersih sebelum perubahan, scan mempertahankan desain dan T1. Inspect profil lama keluar 2 dan pgrep 1. Headless exit 0, 10 dijalankan dan lulus. | DEV05 diulang pada checkout awal DEV06 |
+| RC1 | Coba Lagi berfokus di AX sebelum Tab. Tiga permintaan pada retry, empat pada skip. Permintaan keempat mempertahankan pilihan kedua. Satu handle dan satu pelepasan tiap PID. | Dua launcher ketat exit 0. Simpan 01 atau absen. Bukti pemulihan Dock terpisah |
+| V3 | Tombol merah AX, ⌘W dan ⌘Q dari depan, masing masing normal, retry dan skip. Enam observasi fokus awal AX sesuai log pertama. Normal menulis 01. Retry gagal lalu sukses. Skip tidak menghasilkan berkas. | Tiga launcher ketat dan enam collect exit 0. Mode collect ditinjau berdasarkan aksi Computer dan log per keputusan |
+| V2 | Reopen saat aktif, sesudah ⌘H dan sesudah ⌘M dengan satu PID, satu handle dan nilai Pengaturan 1 sampai 4 | collect normal exit 0. Tiga pemeriksaan fokus dan input. Perlu Dock dan tidur alami |
+
+Uraian pilihan pemicu ulang, data minimize dan cakupan pengamatan host terdapat di README. V2 dan V3 tetap parsial bila aksi host belum terbukti. Tahan T3 sampai bukti T2 lengkap. Jam aktif belum diukur.
+
+### Keputusan DEV06
+
+Tiga belas proses selesai dengan satu executable. Enam replay ketat dan tujuh collect-trace exit 0. Inspeksi seluruh log mengonfirmasi 13 PID berbeda, satu SHA, satu keputusan dan satu pelepasan per PID. Lima retry mencatat gagal kemudian sukses, empat skip mempertahankan target kosong dan empat normal berhasil. Klik Dock pada dua dialog dilaporkan oleh pemilik perangkat. Detail tambahan [keputusan keempat](../../../experiments/s01/evidence/rc1-f-hold.log) memperlihatkan pilihan kedua dipertahankan. RC1 lulus pada F dalam batas eksperimen. V3 mencakup tiga pemicu dan satu keputusan akhir. Mode collect tetap memerlukan pembandingan dengan tindakan host. Klik merah berulang saat berbagi jendela diganti dengan ⌘W dan dicatat sebagai kombinasi.
+
+[Jejak V2 Dock](../../../experiments/s01/evidence/v2-f-dock-pending.log) berhenti pada hitungan 2 tanpa keputusan keluar. Proses dipertahankan. Sebelum interaksi AX saat pemulihan, CoreGraphics menunjukkan dua permukaan pada layer 0, turun ke nol lalu dua lagi setelah bantuan operator. Nilai perubahan satu dan fokus cocok dengan aksi. Kebijakan pasif mengikuti [V2](../../../experiments/s01/native-session.md#3-t2-v2--jendela-dan-konteks). Sleep 0 dan layar padam 10 menit. Pemilik Mac hanya melihat layar padam. Riwayat daya tersaring belum memuat pasangan Sleep dan Wake. Tidak ada perubahan izin, konfigurasi atau perintah sleep. Tahap DEVELOP T2 belum lulus. T3 sampai T5 ditahan.
+
+Pengukuran host sebelum aktivasi menggunakan visibilitas layer 0 milik PID yang sama. [Ringkasan host](../../../experiments/s01/evidence/v2-f-host.log) memperlihatkan 2 → 0 → 2 permukaan. Jumlah jendela Runner tetap satu. Tidak ada input uji selama tersembunyi. Pengujian negatif input terarah yang tidak membangunkan target masih terbatas. AXMinimized belum tersedia secara pasif. Log daya dari awal PID sampai batas sampel menghasilkan 0 sleep, 0 darkwake dan 0 wake. Waktu padam layar tidak dapat dipakai untuk meluluskan V2.

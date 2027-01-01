@@ -1,0 +1,22 @@
+pid=14094
+launch=2027-01-01T17:22:36+07:00
+observed_until=2027-01-01T17:26:03+07:00
+source=Computer S01 and scoped passive host observations
+console=on
+before_command_m settings=1 control=settings owner_layer0_onscreen=2
+after_command_m settings=1 control=settings owner_layer0_onscreen=0 focused=false
+first_dock_report owner_layer0_onscreen=0 focused=false
+dock_recovery owner_layer0_onscreen=2 focused=true settings=1
+observed_before_ax=true
+ax_before_space=button.settings
+ax_after_space=button.settings
+after_space settings=2
+input_while_offscreen=none
+host_ax_minimized=unobserved
+pmset_sleep=0
+pmset_displaysleep_minutes=10
+pmset_log_exit=0
+system_sleep=0
+system_wake=0
+darkwake=0
+status=pending_lifecycle
