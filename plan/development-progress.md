@@ -6,10 +6,10 @@
 
 | Indikator | Posisi terakhir |
 |---|---|
-| Planning | 17 desain dikonfirmasi. Spesifikasi 0001 dan 0002 Accepted, 15 lainnya Proposed |
+| Planning | 17 desain dikonfirmasi. Spesifikasi 0001 dan 0002 Accepted, 0003 In Progress dan 14 sisanya Proposed |
 | Current phase | Tahap 01, Gelombang 02 |
-| Current scope | [S02 lulus G01a](development-waves/S02/final-report.md) pada Gelombang 02 |
-| Next recommended scope | [S03](../docs/scope/foundation.md#s03) pada tahap 01 |
+| Current scope | [S03](development-waves/S03/audit-report.md) · cek lokal dua target |
+| Next recommended scope | S04 setelah G01b |
 | Completed scope | 2 dari 17 |
 | Remaining scope | 15, S03 sampai S17 |
 | Blocked scope | V5 gagal di probe. G00b pada S16 menahan G09c dan S17 |
@@ -24,7 +24,7 @@ Planning Status mengikuti status scope dan spec. Kotak desain menunjukkan keputu
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 01 | [S01](../docs/scope/foundation.md#s01) | Kelayakan teknis Blood Native UI | [0001](../docs/specs/0001-technical-feasibility/index.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-01 | [G00a](development-waves/S01/final-report.md) · [review](development-waves/S01/review-report.md) · [uji](development-waves/S01/test-report.md). Jam aktual belum diukur |
 | 02 | [S02](../docs/scope/foundation.md#s02) | Fondasi proyek dan bundle | [0002](../docs/specs/0002-project-foundation/index.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-01 | [G01a](development-waves/S02/final-report.md) · [review](development-waves/S02/review-report.md) · [uji](development-waves/S02/test-report.md). Dua kontrol regresi tertutup |
-| 03 | [S03](../docs/scope/foundation.md#s03) | Standar kode dan pemeriksaan lokal | [0003](../docs/specs/0003-local-build-checks.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | /audit dari scaffold S02 |
+| 03 | [S03](../docs/scope/foundation.md#s03) | Standar kode dan pemeriksaan lokal | [0003](../docs/specs/0003-local-build-checks.md) | in-progress · In Progress | Selesai | Berjalan | Lulus | Belum diuji | 100% tugas, gate terbuka | Review dan tester independen | 2027-01-01 | [Dua lokasi dan kontrol](development-waves/S03/development-report.md) |
 | 04 | [S04](../docs/scope/foundation.md#s04) | Kontrak domain dan kepemilikan state | [0004](../docs/specs/0004-shell-domain-contracts/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G02 · kontrak tunggal stabil · RC2 |
 | 05 | [S05](../docs/scope/shell.md#s05) | Siklus jendela tunggal | [0005](../docs/specs/0005-window-lifecycle.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G03 · satu jendela dan satu keluar · RC1 |
 | 06 | [S06](../docs/scope/shell.md#s06) | Token visual dan kontrol dasar | [0006](../docs/specs/0006-visual-controls.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G04a · primitif dapat dipakai |

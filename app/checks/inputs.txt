@@ -1,0 +1,8 @@
+./core/bootstrap.blood
+./core/profile.blood
+./core/window.blood
+./package.blood
+./package.lock
+./release/main.blood
+./test/main.blood
+./tests/profile_tests.blood

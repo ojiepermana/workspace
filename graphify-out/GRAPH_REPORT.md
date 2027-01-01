@@ -1,39 +1,37 @@
 # Graph Report - workspace  (2027-01-01)
 
 ## Corpus Check
-- 67 files · ~83,085 words
+- 76 files · ~85,785 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 465 nodes · 1615 edges · 13 communities (10 shown, 3 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 38 edges (avg confidence: 0.9)
+- 498 nodes · 1738 edges · 11 communities (10 shown, 1 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 47 edges (avg confidence: 0.91)
 - Token cost: unavailable in Codex session
 
 ## Graph Freshness
-- Built from commit: `845ffdc2`
+- Built from commit: `32c66483`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- Stabilitas, aksesibilitas dan keputusan rilis
-- Bukti kelayakan S01 dan RC1
 - Jendela dan kontrol host
 - Fondasi serta kontrak shell
-- Estimasi dan jalur kritis
-- Koordinasi Gelombang 01
+- Bukti kelayakan S01 dan RC1
+- Stabilitas, aksesibilitas dan keputusan rilis
 - Matriks sesi native S16
 - Timeline development Blood W · Anggaran S01 ke S16 · 18, 30
+- Estimasi dan jalur kritis
+- Koordinasi Gelombang 01
 - Kelulusan probe G00a dan serah terima S01
 - Skrip pengujian tanpa layar
-- Profil dan bootstrap native
 - Skrip build
-- Target biner arm64
 
 ## God Nodes (most connected - your core abstractions)
 1. `S01 · Bukti kelayakan native` - 66 edges
 2. `PRD v1.1 Blood Workspace Shell` - 57 edges
-3. `Progres Blood Workspace Shell` - 54 edges
-4. `Keterlacakan persyaratan Blood Workspace Shell` - 50 edges
+3. `Progres Blood Workspace Shell` - 56 edges
+4. `Keterlacakan persyaratan Blood Workspace Shell` - 55 edges
 5. `Timeline development Blood Workspace Shell` - 49 edges
 6. `Urutan development Blood Workspace Shell` - 43 edges
 7. `Rencana tujuh gelombang Blood Workspace Shell v1` - 43 edges
@@ -44,9 +42,9 @@
 ## Surprising Connections (you probably didn't know these)
 - `Pembandingan enam penanda UUID dengan salinan profil sebelum dan sesudah peluncuran` --semantically_similar_to--> `Inisialisasi penanda sekali per profil`  [INFERRED] [semantically similar]
   plan/development-waves/S02/test-report.md → app/smoke.sh
-- `Snapshot kosong R` --semantically_similar_to--> `AppSnapshot`  [INFERRED] [semantically similar]
-  docs/specs/0007-empty-home.md → plan/workpaces.md
 - `Home → AddApps → Home` --semantically_similar_to--> `Destination`  [INFERRED] [semantically similar]
+  docs/specs/0007-empty-home.md → plan/workpaces.md
+- `Snapshot kosong R` --semantically_similar_to--> `AppSnapshot`  [INFERRED] [semantically similar]
   docs/specs/0007-empty-home.md → plan/workpaces.md
 - `Commit lokal dengan Graphify dan trailer tugas` --semantically_similar_to--> `Peta dokumentasi Graphify`  [INFERRED] [semantically similar]
   plan/workflow-prompts.md → README.md
@@ -68,43 +66,44 @@
 - **Kontrak identitas sesi** — plan_workpaces_appid, plan_workpaces_sessionid, plan_workpaces_viewid [EXTRACTED 1.00]
 - **Enam keputusan review yang disetujui untuk perencanaan** — plan_development_progress_rc1, plan_development_progress_rc2, plan_development_progress_rc3, plan_development_progress_rc4, plan_development_progress_rc5, plan_development_progress_rc6 [EXTRACTED 1.00]
 - **Tambahan 18 jam aktif pada S09, S13 dan S16** — docs_scope_preferences_s09_preferensi_lokal_dan_perlindungan_berkas, docs_scope_integration_s13_komposisi_tampilan_kontekstual, docs_scope_quality_s16_stabilitas_sesi_dan_aksesibilitas, plan_development_timeline_dampak_review [EXTRACTED 1.00]
+- **Pemeriksaan dua target melalui graf, bundle dan kontrol negatif** — plan_development_waves_s03_development_report_dua_lokasi, app_checks_graph_graph, app_checks_bundle, app_tests_check_controls [EXTRACTED 1.00]
 - **Profil kinerja rilis** — docs_specs_0017_release_validation_verify_startup_r, docs_specs_0017_release_validation_verify_cpu_idle_r, docs_specs_0017_release_validation_verify_memori_idle_r [EXTRACTED 1.00]
 - **Batas atas waktu respons max(tVisible, tAccepted) − t0** — docs_specs_0017_release_validation_verify_t0, docs_specs_0017_release_validation_verify_tvisible, docs_specs_0017_release_validation_verify_taccepted [EXTRACTED 1.00]
 - **Identitas fokus kontrol sesi dan ikon** — docs_specs_0004_shell_domain_contracts_index_sessionid, docs_specs_0004_shell_domain_contracts_index_focuskey, docs_specs_0004_shell_domain_contracts_index_appid, docs_specs_0004_shell_domain_contracts_index_generation [EXTRACTED 1.00]
 
-## Communities (13 total, 3 thin omitted)
+## Communities (11 total, 1 thin omitted)
 
-### Community 0 - "Stabilitas, aksesibilitas dan keputusan rilis"
+### Community 0 - "Jendela dan kontrol host"
 Cohesion: 0.06
-Nodes (98): Scope: Blood Workspace Shell, G00a dan G01a lulus, verifikasi terintegrasi G00b di S16, Shell luring macOS Apple Silicon, Status in-progress dan done, dihitung berdasarkan bukti scope, Tracer Bullet, Workflow Beta dan GA, Integrasi internal, S11 Snapshot AppSource dan MiniDock dinamis (+90 more)
+Nodes (109): Fondasi teknis dan kontrak, Scope: Blood Workspace Shell, Shell luring macOS Apple Silicon, Status in-progress dan done, dihitung berdasarkan bukti scope, Tracer Bullet, Workflow Beta dan GA, Integrasi internal, S11 Snapshot AppSource dan MiniDock dinamis (+101 more)
 
-### Community 1 - "Bukti kelayakan S01 dan RC1"
-Cohesion: 0.08
-Nodes (93): Pemeriksaan awal satu probe S01, Aktivasi ulang aplikasi melalui minimize dan ⌘H, Batas bukti V3 antara D, E dan F, Blood 0.0.23 pada macOS 27.3.1, Buka ulang mempertahankan PID, handle, fokus Pengaturan dan nilai, DEV06 · Bukti native S01 pada executable F, Batas observasi fokus dan minimize native, collect-trace · Dua rekaman observasi menunggu validasi native (+85 more)
+### Community 1 - "Fondasi serta kontrak shell"
+Cohesion: 0.05
+Nodes (95): Bundle Workspace, Konvensi Blood dan urutan check, test, build, Pembaruan daftar izin berdasarkan bukti G00a, DEVELOPER_DIR, build.sh script, build(), DEVELOPER_DIR, LC_ALL (+87 more)
 
-### Community 2 - "Jendela dan kontrol host"
+### Community 2 - "Bukti kelayakan S01 dan RC1"
 Cohesion: 0.07
-Nodes (72): Preferensi dan pemulihan, S09 Preferensi lokal dan perlindungan berkas, S10 Pemulihan jendela dan keluar aman, Jendela dan alur shell, S05 Siklus jendela tunggal, S06 Token visual dan kontrol dasar, S07 Beranda kosong dan Tambah Aplikasi, S08 Navigasi, menu dan fokus (+64 more)
+Nodes (101): Pemeriksaan awal satu probe S01, Aktivasi ulang aplikasi melalui minimize dan ⌘H, Batas bukti V3 antara D, E dan F, Blood 0.0.23 pada macOS 27.3.1, Buka ulang mempertahankan PID, handle, fokus Pengaturan dan nilai, DEV06 · Bukti native S01 pada executable F, Batas observasi fokus dan minimize native, collect-trace · Dua rekaman observasi menunggu validasi native (+93 more)
 
-### Community 3 - "Fondasi serta kontrak shell"
+### Community 3 - "Stabilitas, aksesibilitas dan keputusan rilis"
 Cohesion: 0.07
-Nodes (61): launch · Bootstrap bersama, ensure_directory · Periksa direktori dengan lstat, prepare · Siapkan root, Recovery dan Logs, Profile · root, preferences, recovery, logs, profile_for · Application Support per ID, draw · Beranda, Msg · Close, show_window · Blood Native UI 960 × 640 (+53 more)
+Nodes (55): S12 Sesi generik dan bukti AC-11, S13 Komposisi tampilan kontekstual, AppId, 0004. Kontrak domain dan kepemilikan state, Entry, FocusKey, generation, mountSeq (+47 more)
 
-### Community 4 - "Estimasi dan jalur kritis"
-Cohesion: 0.10
-Nodes (43): S16 Stabilitas sesi dan aksesibilitas, S17 Validasi rilis mandiri, AC-23 Stabilitas dua sesi, 0017. Validasi rilis mandiri, G10 Regresi 28 AC, Pasangan kandidat bersih dengan bukti per build., Alternatif Validasi bertahap pada build harian, Pertimbangan 0017. Validasi rilis mandiri (+35 more)
+### Community 4 - "Matriks sesi native S16"
+Cohesion: 0.13
+Nodes (39): S10 Pemulihan jendela dan keluar aman, S15 Diagnostik lokal dan kegagalan simpan, S05 Siklus jendela tunggal, S06 Token visual dan kontrol dasar, S08 Navigasi, menu dan fokus, Verifikasi 0001, G00a · Bukti minimum S01, V1 Bundle arm64 luring (+31 more)
 
-### Community 5 - "Koordinasi Gelombang 01"
-Cohesion: 0.14
-Nodes (27): Blood UI untuk seluruh tampilan native, Bloodlang, Aturan Blood Workspace Shell, File graph portabel dalam commit yang sama, Pembaruan Graphify sebelum commit, Komponen khusus dari primitif Blood UI, S01 Kelayakan teknis Blood Native UI, V1 · Peluncuran luring lulus (+19 more)
+### Community 5 - "Timeline development Blood W · Anggaran S01 ke S16 · 18, 30"
+Cohesion: 0.15
+Nodes (29): S01 Kelayakan teknis Blood Native UI, G00a · Kelayakan build S01 sebelum S02, Jalur kritis teknis, RC1 · Pemulihan modal gagal simpan dari kondisi minimize, RC3 · Perlindungan backup saat SyncDir gagal lintas proses, RC5 · Kalibrasi pengamatan jaringan AC-02 per PID, Cadangan lingkungan dan bukti, Conservative · 794 jam aktif, batas hari 139 (+21 more)
 
-### Community 6 - "Matriks sesi native S16"
-Cohesion: 0.23
-Nodes (22): Catatan bukti per tindakan dan versi, S01 · Satu sesi validasi native, Dua jalur peluncuran untuk observasi dan RC1 ketat, Penutupan host · Input aman saat tersembunyi dan siklus daya alami, Serah terima bukti per PID dan konfigurasi, Titik henti S16 · Bukti kurang menahan G00b, G09c dan S17, S16 T5 V2 · Jendela dan konteks, S16 T5 V3 · Penyimpanan dan kedua keputusan keluar (+14 more)
+### Community 6 - "Estimasi dan jalur kritis"
+Cohesion: 0.13
+Nodes (21): Home → AddApps → Home, Finalisasi penyimpanan preferensi, preferences.pending, RC3 · Backup terkonfirmasi dan retry lintas proses, SyncDir, AC-23 Stabilitas dua sesi, G10 Regresi 28 AC, CPU idle R (+13 more)
 
-### Community 7 - "Timeline development Blood W · Anggaran S01 ke S16 · 18, 30"
-Cohesion: 0.31
-Nodes (16): Jalur kritis teknis, Cadangan lingkungan dan bukti, Conservative · 794 jam aktif, batas hari 139, Dampak enam keputusan review pada estimasi Realistic, Timeline development Blood Workspace Shell, G00a · Dasar build sementara pada hari ke-5 Realistic, G08a · Bukti modularitas AC-11, Jalur kritis S01 hingga S17 · 456 jam pada Realistic (+8 more)
+### Community 7 - "Koordinasi Gelombang 01"
+Cohesion: 0.19
+Nodes (17): Blood UI untuk seluruh tampilan native, Bloodlang, Aturan Blood Workspace Shell, File graph portabel dalam commit yang sama, Pembaruan Graphify sebelum commit, Komponen khusus dari primitif Blood UI, Blood Native UI pada Mac arm64, Leader gelombang · state scope, worker dan commit lokal (+9 more)
 
 ### Community 8 - "Kelulusan probe G00a dan serah terima S01"
 Cohesion: 0.15
@@ -115,24 +114,24 @@ Cohesion: 0.24
 Nodes (7): BLOOD_NO_VERDICT_CACHE, headless.sh script, check_trace(), S01_PROFILE, rc1.sh script, challenge(), trace_tests.sh script
 
 ## Knowledge Gaps
-- **34 isolated node(s):** `ViewId`, `Pencabutan input tersembunyi`, `Regresi siklus sesi`, `AC-26 Aksesibilitas`, `Shell` (+29 more)
+- **38 isolated node(s):** `ViewId`, `Regresi siklus sesi`, `AC-26 Aksesibilitas`, `Shell`, `Shell mandiri` (+33 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `S01 · Bukti kelayakan native` connect `Bukti kelayakan S01 dan RC1` to `Stabilitas, aksesibilitas dan keputusan rilis`, `Jendela dan kontrol host`, `Fondasi serta kontrak shell`, `Estimasi dan jalur kritis`, `Koordinasi Gelombang 01`, `Matriks sesi native S16`, `Timeline development Blood W · Anggaran S01 ke S16 · 18, 30`?**
-  _High betweenness centrality (0.194) - this node is a cross-community bridge._
-- **Why does `PRD v1.1 Blood Workspace Shell` connect `Stabilitas, aksesibilitas dan keputusan rilis` to `Jendela dan kontrol host`, `Fondasi serta kontrak shell`, `Estimasi dan jalur kritis`, `Koordinasi Gelombang 01`, `Matriks sesi native S16`, `Timeline development Blood W · Anggaran S01 ke S16 · 18, 30`?**
-  _High betweenness centrality (0.131) - this node is a cross-community bridge._
-- **Why does `Timeline development Blood Workspace Shell` connect `Timeline development Blood W · Anggaran S01 ke S16 · 18, 30` to `Stabilitas, aksesibilitas dan keputusan rilis`, `Bukti kelayakan S01 dan RC1`, `Jendela dan kontrol host`, `Fondasi serta kontrak shell`, `Estimasi dan jalur kritis`?**
-  _High betweenness centrality (0.106) - this node is a cross-community bridge._
-- **What connects `ViewId`, `Pencabutan input tersembunyi`, `Regresi siklus sesi` to the rest of the system?**
-  _34 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Stabilitas, aksesibilitas dan keputusan rilis` be split into smaller, more focused modules?**
-  _Cohesion score 0.05638544077424784 - nodes in this community are weakly interconnected._
-- **Should `Bukti kelayakan S01 dan RC1` be split into smaller, more focused modules?**
-  _Cohesion score 0.0783076203833567 - nodes in this community are weakly interconnected._
+- **Why does `S01 · Bukti kelayakan native` connect `Bukti kelayakan S01 dan RC1` to `Jendela dan kontrol host`, `Matriks sesi native S16`, `Timeline development Blood W · Anggaran S01 ke S16 · 18, 30`, `Koordinasi Gelombang 01`?**
+  _High betweenness centrality (0.181) - this node is a cross-community bridge._
+- **Why does `Progres Blood Workspace Shell` connect `Jendela dan kontrol host` to `Fondasi serta kontrak shell`, `Bukti kelayakan S01 dan RC1`, `Stabilitas, aksesibilitas dan keputusan rilis`, `Matriks sesi native S16`, `Timeline development Blood W · Anggaran S01 ke S16 · 18, 30`, `Estimasi dan jalur kritis`, `Koordinasi Gelombang 01`?**
+  _High betweenness centrality (0.166) - this node is a cross-community bridge._
+- **Why does `PRD v1.1 Blood Workspace Shell` connect `Jendela dan kontrol host` to `Fondasi serta kontrak shell`, `Stabilitas, aksesibilitas dan keputusan rilis`, `Matriks sesi native S16`, `Timeline development Blood W · Anggaran S01 ke S16 · 18, 30`, `Koordinasi Gelombang 01`?**
+  _High betweenness centrality (0.122) - this node is a cross-community bridge._
+- **What connects `ViewId`, `Regresi siklus sesi`, `AC-26 Aksesibilitas` to the rest of the system?**
+  _38 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Jendela dan kontrol host` be split into smaller, more focused modules?**
-  _Cohesion score 0.06846635367762129 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0618416581719334 - nodes in this community are weakly interconnected._
+- **Should `Fondasi serta kontrak shell` be split into smaller, more focused modules?**
+  _Cohesion score 0.051089108910891086 - nodes in this community are weakly interconnected._
+- **Should `Bukti kelayakan S01 dan RC1` be split into smaller, more focused modules?**
+  _Cohesion score 0.06990099009900991 - nodes in this community are weakly interconnected._

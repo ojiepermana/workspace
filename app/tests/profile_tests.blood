@@ -36,3 +36,26 @@ test "AC-25 a profile pointing at another directory must stop startup" {
         } else { assert false }
     }
 }
+
+test "AC-25 recovery and log directories cannot point outside the profile" {
+    provide { std.sys.MemFs } {
+        if profile_for("/user", BUNDLE_ID) is .Some(profile) {
+            std.sys.Fs.make_dir_all(profile.root)?
+            std.sys.Fs.make_dir_all("/other")?
+            std.sys.Fs.symlink("/other", profile.logs)?
+            assert !prepare(profile)
+            assert std.sys.Fs.lstat(profile.recovery)?.kind == .Dir
+            assert (std.sys.Fs.list("/other")?).len() == 0u64
+        } else { assert false }
+    }
+    provide { std.sys.MemFs } {
+        if profile_for("/user", BUNDLE_ID) is .Some(profile) {
+            std.sys.Fs.make_dir_all(profile.root)?
+            std.sys.Fs.make_dir_all("/other")?
+            std.sys.Fs.symlink("/other", profile.recovery)?
+            assert !prepare(profile)
+            assert !(std.sys.Fs.exists(profile.logs)?)
+            assert (std.sys.Fs.list("/other")?).len() == 0u64
+        } else { assert false }
+    }
+}

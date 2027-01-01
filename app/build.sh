@@ -16,7 +16,7 @@ esac
 test "$#" -le 2
 test "$(blood --version)" = "blood 0.0.23 (#d1b78d0b, store vintage #ce5d0f30)"
 test "$(shasum -a 256 package.lock | cut -d ' ' -f 1)" = "6d64c775894d3166baa8347ece9fbce0757e01801367459d4b907cd643880a75"
-work=$(mktemp -d /private/tmp/workspace.XXXXXXXX)
+work=$(mktemp -d "${WORKSPACE_BUILD_ROOT:-/private/tmp}/workspace.XXXXXXXX")
 echo "$work"
 src="$work/source"
 contents="$work/$name.app/Contents"

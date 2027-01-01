@@ -1,7 +1,7 @@
 # 0003. Standar kode dan pemeriksaan lokal
 
 **Date**: 2026-12-31  
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
@@ -127,7 +127,7 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 
 ## Follow-up
 
-- [ ] Sertakan cara memperbarui daftar izin berdasarkan bukti G00a dalam petunjuk lokal.
+- [x] Sertakan cara memperbarui daftar izin berdasarkan bukti G00a dalam petunjuk lokal.
 
 ## References
 

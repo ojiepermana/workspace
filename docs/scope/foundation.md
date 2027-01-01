@@ -56,11 +56,11 @@ S03 · PRD §2, 3, 8.1, 10 · Wajib S02
 SH-12, SH-19 · AC-10, AC-25
 
 - [x] Design it (spec): `/architect Standar kode dan pemeriksaan lokal`
-- [ ] Catat konvensi dan alat: `/audit`
-- [ ] Build it: `/develop tooling`
-   - [ ] Konvensi dari scaffold (AC-10)
-   - [ ] Pemeriksaan dua profil dan kontrol negatif (AC-10, AC-25)
-- [ ] Verify it: `/check verify Standar kode dan pemeriksaan lokal`
+- [x] Catat konvensi dan alat: `/audit`
+- [x] Build it: `/develop tooling`
+   - [x] Konvensi dari scaffold (AC-10)
+   - [x] Pemeriksaan dua profil dan kontrol negatif (AC-10, AC-25)
+- [x] Verify it: `/check verify Standar kode dan pemeriksaan lokal`
 - [ ] Test it: `/test Standar kode dan pemeriksaan lokal`
 
 Spec [0003](../specs/0003-local-build-checks.md)

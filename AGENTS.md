@@ -15,3 +15,7 @@ Ikuti [PRD §3](plan/workpaces.md) dan [spesifikasi kelayakan teknis](docs/specs
 1. Jalankan skill `/graphify . --update` dari akar repositori setelah perubahan siap di-commit. Jika `graphify-out/graph.json` belum ada, jalankan `/graphify .`.
 2. Pastikan pembaruan berhasil dan graph mencerminkan isi yang akan di-commit. Jika pembaruan gagal, perbaiki masalahnya dan ulangi sebelum commit.
 3. Sertakan perubahan file portabel di `graphify-out/` sesuai `.gitignore` dalam commit yang sama. Periksa hasilnya dengan `git diff --cached`. Jika sumber berubah lagi, ulangi pembaruan.
+
+## Context files
+
+- [app/AGENTS.md](app/AGENTS.md) memuat tata letak paket, aturan profil dan perintah lokal produk.
