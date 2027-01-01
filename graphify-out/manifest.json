@@ -1,15 +1,15 @@
 {
   "docs/scope/foundation.md": {
-    "mtime": 1798800965.7155828,
-    "seen": 1798801747.36318,
-    "ast_hash": "166eaf82bacb6cb26d677775c3bb9ebe",
-    "semantic_hash": "166eaf82bacb6cb26d677775c3bb9ebe"
+    "mtime": 1798802417.902783,
+    "seen": 1798802530.733382,
+    "ast_hash": "ca02f674ab47a1773958689782879882",
+    "semantic_hash": "ca02f674ab47a1773958689782879882"
   },
   "docs/scope/index.md": {
-    "mtime": 1798800591.758395,
-    "seen": 1798801747.363181,
-    "ast_hash": "95bf547c66eecd3579da208ed73522cb",
-    "semantic_hash": "95bf547c66eecd3579da208ed73522cb"
+    "mtime": 1798802417.9032886,
+    "seen": 1798802530.733382,
+    "ast_hash": "9eacf3e4b47298e6d70875f43aee4d3d",
+    "semantic_hash": "9eacf3e4b47298e6d70875f43aee4d3d"
   },
   "docs/scope/integration.md": {
     "mtime": 1798693930.2996802,
@@ -36,10 +36,10 @@
     "semantic_hash": "fe77ada3d059b07ae05a5ef2cbbae649"
   },
   "docs/specs/0001-technical-feasibility/index.md": {
-    "mtime": 1798800649.411845,
-    "seen": 1798801747.363183,
-    "ast_hash": "4cd2bd77062b5f915f399039e1c8c6e8",
-    "semantic_hash": "4cd2bd77062b5f915f399039e1c8c6e8"
+    "mtime": 1798802417.9035738,
+    "seen": 1798802530.733383,
+    "ast_hash": "b1e718a984f2a629f51be0e48d02d234",
+    "semantic_hash": "b1e718a984f2a629f51be0e48d02d234"
   },
   "docs/specs/0001-technical-feasibility/rationale.md": {
     "mtime": 1798800265.5937226,
@@ -204,10 +204,10 @@
     "semantic_hash": "547d5fe78acb4456d59006bb54c8d6dc"
   },
   "plan/development-timeline.md": {
-    "mtime": 1798800649.4112859,
-    "seen": 1798801747.363196,
-    "ast_hash": "2a202692602b9f21ec50f2ce3688bc66",
-    "semantic_hash": "2a202692602b9f21ec50f2ce3688bc66"
+    "mtime": 1798802417.903788,
+    "seen": 1798802530.733384,
+    "ast_hash": "4b0145686b4963d083f1c2a3fa5325f3",
+    "semantic_hash": "4b0145686b4963d083f1c2a3fa5325f3"
   },
   "plan/workpaces.md": {
     "mtime": 1798800199.5535927,
@@ -222,16 +222,16 @@
     "semantic_hash": "cd6eb352581307c5143fbe88a934c6d7"
   },
   "plan/development-progress.md": {
-    "mtime": 1798801069.4473593,
-    "seen": 1798801747.363196,
-    "ast_hash": "ed9179ff8f22059bcd64b000e3b7306c",
-    "semantic_hash": "ed9179ff8f22059bcd64b000e3b7306c"
+    "mtime": 1798802417.904535,
+    "seen": 1798802530.733383,
+    "ast_hash": "d365b5bbfb856a14a6429006d0d39a0f",
+    "semantic_hash": "d365b5bbfb856a14a6429006d0d39a0f"
   },
   "plan/requirements-traceability.md": {
-    "mtime": 1798800591.7615778,
-    "seen": 1798801747.363199,
-    "ast_hash": "1e703721b53edca30038599873df6c8e",
-    "semantic_hash": "1e703721b53edca30038599873df6c8e"
+    "mtime": 1798802417.904162,
+    "seen": 1798802530.733386,
+    "ast_hash": "645a9bfeca7f5c6c6d7ea92def13b3c4",
+    "semantic_hash": "645a9bfeca7f5c6c6d7ea92def13b3c4"
   },
   "experiments/s01/build.sh": {
     "mtime": 1798719402.465643,
@@ -270,16 +270,16 @@
     "semantic_hash": "100fa6585c0e4713d98fbc7c7703b859"
   },
   "plan/development-waves/S01/development-report.md": {
-    "mtime": 1798801111.8256583,
-    "seen": 1798801747.363198,
-    "ast_hash": "c8f4ccb179df8d9015a09af8ac6662c3",
-    "semantic_hash": "c8f4ccb179df8d9015a09af8ac6662c3"
+    "mtime": 1798802440.4213064,
+    "seen": 1798802530.733384,
+    "ast_hash": "b66d9900bc867807b814dac8d06aba05",
+    "semantic_hash": "b66d9900bc867807b814dac8d06aba05"
   },
   "plan/development-waves/S01/resume-report.md": {
-    "mtime": 1798801069.4475336,
-    "seen": 1798801747.363198,
-    "ast_hash": "d904ef2fc9cc945e58e1cfb99f08e4ed",
-    "semantic_hash": "d904ef2fc9cc945e58e1cfb99f08e4ed"
+    "mtime": 1798802382.818562,
+    "seen": 1798802530.7333848,
+    "ast_hash": "ed747a7aff416796e27089432a750969",
+    "semantic_hash": "ed747a7aff416796e27089432a750969"
   },
   "experiments/s01/rc1.sh": {
     "mtime": 1798780721.5604131,
@@ -322,5 +322,23 @@
     "seen": 1798780957.885841,
     "ast_hash": "0ba42f61dbec792d37df5830c090ceb9",
     "semantic_hash": "0ba42f61dbec792d37df5830c090ceb9"
+  },
+  "plan/development-waves/S01/final-report.md": {
+    "mtime": 1798802440.421434,
+    "seen": 1798802530.7333848,
+    "ast_hash": "f31c5ee91e72ae90fda5c5200c7bc891",
+    "semantic_hash": "f31c5ee91e72ae90fda5c5200c7bc891"
+  },
+  "plan/development-waves/S01/review-report.md": {
+    "mtime": 1798802440.4208925,
+    "seen": 1798802530.7333848,
+    "ast_hash": "b157d97b4a871018f5aa113bd691d60b",
+    "semantic_hash": "b157d97b4a871018f5aa113bd691d60b"
+  },
+  "plan/development-waves/S01/test-report.md": {
+    "mtime": 1798802440.421039,
+    "seen": 1798802530.733386,
+    "ast_hash": "924a9ffefc18aa52d11dc88559879e1b",
+    "semantic_hash": "924a9ffefc18aa52d11dc88559879e1b"
   }
 }

@@ -2,7 +2,7 @@
 
 [PRD v1.1](workpaces.md) · [Scope](../docs/scope/index.md) · [Urutan](development-order.md) · [Progres](development-progress.md) · [Timeline](development-timeline.md)
 
-**Cakupan perencanaan** · 19/19 SH, 28/28 AC, 4/4 kelompok wajib dan 5/5 sasaran ukur. Sebanyak 63 baris memiliki scope, spec, metode, profil, fase dan bukti yang diharapkan. Belum ada bukti eksekusi. Nol hasil dinyatakan lulus.
+**Cakupan perencanaan** · 19/19 SH, 28/28 AC, 4/4 kelompok wajib dan 5/5 sasaran ukur. Sebanyak 63 baris memiliki scope, spec, metode, profil, fase dan bukti yang diharapkan. [Probe S01](development-waves/S01/final-report.md) lulus G00a. Seluruh hasil penerimaan produk R dan U masih menunggu bukti.
 
 - R adalah rilis kosong. U adalah build uji dengan inti yang sama. R/U memerlukan hasil dari kedua profil. Simulasi dan injeksi hanya di U. A dan B adalah `uji-a` dan `uji-b`. C dibuat sesudah build menurut [protokol AC-11](../docs/specs/0012-generic-sessions/index.md).
 - Scope dan spec pertama hingga terakhir menunjukkan kontribusi desain, implementasi dan regresi. Pada SH, fase memuat seluruh tahap yang berkontribusi. Pada AC, fase menunjukkan target bukti lengkap pertama dan regresi 10. Nomor tahap mengikuti §10. Uji pendahuluan tidak menggantikan bukti target.
@@ -111,7 +111,7 @@ Angka adalah target awal. Pengukuran dan review wajib dilakukan. Penyimpangan ha
 
 ## Bukti host bertahap
 
-S01 G00a memberi bukti awal V1 untuk AC-01 dan AC-10 serta keluar F untuk AC-20 dan AC-22 termasuk RC1. Lihat [jejak F](../experiments/s01/README.md#bukti-native-f). Seluruh 19 SH, 28 AC, 11 ketentuan wajib dan 5 sasaran pengukuran tetap berlaku. O02 dikonfirmasi pengguna. Uji keamanan profil dan metadata R dan U wajib di S02.
+[S01 lulus G00a](development-waves/S01/final-report.md) dengan bukti awal V1 untuk AC-01 dan AC-10 serta keluar F untuk AC-20 dan AC-22 termasuk RC1. Lihat [jejak F](../experiments/s01/README.md#bukti-native-f). Seluruh 19 SH, 28 AC, 11 ketentuan wajib dan 5 sasaran pengukuran tetap berlaku. O02 dikonfirmasi pengguna. Uji keamanan profil dan metadata R dan U wajib di S02.
 
 | Beban native §3.1 | Pengukuran lokal | Penutup |
 |---|---|---|

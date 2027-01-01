@@ -40,3 +40,9 @@ Tiga belas PID baru telah menutup Runner dengan exit 0. [Bukti F](../../../exper
 ## Pemulihan G00a
 
 Satu pemilik masuk lewat open pada S01 yang sama setelah checkpoint lokal dilepas. Indeks awal bersih, main memiliki enam commit terlacak. DEV06 menutup tiga belas proses dan menjaga satu PID. Scan setelah revisi dokumen membuka ARCHITECT. Cocokkan kembali desain dan T1 di foundation. T2 adalah satu satunya pekerjaan implementasi yang tersisa. Catatan lama T3 sampai T5 dibawa sebagai kewajiban terbuka S16 tanpa PASS. Tinjau [progres terkini](../../development-progress.md#resume-point), jejak F dan bukti gate sebelum tindakan baru. Tidak perlu menunggu sleep untuk G00a. S02 milik Leader berikutnya.
+
+## DEV08 · Validasi jalur build
+
+Leader lokal tetap memegang S01. Revisi dasar pemeriksaan `0e323fa32131e2708f754038138183aaf3fb96bd` di main memuat commit build-first. Kontrak G00a mengadopsi desain dan V1. Milestone T2 juga tercentang. Hanya bukti yang diperlukan untuk probe F digunakan untuk gerbang lokal. Satu masalah lama fokus di C dan E memiliki bukti gagal yang dapat diputar ulang, perbaikan F serta validasi ulang DEV07. Pertahankan riwayat tiga bug dan dua catatan validator di [review](review-report.md).
+
+Jika terputus, buka kembali scope ini dan cocokkan hash dengan state resmi. [Serah terima](final-report.md) berlaku sesudah scan terakhir, pemeriksaan keluaran Graphify, bukti review dan pengujian serta commit penutupan berhasil. Keputusan host penuh, input tersembunyi, sleep alami, menu dan dua layar berada di S16 T5. Pemilik Gelombang 01 menjaga proses probe lama tetap pasif. Parent memeriksa dan menyerahkan ke sesi S02.

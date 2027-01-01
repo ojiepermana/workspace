@@ -49,7 +49,7 @@ Pemilik perubahan adalah Leader. S01-T2-debug02 dalam sesi anak mode session men
 
 | Percobaan | Harapan | Hasil | Exit | Bukti |
 |---|---|---|---|---|
-| Profil valid D | Commit tunggal dan terminasi normal | Byte 01 tetapi proses keluar dini | 4 | [BUG-002](bugs/BUG-002.md) |
+| Profil valid D | Commit tunggal dan terminasi normal | Byte `01` tetapi proses keluar dini | 4 | [BUG-002](bugs/BUG-002.md) |
 | E, tiga profil valid | Satu commit tiap proses tanpa modal | Tiga berkas berisi 01. Jumlah permintaan masing masing 1, 2, 2. Masing masing satu keputusan dan satu penutupan | 0, 0, 0 | [Matriks normal](../../../experiments/s01/README.md#v3-pada-target-tersedia) |
 | E, direktori absen | Fokus awal di Coba Lagi | AX berfokus di jendela sampai Tab. Simpan ulang memperbaiki target | 0 proses, fokus gagal | [Regresi E](../../../experiments/s01/evidence/v3-e-before-focus.log) |
 | F, `BLOOD_NO_VERDICT_CACHE=1 blood test` | Satu hasil penulisan dan fokus sesudah kontrol tersedia | 5 lulus, 0 cache | 0 | [Regresi Runner](../../../experiments/s01/lifecycle_tests.blood) |
@@ -104,3 +104,16 @@ Pengukuran host sebelum aktivasi menggunakan visibilitas layer 0 milik PID yang 
 ## DEV07 · Pemeriksaan G00a
 
 Pengguna menyetujui dua gerbang dan model build-first. Gate G00a mengikuti [kriteria baru](../../../docs/specs/0001-technical-feasibility/verify.md#g00a). Bukti berlaku sesuai konteks pengujian. Prosedur menggunakan [Blood README](../../../experiments/s01/README.md) dan [laporan](../../../plan/development-progress.md).
+
+**Verifikasi G00a pada 0e323fa32131e2708f754038138183aaf3fb96bd.** Gelombang 01, repo utama, main. Pengarang perubahan probe T2 adalah Leader Sol, dikonfirmasi oleh riwayat DEV02 sampai DEV06 dan metadata Codex gpt-6.2-sol. Desain dan T1 diadopsi. Kedua milestone Build tercentang di [S01](../../../docs/scope/foundation.md#s01). Sesi anak Codex mode session bekerja baca saja. Leader mengelola verifikasi runtime dengan rekaman aplikasi F dan uji luring. Sumber Blood, lock dan build sama dengan DEV04 menurut git diff. Tidak ada input ke proses yang ditahan.
+
+| Kriteria | Hasil aktual | Perintah atau bukti |
+| --- | --- | --- |
+| AC-01, AC-10 | V1 adopsi A dan B, satu jendela arm64, delapan paket terkunci. Lihat [lingkungan](../../../experiments/s01/README.md#lingkungan). | [Bundle](../../../experiments/s01/evidence/binaries.txt) dan [jejak luring](../../../experiments/s01/evidence/offline.log) |
+| AC-20 | Tiga pemicu. Tiga simpan normal, lima pemulihan dan empat keputusan keluar tanpa berkas. Byte 01 dan target absen sesuai pengamatan launcher. | [Matriks F](../../../experiments/s01/README.md#matriks-v3-pada-f). Enam collect dicocokkan dengan aksi Computer dan hasil native |
+| AC-22 dan RC1 | 12 PID berbeda memakai F yang sama. Satu handle per PID sampai keputusan, satu pelepasan dengan nol jendela dan handle 0, exit 0. Sembilan dialog berfokus retry sebelum navigasi. Keputusan kedua tetap saat permintaan keempat. | sh experiments/s01/rc1.sh trace dan collect-trace menurut mode tiap log v3-f dan rc1-f, exit 0. Enam validasi ketat. Dock menurut operator. Pemicu merah diulang lewat ⌘W saat tertutup |
+| BUG-001 | Validator menolak C dan E pada baris 23 dan 21 karena fokus pertama. F retry, skip dan hold lulus dengan 3, 4 dan 4 permintaan. Refocus sesudah draw mengatasi kontrol yang belum terdaftar. | [Regresi](bugs/BUG-001.md). Replay Leader mengonfirmasi kontrol negatif exit 1 dan tiga log RC1 F exit 0 |
+| Regresi lokal | Blood check dan test frozen tanpa cache 10/10, 9 replay historis, 48 mutasi ditolak, guard lama dan batas collect sah. Build arm64 di direktori sementara berhasil. SHA build ulang berbeda dari arsip executable F. | sh experiments/s01/headless.sh exit 0. Pengujian lokal terpisah dari arsip native F |
+| Risiko | Peran Runner sementara, isolasi logika keputusan dan adapter Blood UI. Bila kontrak gagal, tahan integrasi, pulihkan adapter dan pin terakhir beserta bukti tanpa mengubah profil. | [Batas dan mitigasi](../../../experiments/s01/README.md#kontrak-sementara-g00a). S16 T5 memiliki pengulangan native penuh, API dan OS minimum |
+
+Leader memeriksa metadata host melalui read_thread untuk /root/dev07 `01a2d0f3-0ed8-7972-9f05-90a61c269d10` gpt-6.2-sol medium dan /root/debug04 `01a2d0f3-8df7-7010-b67f-f4d80c3ad69a` gpt-6.3-astra high. Model dan upaya sesuai rute. Pendamping DEV07 memeriksa urutan 12 jejak. Debug04 memeriksa bukti baru setelah percobaan kedua berhenti saat desktop terkunci. Percobaan ketiga sebatas diagnosis regresi yang telah diperbaiki di F. Kedua sesi selesai tanpa mengubah sumber. G00b tetap wajib.

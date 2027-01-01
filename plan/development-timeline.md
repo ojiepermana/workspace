@@ -2,7 +2,7 @@
 
 [Urutan dan dependency](development-order.md) · [Progres](development-progress.md) · [Keterlacakan](requirements-traceability.md) · [PRD v1.1](workpaces.md) §8 dan §10
 
-**Proyeksi Realistic bersyarat** · 564 jam aktif (94 hari, 18,8 minggu). Dengan cadangan 24 jam, total 588 jam (98 hari, 19,6 minggu). S02 menunggu G00a. S16 memerlukan G00b sebelum G09c. Tanggal selesai belum dapat dipastikan.
+**Proyeksi Realistic bersyarat** · 564 jam aktif (94 hari, 18,8 minggu). Dengan cadangan 24 jam, total 588 jam (98 hari, 19,6 minggu). S02 menunggu serah terima Parent setelah G00a. S16 memerlukan G00b sebelum G09c. Tanggal selesai belum dapat dipastikan.
 
 ## Baseline historis sebelum keputusan build-first
 
@@ -278,7 +278,7 @@ gantt
 
 ## Revisi sesudah G00a
 
-Rekam jam aktif per kategori setelah G00a. S16 menuntaskan posisi, fullscreen, reopen, input tersembunyi, sleep dan wake, menu Indonesia, VoiceOver, tema, input dan penundaan keluar. Hitung ulang jam yang tersisa jika pin atau adapter berubah. Tinjau dampak pada S02, S05, S06, S08, S10 dan S15. Keputusan akhir berada pada G00b sebelum G09c.
+S01 lulus G00a. Durasi aktif per kategori belum terukur. Sisa rencana Realistic mencakup 534 jam aktif untuk S02 sampai S17 dan 24 jam cadangan. S16 menuntaskan posisi, fullscreen, reopen, input tersembunyi, sleep dan wake, menu Indonesia, VoiceOver, tema, input dan penundaan keluar. Hitung ulang jam yang tersisa jika pin atau adapter berubah. Tinjau dampak pada S02, S05, S06, S08, S10 dan S15. Keputusan akhir berada pada G00b sebelum G09c.
 
 ## Pemindahan anggaran native
 

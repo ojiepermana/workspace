@@ -6,21 +6,21 @@
 
 <a id="s01"></a>
 
-### 1. Kelayakan teknis Blood Native UI · in-progress
+### 1. Kelayakan teknis Blood Native UI · done
 
 G00a pada Gelombang 01 membuktikan pin, bundle arm64 luring dan jalur simpan serta keluar pada satu jendela. Lingkup native penuh pada [G00b S16](quality.md#s16) tetap wajib.
 
-**Done when:** V1 diadopsi. S01 membuktikan bagian teknis AC-01, AC-10, AC-20 dan AC-22. AC-03, AC-21 serta AC-26 berada di S16 G00b bersama seluruh verifikasi terintegrasi. Bukti F menunjukkan tiga pemicu keluar, simpan normal dan gagal, dua keputusan, RC1 dan satu pelepasan. Batas API, mitigasi, validasi serta rollback tercatat. S02 menunggu review, test dan serah terima G00a.
+**Done when:** V1 diadopsi. S01 membuktikan bagian teknis AC-01, AC-10, AC-20 dan AC-22. AC-03, AC-21 serta AC-26 berada di S16 G00b bersama seluruh verifikasi terintegrasi. Bukti F menunjukkan tiga pemicu keluar, simpan normal dan gagal, dua keputusan, RC1 dan satu pelepasan. Batas API, mitigasi, validasi serta rollback tercatat. [G00a lulus](../../plan/development-waves/S01/final-report.md). S02 menunggu serah terima Parent.
 
 S01 · PRD §3, 3.1, 4.3, 5.4, 7.5 · Wajib ∅  
 SH-01, SH-09, SH-10, SH-12, SH-18 · AC-01, AC-10, AC-20, AC-22
 
 - [x] Design it (spec): `/architect Kelayakan teknis Blood Native UI`
-- [ ] Build it: `/develop Kelayakan teknis Blood Native UI`
+- [x] Build it: `/develop Kelayakan teknis Blood Native UI`
    - [x] Jendela arm64 dan bundle mandiri (AC-01, AC-10) · [Bukti V1](../../experiments/s01/README.md)
    - [x] Buktikan simpan normal, gagal dan RC1 pada F. Catat batas adapter dan cara memulihkan pin (AC-20, AC-22) · [bukti F](../../experiments/s01/README.md#bukti-native-f)
-- [ ] Verify it: `/check verify Kelayakan teknis Blood Native UI`
-- [ ] Test it: `/test Kelayakan teknis Blood Native UI`
+- [x] Verify it: `/check verify Kelayakan teknis Blood Native UI`
+- [x] Test it: `/test Kelayakan teknis Blood Native UI`
 
 Spec [0001](../specs/0001-technical-feasibility/index.md)
 
