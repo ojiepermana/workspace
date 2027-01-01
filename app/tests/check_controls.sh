@@ -35,12 +35,30 @@ rm "$contents/Resources/sample.json"
 plutil -insert Control -string "$(cd .. && pwd -P)/app" "$contents/Info.plist"
 codesign -s - --force "$tmp/Workspace.app"
 expect_rejection 'AC-10 path checkout' sh checks/bundle.sh R "$tmp"
-plutil -replace Control -string 'TestProvider' "$contents/Info.plist"
-codesign -s - --force "$tmp/Workspace.app"
-expect_rejection 'AC-10 data atau penyedia uji' sh checks/bundle.sh R "$tmp"
+for marker in 'TestProvider' 'Workspace Uji' 'profile_tests.blood' 'profile_tests' 'ViewProvider'; do
+    plutil -replace Control -string "$marker" "$contents/Info.plist"
+    codesign -s - --force "$tmp/Workspace.app"
+    echo "Kontrol R: $marker"
+    expect_rejection 'AC-10 data atau penyedia uji' sh checks/bundle.sh R "$tmp"
+done
 
 # Dua identitas berbeda, tetapi U memakai profil R. Jalankan uji Blood asli.
 cp -R core test tests build.sh package.blood package.lock "$tmp/"
 sed 's|Application Support/\$id|Application Support/io.github.ojiepermana.workspace|' core/profile.blood > "$tmp/core/profile.blood"
 expect_rejection 'AC-25 each build owns only its profile' sh "$tmp/build.sh" U --test
 grep -Fq '"/user/Library/Application Support/io.github.ojiepermana.workspace" != "/user/Library/Application Support/io.github.ojiepermana.workspace.test"' "$tmp/result"
+
+# Rumus jalur tetap benar, tetapi startup U menyiapkan profil R juga.
+cp core/profile.blood "$tmp/core/"
+awk '
+    /let home = std.sys.home_dir/ {
+        print
+        print "    if profile_for(home, \"io.github.ojiepermana.workspace\") is .Some(other) {"
+        print "        if !prepare(other) { return .None }"
+        print "    }"
+        next
+    }
+    { print }
+' core/bootstrap.blood > "$tmp/core/bootstrap.blood"
+expect_rejection 'AC-25 startup prepares only the target profile' sh "$tmp/build.sh" U --test
+grep -Fq '2 != 1' "$tmp/result"

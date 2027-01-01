@@ -66,6 +66,7 @@ test "$status" -eq 1 || reject "AC-10 path checkout"
 exclude '/(Users|private/tmp|tmp|Volumes)/' "$out/strings" 'AC-10 path lokal'
 exclude 'bloodminiapps|mini.?app.?loader|lib(tables|notes)|(^|[^a-z])(tables|notes)([^a-z]|$)|plugin.?loader' "$out/strings" 'AC-10 PoC'
 if [ "$1" = R ]; then
+    exclude 'Workspace Uji|profile_tests|ViewProvider' "$out/strings" 'AC-10 data atau penyedia uji'
     exclude 'workspace\.test|WorkspaceTest|test.?provider|provider.?test|mock.?provider|fixture|sample.?data|test.?data|simulat(ion|or)|simulasi|pasang' "$out/strings" 'AC-10 data atau penyedia uji'
 fi
 codesign --verify --strict "$bundle"

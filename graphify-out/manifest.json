@@ -402,22 +402,22 @@
     "semantic_hash": "d74a336e2e49b8c12c22eab340349c7d"
   },
   "app/check.sh": {
-    "mtime": 1798804887.164809,
-    "seen": 1798805173.476346,
-    "ast_hash": "c4f1b13a07edb530947e9528fbb949c8",
-    "semantic_hash": "c4f1b13a07edb530947e9528fbb949c8"
+    "mtime": 1798805579.3751428,
+    "seen": 1798805739.1509519,
+    "ast_hash": "2d50788763acf70dcf35bfb6dd9a9938",
+    "semantic_hash": "2d50788763acf70dcf35bfb6dd9a9938"
   },
   "app/checks/bundle.sh": {
-    "mtime": 1798804887.1653547,
-    "seen": 1798805173.476346,
-    "ast_hash": "8c1b6dabf1cf6a626224222a5357705b",
-    "semantic_hash": "8c1b6dabf1cf6a626224222a5357705b"
+    "mtime": 1798805579.3758209,
+    "seen": 1798805739.150953,
+    "ast_hash": "fa471b2a3bff4e332678e219c9a81f0d",
+    "semantic_hash": "fa471b2a3bff4e332678e219c9a81f0d"
   },
   "app/tests/check_controls.sh": {
-    "mtime": 1798804854.8621464,
-    "seen": 1798805173.476348,
-    "ast_hash": "dfd1c0c56a68a36ad897f6573bdc559b",
-    "semantic_hash": "dfd1c0c56a68a36ad897f6573bdc559b"
+    "mtime": 1798805579.3763142,
+    "seen": 1798805739.150954,
+    "ast_hash": "625aa580dcf5c69cf693904831c0f0c6",
+    "semantic_hash": "625aa580dcf5c69cf693904831c0f0c6"
   },
   "app/AGENTS.md": {
     "mtime": 1798804924.4450192,
@@ -450,9 +450,27 @@
     "semantic_hash": "7b093794d803bcfa270d07bb9f1da2ab"
   },
   "plan/development-waves/S03/development-report.md": {
-    "mtime": 1798805070.9064744,
-    "seen": 1798805173.476355,
-    "ast_hash": "a174968887a366d1c1ca8361983e4ea0",
-    "semantic_hash": "a174968887a366d1c1ca8361983e4ea0"
+    "mtime": 1798805677.2589655,
+    "seen": 1798805739.150959,
+    "ast_hash": "4a6ff6d4ebe382c95d2d415397189ff5",
+    "semantic_hash": "4a6ff6d4ebe382c95d2d415397189ff5"
+  },
+  "plan/development-waves/S03/bugs/BUG-001.md": {
+    "mtime": 1798805507.3691425,
+    "seen": 1798805739.150958,
+    "ast_hash": "775982aebef06409dae72ae8f8b8848b",
+    "semantic_hash": "775982aebef06409dae72ae8f8b8848b"
+  },
+  "plan/development-waves/S03/bugs/BUG-002.md": {
+    "mtime": 1798805677.2587361,
+    "seen": 1798805739.150958,
+    "ast_hash": "e24fd1dcf5211086349abafaada3b0af",
+    "semantic_hash": "e24fd1dcf5211086349abafaada3b0af"
+  },
+  "plan/development-waves/S03/review-report.md": {
+    "mtime": 1798805322.2480142,
+    "seen": 1798805739.150959,
+    "ast_hash": "13098b9d1bc161cf89910dfbd0e6b1e2",
+    "semantic_hash": "13098b9d1bc161cf89910dfbd0e6b1e2"
   }
 }

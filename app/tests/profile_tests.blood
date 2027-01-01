@@ -5,6 +5,22 @@ test "AC-25 missing and relative homes cannot fall back to the working directory
     assert profile_for("relative", "example") is .None
 }
 
+test "AC-25 startup prepares only the target profile before opening a window" {
+    provide { std.sys.MemFs, std.sys.Env.Test } {
+        std.sys.Env.Test.set("HOME", "/user")
+        let support = "/user/Library/Application Support"
+        std.sys.Fs.make_dir_all(support)?
+        if startup_profile(BUNDLE_ID) is .Some(profile) {
+            let entries = std.sys.Fs.list(support)?
+            assert entries.len() == 1u64
+            assert entries[0].name == BUNDLE_ID
+            assert profile.root == "$support/$BUNDLE_ID"
+            assert std.sys.Fs.lstat("$support/$BUNDLE_ID/Recovery")?.kind == .Dir
+            assert std.sys.Fs.lstat("$support/$BUNDLE_ID/Logs")?.kind == .Dir
+        } else { assert false }
+    }
+}
+
 test "AC-25 each build owns only its profile and leaves existing preferences intact" {
     provide { std.sys.MemFs } {
         let support = "/user/Library/Application Support"

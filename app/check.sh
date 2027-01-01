@@ -22,10 +22,11 @@ for dir in core release test tests checks; do
     test ! -L "$dir"
 done
 echo '77d27a870feceea06861b52c30020166b4f12204cee633deab11d3338db663a6  package.blood' | shasum -a 256 -c -
-# build.sh memeriksa SHA lock sebelum check dan membandingkan sesudahnya.
-grep -Fq 'profile_for(home, id)' core/bootstrap.blood
+# Jalur yang diuji di MemFs harus tetap terhubung ke peluncur kedua target.
+grep -Eq '^[[:blank:]]*if startup_profile\(id\) is \.Some\(profile\) \{' core/bootstrap.blood
 
 build() {
+    # build.sh memeriksa SHA lock sebelum check dan membandingkan sesudahnya.
     log="$tmp/$1$2.log"
     status=0
     sh build.sh "$1" "$2" > "$log" 2>&1 || status=$?
@@ -53,10 +54,10 @@ for target in R U; do
         U) entry=test; id=io.github.ojiepermana.workspace.test ;;
     esac
     grep -Fxq "priv const BUNDLE_ID: str = \"$id\"" "$entry/main.blood"
-    grep -Fq 'launch(BUNDLE_ID,' "$entry/main.blood"
+    grep -Eq '^[[:blank:]]*launch\(BUNDLE_ID,' "$entry/main.blood"
     build "$target" --test
     count=$(awk '/^test "/ { n++ } END { print n+0 }' tests/*.blood)
-    test "$count" -ge 4
+    test "$count" -ge 5
     grep -Fxq "ok listed=0 picked=$count executed=$count passed=$count failed=0 skipped=0 refused=0" "$log"
     build "$target" ""
     (cd "$src" && blood map --deps --frozen --limit 10000) > "$tmp/$target.map"
