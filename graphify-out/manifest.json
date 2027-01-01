@@ -348,10 +348,10 @@
     "semantic_hash": "bf0f02e306642b28dfa86c01e63a7c22"
   },
   "app/smoke.sh": {
-    "mtime": 1798803469.495003,
-    "seen": 1798803730.19896,
-    "ast_hash": "6099b12a74ee46d5b644b7687f471216",
-    "semantic_hash": "6099b12a74ee46d5b644b7687f471216"
+    "mtime": 1798804125.9147682,
+    "seen": 1798804250.8521678,
+    "ast_hash": "b4fdf6bc825f15109848a9e9246c088b",
+    "semantic_hash": "b4fdf6bc825f15109848a9e9246c088b"
   },
   "test-preferences.json": {
     "mtime": 1798803149.2953103,
@@ -360,9 +360,39 @@
     "semantic_hash": "221ea61d84613051881941f001b014b5"
   },
   "plan/development-waves/S02/development-report.md": {
-    "mtime": 1798803663.1945035,
-    "seen": 1798803730.198966,
-    "ast_hash": "fd84ddd41e3348e3e35f196c091b7711",
-    "semantic_hash": "fd84ddd41e3348e3e35f196c091b7711"
+    "mtime": 1798804183.383647,
+    "seen": 1798804250.852173,
+    "ast_hash": "bf31c390efc7e3c561caac01da76b9fa",
+    "semantic_hash": "bf31c390efc7e3c561caac01da76b9fa"
+  },
+  "app/tests/smoke_controls.sh": {
+    "mtime": 1798804138.5505009,
+    "seen": 1798804250.8521678,
+    "ast_hash": "096adb45f74e422c0e9328fd0138ca3e",
+    "semantic_hash": "096adb45f74e422c0e9328fd0138ca3e"
+  },
+  "plan/development-waves/S02/bugs/BUG-001.md": {
+    "mtime": 1798804183.383235,
+    "seen": 1798804250.8521721,
+    "ast_hash": "c16c24fa627e60c8bcfe5b1b736b0cff",
+    "semantic_hash": "c16c24fa627e60c8bcfe5b1b736b0cff"
+  },
+  "plan/development-waves/S02/bugs/BUG-002.md": {
+    "mtime": 1798804183.383448,
+    "seen": 1798804250.8521721,
+    "ast_hash": "8e7e9c5f324287e0d4bd917b15b8844d",
+    "semantic_hash": "8e7e9c5f324287e0d4bd917b15b8844d"
+  },
+  "plan/development-waves/S02/review-report.md": {
+    "mtime": 1798803830.0148983,
+    "seen": 1798804250.852173,
+    "ast_hash": "b0e6cf7612321ff73245e4fbf3b9f9b3",
+    "semantic_hash": "b0e6cf7612321ff73245e4fbf3b9f9b3"
+  },
+  "plan/development-waves/S02/test-report.md": {
+    "mtime": 1798803943.0918808,
+    "seen": 1798804250.852173,
+    "ast_hash": "d915e6a3e0b1ab7ac77769ac34d6e89d",
+    "semantic_hash": "d915e6a3e0b1ab7ac77769ac34d6e89d"
   }
 }

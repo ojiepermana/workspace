@@ -11,7 +11,7 @@ home=$(mktemp -d /private/tmp/workspace-home.XXXXXXXX)
 support="$home/Library/Application Support"
 mkdir -p "$support"
 cd "$home"
-trap 'if [ -n "${pid:-}" ]; then kill "$pid" 2>/dev/null || true; fi' EXIT
+trap 'if [ -n "${pid:-}" ]; then kill -KILL "$pid" 2>/dev/null || true; fi' EXIT
 
 launch() {
     contents=$1
@@ -51,25 +51,46 @@ function run(args) {
     throw Error("Jendela belum terbuka")
 }
 JS
-    wait "$pid"
+    ticks=0
+    while kill -0 "$pid" 2>/dev/null; do
+        if [ "$ticks" -ge 50 ]; then
+            echo "$id PID $pid belum keluar setelah 5 detik" >&2
+            exit 124
+        fi
+        sleep 0.1
+        ticks=$((ticks + 1))
+    done
+    status=0
+    wait "$pid" || status=$?
     pid=
+    test "$status" -eq 0 || exit "$status"
     test -d "$profile/Recovery"
     test -d "$profile/Logs"
-    if [ ! -e "$profile/preferences.json" ]; then
-        echo "$id" > "$profile/preferences.json"
-        echo "$id" > "$profile/Recovery/probe"
-        echo "$id" > "$profile/Logs/probe"
-    fi
+}
+
+seed() {
+    for file in preferences.json Recovery/probe Logs/probe; do
+        test ! -e "$support/$1/$file"
+        echo "$1" > "$support/$1/$file"
+    done
+}
+
+check_profile() {
+    for file in preferences.json Recovery/probe Logs/probe; do
+        printf '%s\n' "$1" | cmp - "$support/$1/$file"
+    done
 }
 
 launch "$release" "$rid" "$uid_test"
 test ! -e "$support/$uid_test"
+seed "$rid"
 launch "$trial" "$uid_test" "$rid"
+check_profile "$rid"
+seed "$uid_test"
 launch "$release" "$rid" "$uid_test"
+check_profile "$rid"
+check_profile "$uid_test"
 launch "$trial" "$uid_test" "$rid"
-for id in "$rid" "$uid_test"; do
-    for file in preferences.json Recovery/probe Logs/probe; do
-        test "$(cat "$support/$id/$file")" = "$id"
-    done
-done
+check_profile "$rid"
+check_profile "$uid_test"
 echo "Isolasi R dan U lulus"

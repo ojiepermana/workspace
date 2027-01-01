@@ -46,6 +46,10 @@ Reproduksi arm64 menghasilkan SHA256 executable yang sama pada dua lokasi. R `84
 
 Satu percobaan awal menghitung permukaan host yang tersembunyi. Pengamat final memakai flag onscreen dan mencocokkan bundle aktif. Dua rangkaian smoke sesudah koreksi menghasilkan delapan terminasi normal. Probe S01 tetap pasif.
 
+## Penguatan pemeriksaan host
+
+Parent meminta tindak lanjut dua temuan tinjauan di revisi awal. [BUG-001](bugs/BUG-001.md) menutup inisialisasi ulang di putaran kedua. [BUG-002](bugs/BUG-002.md) membatasi penantian keluar per PID. S02-dev04 menunggu kedua sesi investigasi dan memeriksa kontrol sesudah perbaikan. Leader memegang penulisan inline. Jalankan `sh app/tests/smoke_controls.sh` sebelum [uji peluncuran](../../../app/smoke.sh). Hasil kontrol utuh 0, penanda hilang 2, proses gagal 7 dan proses tertahan 124. Skrip kontrol keluar 0. Empat peluncuran baru R U R U keluar normal dengan masing masing ID benar. Penanda hanya disiapkan pada putaran pertama.
+
 ## Batas dan pemulihan
 
 Profil ada di `~/Library/Application Support/<ID>`. S02 menyiapkan root, Recovery dan Logs. Uji memakai penanda sintetis di direktori sementara. Penyimpanan preferensi, pemulihan isi dan retensi log mengikuti S09, S10 dan S15. Deret penuh AC-01 menunggu S07. Pemeriksaan negatif graf dan profil milik S03. Pengukuran percobaan jaringan per PID, siklus produk dan kandidat akhir mengikuti S16 dan S17. Sandbox menguji operasi luring pada jendela awal.
