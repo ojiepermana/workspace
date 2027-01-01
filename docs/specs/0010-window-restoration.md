@@ -28,7 +28,9 @@ Penutupan melepas resource yang dibutuhkan dialog gagal simpan.
 
 **Acceptance criteria**
 
-G06b · pemulihan dua peluncuran. Pindah tanpa resize dan perubahan monitor aman. Gagal simpan menawarkan dua pilihan sebelum sesi dilepas sekali. Kedua pilihan dapat dicapai dengan keyboard setelah Cmd+Q dari kondisi minimize.
+G06b · Gunakan dua peluncuran serta urutan monitor terkendali. Periksa frame, fullscreen, pemulihan, pilihan keyboard serta simpan. Semua regresi native lokal yang tersedia dan pemeriksaan build serta integrasi lokal tetap wajib. Gagal pada kewajiban lokal menghentikan scope ini. Keadaan akhir produk berikut diukur lengkap di S16 G00b.
+
+Pindah tanpa resize dan perubahan monitor aman. Gagal simpan menawarkan dua pilihan sebelum sesi dilepas sekali. Kedua pilihan dapat dicapai dengan keyboard setelah Cmd+Q dari kondisi minimize.
 
 Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengikuti §10.
 
@@ -70,7 +72,7 @@ Periksa posisi pada interval dan ambil sampel akhir saat diminta keluar. (basis:
 
 **Chosen option**: Option 1: Frame normal terakhir dan flush sebelum pelepasan. (basis: PRD §4.2, 4.3, 7.5, Apple NSWindow.screen, Apple NSScreen.visibleFrame)
 
-Shell membaca frame, Preferences memvalidasi dan menyimpannya. Satu prosedur keluar memegang keputusan akhir. Sinyal native mengikuti G00.
+Shell membaca frame, Preferences memvalidasi dan menyimpannya. Satu prosedur keluar memegang keputusan akhir. Sinyal native mengikuti adapter G00a dan pengukuran lokal S05.
 
 ## Rationale
 
@@ -80,7 +82,7 @@ Sampel pada perubahan ditambah pemeriksaan sebelum fullscreen dan keluar menjaga
 
 **Data model sketch**
 
-normalFrame berupa origin frame layar dan dimensi frame luar normal dalam pt. Adapter G00 menerjemahkan ukuran konten dan dekorasi secara konsisten. Flag transisi fullscreen, satu timer penggabung dan penanda permintaan keluar dimiliki shell.
+normalFrame berupa origin frame layar dan dimensi frame luar normal dalam pt. Adapter geometri S05 yang diuji lokal menerjemahkan ukuran konten dan dekorasi secara konsisten. Flag transisi fullscreen, satu timer penggabung dan penanda permintaan keluar dimiliki shell.
 
 **State transitions**
 
@@ -122,6 +124,8 @@ Hentikan penerimaan pekerjaan baru dan batalkan pengiriman input konten. Finalka
 
 ## Build plan
 
+Tiap tugas membuktikan kontrak dengan event terkendali dan regresi host lokal yang tersedia. Beri label terhalang pada kasus fisik yang belum dapat dijalankan. Pemilik S16 mengukur perilaku produk pada matriks lengkap G00b.
+
 T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebelumnya. Setelah perubahan, ulangi uji tahap terdampak.
 
 1. **T1** · Sambungkan frame normal dan validator layar ke startup. Uji koordinat negatif, skala berbeda dan layar hilang (AC-03, AC-21)
@@ -158,4 +162,12 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 - [Apple · NSWindow.screen](https://developer.apple.com/documentation/appkit/nswindow/screen) · Layar yang memuat sebagian besar jendela dapat tidak tersedia saat jendela sepenuhnya di luar layar.
 - [Apple · NSScreen.visibleFrame](https://developer.apple.com/documentation/appkit/nsscreen/visibleframe) · Periksa kembali area terlihat saat konfigurasi berubah, termasuk ruang Dock dan menu.
 
-Rujukan Apple memberi konteks macOS. Dukungan Blood Native UI tetap memerlukan pembuktian G00.
+Rujukan Apple memberi konteks macOS. Dukungan Blood Native UI tetap memerlukan pembuktian G00b pada S16.
+
+## Batas adapter sementara
+
+S01 membuktikan runner dan keputusan simpan pada satu host. Di S02 sampai S15 gunakan kebijakan sementara G00a, pertahankan gate lokal dan pengujian fitur terkait. Pemilik scope menyimpan kontrak host yang sempit, outlet event tunggal, tes lokal serta jejak kegagalan. Kegagalan menahan jalur yang terdampak. Isolasi perubahan di adapter Blood UI, kembalikan pin dan implementasi terakhir yang terbukti tanpa merusak profil, dan usulkan perbaikan pada Blood UI. S16 G00b menguji ulang pada shell terintegrasi sebelum G09c. API akhir dan minimum macOS memerlukan bukti tersebut.
+
+## Bukti lokal G06b
+
+Uji frame sintetis dua skala, drag tanpa resize, pelepasan layar, fullscreen, wake dan buka kembali. Periksa berkas dan keputusan simpan pada dua proses lokal. Jalankan build, integrasi, kontrol negatif dan regresi native yang tersedia sekarang. Hasil lokal wajib gagal menahan gate ini sampai diperbaiki dan diulang. Skenario fisik lintas host yang belum tersedia masuk register S16 bersama pemilik, batas dan artefak lokal. Pengujian menu pada produk terintegrasi, dua layar, sleep alami dan keluaran VoiceOver lengkap menjadi bukti G00b sebelum G09c. Kriteria perilaku produk berlaku utuh. Event terkendali hanya membuktikan kontrak setempat.

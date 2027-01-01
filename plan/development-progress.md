@@ -7,12 +7,12 @@
 | Indikator | Posisi terakhir |
 |---|---|
 | Planning | 17 dari 17 desain dicatat dan dikonfirmasi sebagai dasar perencanaan. 5 epic dan 17 spesifikasi. Saat validasi ulang, 0001 berstatus `In Progress` dan 16 lainnya `Proposed`. Review dokumen tidak menggantikan review implementasi |
-| Current phase | Tahap 00 · Technical Feasibility. G00 tertahan |
-| Current scope | S01 · [V1 lulus, T2 parsial, V5 gagal](../experiments/s01/README.md) |
-| Next recommended scope | [S01](../docs/scope/foundation.md#s01) · [0001](../docs/specs/0001-technical-feasibility/index.md) · [protokol G00](../docs/specs/0001-technical-feasibility/verify.md) |
+| Current phase | Tahap 00 · G00a dalam pemeriksaan. G00b dijadwalkan S16 |
+| Current scope | S01 · [V1 dan jalur simpan F](../experiments/s01/README.md#bukti-native-f) |
+| Next recommended scope | S02 pada Gelombang 02 sesudah G00a dan serah terima Parent |
 | Completed scope | 0 dari 17 |
 | Remaining scope | 17, S01 sampai S17 |
-| Blocked scope | S01 tertahan pada G00. S02 belum boleh dimulai. S03 sampai S17 menunggu dependency |
+| Blocked scope | S02 menunggu G00a. G00b di S16 menahan G09c dan S17. V5 masih gagal |
 | Overall development progress | **0%** · 0 dari 17 scope selesai. Sesi perencanaan tidak menjalankan build, uji aplikasi, pengukuran atau verifikasi native |
 | Proyeksi | Realistic bersyarat 564 jam aktif dan 24 jam cadangan, 98 hari kerja. Waktu tunggu perangkat dan perbaikan host di luar estimasi |
 
@@ -22,8 +22,8 @@ Planning Status mengikuti status scope dan spec. `in-progress` pada kolom desain
 
 | Order | Scope ID | Scope Name | Spec Reference | Planning Status | Development Status | Review Status | Verification Status | Testing Status | Progress | Blocker | Last Updated | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 01 | [S01](../docs/scope/foundation.md#s01) | Kelayakan teknis Blood Native UI | [0001](../docs/specs/0001-technical-feasibility/index.md) | in-progress · In Progress | Terhalang | Belum dimulai | Terhalang | Terhalang | 10% | G00, menu, Dock, dua layar dan VoiceOver | 2027-01-01 | [T1 dan T2 parsial](../experiments/s01/README.md) · RC1 lulus pada probe. 6 dari 60 jam rencana. Verify dan Test Beta tetap terbuka |
-| 02 | [S02](../docs/scope/foundation.md#s02) | Fondasi proyek dan bundle | [0002](../docs/specs/0002-project-foundation/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | G00 | 2026-12-31 | Tetapkan ID permanen di S02 |
+| 01 | [S01](../docs/scope/foundation.md#s01) | Kelayakan teknis Blood Native UI | [0001](../docs/specs/0001-technical-feasibility/index.md) | in-progress · In Progress | Berjalan | Belum dimulai | Berjalan | Belum diuji | 46% | Validasi G00a | 2027-01-01 | [V1 diadopsi dan F tersedia](../experiments/s01/README.md#bukti-native-f). Porsi sementara T1 6/13 jam pengembangan |
+| 02 | [S02](../docs/scope/foundation.md#s02) | Fondasi proyek dan bundle | [0002](../docs/specs/0002-project-foundation/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | G00a | 2027-01-01 | O02 disetujui. Uji keunikan dan isolasi di S02 |
 | 03 | [S03](../docs/scope/foundation.md#s03) | Standar kode dan pemeriksaan lokal | [0003](../docs/specs/0003-local-build-checks.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | /audit setelah S02 |
 | 04 | [S04](../docs/scope/foundation.md#s04) | Kontrak domain dan kepemilikan state | [0004](../docs/specs/0004-shell-domain-contracts/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G02 · kontrak tunggal stabil · RC2 |
 | 05 | [S05](../docs/scope/shell.md#s05) | Siklus jendela tunggal | [0005](../docs/specs/0005-window-lifecycle.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G03 · satu jendela dan satu keluar · RC1 |
@@ -37,8 +37,8 @@ Planning Status mengikuti status scope dan spec. `in-progress` pada kolom desain
 | 13 | [S13](../docs/scope/integration.md#s13) | Komposisi tampilan kontekstual | [0013](../docs/specs/0013-contextual-composition.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G08b · dua konfigurasi pulih · RC2, RC4 |
 | 14 | [S14](../docs/scope/quality.md#s14) | Pemulihan sumber dan sesi | [0014](../docs/specs/0014-failure-recovery.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G09a · kegagalan terisolasi · RC4 |
 | 15 | [S15](../docs/scope/quality.md#s15) | Diagnostik lokal dan kegagalan simpan | [0015](../docs/specs/0015-local-diagnostics.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G09b · kegagalan simpan aman · RC1, RC3 |
-| 16 | [S16](../docs/scope/quality.md#s16) | Stabilitas sesi dan aksesibilitas | [0016](../docs/specs/0016-stability-accessibility.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G09c · siap validasi rilis · RC6 |
-| 17 | [S17](../docs/scope/quality.md#s17) | Validasi rilis mandiri | [0017](../docs/specs/0017-release-validation/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | GA, regresi penuh dan §8 · RC5, RC6 |
+| 16 | [S16](../docs/scope/quality.md#s16) | Stabilitas sesi dan aksesibilitas | [0016](../docs/specs/0016-stability-accessibility.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2027-01-01 | G00b semua kewajiban native sebelum G09c. Kriteria lama tetap |
+| 17 | [S17](../docs/scope/quality.md#s17) | Validasi rilis mandiri | [0017](../docs/specs/0017-release-validation/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2027-01-01 | S16 G00b dan G09c wajib sebelum G10 |
 
 ## Aturan pembaruan
 
@@ -57,14 +57,16 @@ Planning Status mengikuti status scope dan spec. `in-progress` pada kolom desain
 | D03 | Model 0004 dikonfirmasi. Nilai sesi hanya di memori, preferensi shell satu profil | AppId dibedakan dari SessionId, ViewId opsional dan lokal | [0004](../docs/specs/0004-shell-domain-contracts/index.md) |
 | D04 | R kosong lokal. U memakai sumber memori dan satu ViewProvider sinkron | AC-11 menguji ID yang dibuat sesudah build tanpa cabang bisnis | [0011](../docs/specs/0011-app-source-snapshots/index.md), [0012](../docs/specs/0012-generic-sessions/index.md) |
 | D05 | Enam rekomendasi review disetujui untuk perencanaan | Kontrak, milestone dan bukti RC1 sampai RC6 masuk ke scope yang ada. Tambahan Realistic 18 jam aktif | [Keputusan dan uji](#review-rc) · [Estimasi](development-timeline.md) |
-| D06 | S01 memakai pin percobaan Blood 0.0.23. Runner masih kandidat | Hanya macOS 27.3.1 teruji. Window.poll belum menutup celah V5 dan V6 | [Hasil G00](../experiments/s01/README.md) |
+| D06 | Blood 0.0.23 dipakai sementara dengan adapter Runner. Batas OS akhir pada G00b | Uji unit, profil dan rollback lokal wajib. [Bukti F](../experiments/s01/README.md#bukti-native-f) belum menutup V5 dan V6 | [Keputusan](../docs/specs/0001-technical-feasibility/index.md) |
 
 ## Open decisions dan known issues
 
+Keputusan pengguna DEV07 menyetujui build-first. G00a di S01 membuka S02 setelah commit terverifikasi, review independen, pengujian dan serah terima Parent. G00b wajib pada S16 Gelombang 06 sebelum G09c dan S17. G10 tetap memerlukan semua kriteria penerimaan pada kandidat akhir. Riwayat P01 sampai DEV06 menunjukkan urutan sebelum revisi. O02 ditutup atas konfirmasi pemilik, sedangkan uji produk masih menunggu S02.
+
 | ID | Pemilik dan tenggat | Kondisi, rekomendasi dan bukti penutup |
 |---|---|---|
-| O01 | Pengembang · S01 | [Jejak dan langkah pengulangan](../experiments/s01/README.md). [RC1](../experiments/s01/README.md#hasil-rc1-d) lulus pada probe. Lengkapi V2 dan V3, drag, perpindahan layar, sleep, menu, Edit, VoiceOver dan perubahan sistem sebelum mengunci loop serta batas OS |
-| O02 | Pemilik produk · S02 | Nilai final bundle ID sengaja ditunda sampai S02. Konfirmasi domain penerbit, gunakan pola `<domain-terbalik>.workspace` dan akhiran `.test` untuk U. Periksa identitas dan profil terhadap PoC sebelum mengunci |
+| O01 | S16 · Gelombang 06 | [G00b](../docs/specs/0001-technical-feasibility/verify.md#g00b). V2 input tersembunyi dan sleep/wake parsial. V4 dua layar terhalang. V5 menu gagal. V6 keyboard parsial, VoiceOver, tema dan gerak belum lengkap. Ulangi V1 dan V3 dalam R dan U, putuskan API serta minimum macOS sebelum G09c |
+| O02 | Pemilik produk · disetujui | O02 sudah diputuskan. R `io.github.ojiepermana.workspace` dan U `io.github.ojiepermana.workspace.test`. S02 memeriksa keunikan, metadata dan isolasi profil terhadap PoC dan satu sama lain. |
 | O03 | Pengembang · S06, S09 dan S10 | Kalibrasi token, format preferensi, publikasi eksklusif backup, AtomicFile dan finalisasi SyncDir, argumen default sementara dan interval penggabungan perubahan. Gunakan hasil Retina, hash dan jejak commit |
 | O04 | Pengembang · S11 dan S15 | Tinjau aturan descriptor ambigu, timeout usulan 5 detik dan batas log usulan 5 MB serta 7 hari dengan data terkendali |
 | O05 | Pengembang dan pemilik rilis · S07, S16 dan S17 | Buktikan atribusi jaringan per PID R dan U di S07. Kalibrasikan waktu, frame dan input sebelum G09c dan ulangi semua kontrol di G10. Nilai dampak penyimpangan §8.2 satu per satu |
@@ -87,7 +89,7 @@ P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/s
 | Struktur dan tautan | 37 dokumen diperiksa. Seluruh 1.076 rujukan lokal beserta target bagian yang digunakan dapat ditemukan. Setiap scope terhubung dua arah dengan spesifikasinya |
 | PRD dan keterlacakan | Hash PRD tetap. Cakupan rencana 19/19 SH, 28/28 AC, 11 pemeriksaan untuk 4 kelompok §8.1 dan 5 sasaran §8.2. Seluruh 63 baris berstatus Belum diuji |
 | Urutan dan estimasi | 20 dependency wajib dan 5 opsional tanpa siklus. Jalur kritis, jam per tugas, kapasitas mingguan dan tiga proyeksi konsisten. Diagram dependency dan Gantt berhasil dirender. Gantt Realistic mencakup 93 hari aktif dan 4 hari cadangan |
-| Batas hasil | Kelulusan G00 hingga G10 memerlukan bukti aplikasi tersendiri. P02 tidak menandai satu pun milestone build, verifikasi atau pengujian selesai |
+| Batas hasil | Kelulusan G00a, G00b sampai G10 memerlukan bukti aplikasi tersendiri. P02 tidak menandai satu pun milestone build, verifikasi atau pengujian selesai |
 
 <a id="review-rc"></a>
 ### Catatan pemeriksaan independen
@@ -115,6 +117,7 @@ P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/s
 | DEV04 · 2027-01-01 | [Tiga jalur simpan normal E](../experiments/s01/README.md#v3-pada-target-tersedia), 5 uji logika dan headless pada F. Jam aktif dan pasif belum diukur | V2 dan regresi gagal simpan pada F | D06 tetap bersyarat | BUG-002 diperbaiki. BUG-001 diulang setelah draw | S01 T2 | Periksa kedua pilihan tanpa injeksi keputusan pada build yang sama |
 | DEV05 · 2027-01-01 | [Uji tanpa layar](../experiments/s01/README.md#t2-tanpa-layar). 10 kasus tanpa cache, 9 replay, 48 mutasi dan kontrol guard. Jam aktif belum diukur | Masih perlu desktop native di F untuk bukti host | Bukti replay terpisah dari acceptance | BUG-003 dan uji pin | S01 T2 | [Satu sesi Mac](../experiments/s01/native-session.md) setelah desktop aktif |
 | DEV06 · 2027-01-01 | [Bukti F](../experiments/s01/README.md#bukti-native-f). Dua keputusan RC1, sembilan profil V3 dan reopen V2. Jam aktif belum diukur | Dock dipulihkan dengan operator. Sleep dan wake alami terhalang | Tahan keputusan siklus host | Uji ulang BUG-001 serta BUG-002 | S01 T2 | Verifikasi sleep dan wake pada PID sama di V2 |
+| DEV07 · 2027-01-01 | Keputusan pengguna build-first, PRD §3.1 dan §10, O02. Review dan pengujian G00a diperlukan | Validasi host V1 sampai V6 tetap di S16 G00b | Runner sementara dan keputusan akhir sebelum G09c | V5 gagal dan V2 parsial tetap di register | S01 T2 | Periksa G00a lalu serahkan ke Parent |
 
 ### Format catatan sesi berikut
 
@@ -128,8 +131,8 @@ P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/s
 
 ## Resume point
 
-Lanjutkan S01 T2 dari [sesi native](../experiments/s01/native-session.md). Pertahankan adopsi desain dan T1. Build F memulihkan fokus dan simpan. Bukti V2 dan V3 tersisa pada host. S02 tertahan oleh G00.
+Gunakan [protokol build-first](../docs/specs/0001-technical-feasibility/verify.md#g00a) dan [laporan S01](development-waves/S01/development-report.md). Pertahankan desain dan T1. Selesaikan review serta test G00a. Parent menangani publikasi dan aktivasi S02 sesuai protokol.
 
 ```text
-$develop Kelayakan teknis Blood Native UI (S01). Ikuti docs/specs/0001-technical-feasibility/index.md dan verify.md. Periksa pekerjaan S01 yang sudah ada dan lanjutkan hanya tahap 00 pada Mac arm64, catat bukti G00 dan perbarui plan/development-progress.md serta estimasi. Berhenti sebelum S02.
+$develop S01 T2. Tinjau bukti F sesuai G00a. Serahkan ke Parent setelah gate lengkap. Gelombang 02 dilanjutkan oleh Leader baru.
 ```

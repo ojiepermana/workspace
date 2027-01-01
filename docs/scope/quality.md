@@ -12,7 +12,7 @@ Uji kegagalan pembacaan, descriptor, pembukaan dan hasil tertunda pada tujuan ny
 
 **Done when:** Kandidat rusak tidak membuang sesi, retry sah memulihkan sumber dan hasil lama tidak bisa mengambil alih konteks terbaru. Injeksi U hanya memengaruhi permintaan atau pendaftaran yang dituju.
 
-S14 · PRD §4.1, 7.3, 7.4, 7.6 · Wajib S13 · Disarankan S10  
+S14 · PRD §4.1, 7.3, 7.4, 7.6 · Wajib S13 · Disarankan S10
 SH-02, SH-06, SH-08, SH-11, SH-14, SH-15, SH-16 · AC-06, AC-09, AC-13, AC-14, AC-15, AC-16, AC-18, AC-19, AC-27
 
 - [x] Design it (spec): `/architect Pemulihan sumber dan sesi`
@@ -35,7 +35,7 @@ Pisahkan pesan kegagalan, retensi log dan pemulihan saat keluar dengan sesi hidu
 
 **Done when:** Pesan tetap dapat ditindaklanjuti tanpa status. Berkas terakhir aman, retensi terbatas dan gangguan log tidak menghentikan shell. Modal tetap terjangkau dari Dock dan retry tidak merusak cadangan terakhir.
 
-S15 · PRD §7.5, 7.6, 8.1 · Wajib S10, S12 · Disarankan S14  
+S15 · PRD §7.5, 7.6, 8.1 · Wajib S10, S12 · Disarankan S14
 SH-01, SH-08, SH-09, SH-11, SH-14, SH-19 · AC-09, AC-20, AC-22, AC-24, AC-25, AC-27
 
 - [x] Design it (spec): `/architect Diagnostik lokal dan kegagalan simpan`
@@ -55,15 +55,16 @@ Spec [0015](../specs/0015-local-diagnostics.md)
 
 Uji beban pergantian, pembersihan resource dan alur keyboard dengan VoiceOver pada shell lengkap.
 
-**Done when:** Sesudah 1.000 perpindahan hanya dua sesi pernah dibuat. Setelah penghapusan seluruh referensi sesi nol. Alur utama dapat diselesaikan tanpa mouse. Sebelum G09c, kalibrasi membedakan frame terlihat dari input yang sudah diterima.
+**Done when:** Sesudah 1.000 perpindahan hanya dua sesi pernah dibuat. Setelah penghapusan seluruh referensi sesi nol. Alur utama dapat diselesaikan tanpa mouse. Sebelum G09c, kalibrasi membedakan frame terlihat dari input yang sudah diterima. S16 di Gelombang 06 wajib meluluskan G00b sebelum G09c. Catat bukti tiap baris [matriks host](../specs/0001-technical-feasibility/verify.md#g00b).
 
-S16 · PRD §4.3, 5.4, 7.4, 8.1, 9.3 · Wajib S14, S15  
-SH-01, SH-04, SH-06, SH-10, SH-14, SH-17, SH-18 · AC-08, AC-11, AC-12, AC-19, AC-22, AC-23, AC-24, AC-26, AC-28
+S16 · PRD §3.1, 4.3, 5.4, 7.4, 8.1, 9.3 · Wajib S14, S15
+SH-01, SH-04, SH-06, SH-10, SH-14, SH-17, SH-18 · AC-08, AC-11, AC-12, AC-19, AC-22, AC-23, AC-24, AC-26, AC-28 · Alihan S01 juga mencakup SH-09, SH-12 dan AC-01, AC-03, AC-10, AC-20, AC-21
 
 - [x] Design it (spec): `/architect Stabilitas sesi dan aksesibilitas`
 - [ ] Build it: `/develop Stabilitas sesi dan aksesibilitas`
    - [ ] Tren resource dan pelepasan (AC-11, AC-12, AC-19, AC-23, AC-24)
    - [ ] Kalibrasi frame dan input, aksesibilitas dan regresi perangkat (AC-08, AC-19, AC-22, AC-23, AC-24, AC-26, AC-28)
+   - [ ] G00b · Ulangi V1–V6 terintegrasi, tuntaskan celah host, tetapkan API serta batas macOS sebelum G09c (AC-01, AC-03, AC-10, AC-20, AC-21, AC-22, AC-26)
 - [ ] Verify it: `/check verify Stabilitas sesi dan aksesibilitas`
 - [ ] Test it: `/test Stabilitas sesi dan aksesibilitas`
 
@@ -79,7 +80,7 @@ Validasi bundle bersih, isolasi, operasi luring, regresi, pengukuran dan bukti p
 
 **Done when:** Seluruh SH, AC dan §8.1 lulus pada profil yang tepat, pengukuran §8.2 ditinjau dan paket bukti §10 lengkap. Bukti AC-02 tersedia per PID R dan U. Hasil waktu memakai alat yang lolos kalibrasi.
 
-S17 · PRD §2, 3, 8.1, 8.2, 9, 10 · Wajib S16  
+S17 · PRD §2, 3, 8.1, 8.2, 9, 10 · Wajib S16 dengan G00b lalu G09c
 SH-01 hingga SH-19 · AC-01 hingga AC-28
 
 - [x] Design it (spec): `/architect Validasi rilis mandiri`

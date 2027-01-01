@@ -2,7 +2,7 @@
 
 Blood Workspace Shell dirancang sebagai ruang kerja satu jendela untuk **macOS Apple Silicon (arm64)**. Pengguna dapat membuka Workspace tanpa internet atau akun, mengatur preferensi lokal, lalu melanjutkan pekerjaan dengan posisi dan ukuran jendela yang dipulihkan.
 
-**Status proyek — validasi kelayakan teknis (S01).** [Eksperimen S01](experiments/s01/README.md) berhasil membuka jendela secara luring pada satu Mac (V1). Menu belum memenuhi syarat (V5), sedangkan V2, V3, V4, dan V6 masih terhalang. G00 belum lulus sehingga S02 belum dapat dimulai. Lihat [progres pengembangan](plan/development-progress.md) untuk rincian setiap tahap.
+**Urutan build-first disetujui.** [Jendela luring V1 dan pemulihan fokus F](experiments/s01/README.md#bukti-native-f) mendasari keputusan build. G00a di S01 membuka S02 setelah commit terverifikasi, review independen, pengujian dan serah terima Parent. G00b wajib pada S16 Gelombang 06 sebelum G09c dan S17. G10 tetap memerlukan semua kriteria penerimaan pada kandidat akhir. Lihat [progres](plan/development-progress.md) untuk hasil tiap tahap.
 
 ## Pengalaman pertama di v1
 
@@ -22,8 +22,8 @@ Kedua target menggunakan kode inti dan navigasi yang sama. [Uji modularitas AC-1
 Gunakan **Bloodlang** untuk logika aplikasi dan **Blood UI (Blood Native UI)** untuk seluruh antarmuka native. Eksperimen S01 menggunakan Blood 0.0.23. Versi minimum macOS untuk produk belum ditetapkan.
 
 1. Baca [aturan repositori](AGENTS.md) dan [spesifikasi kelayakan teknis S01](docs/specs/0001-technical-feasibility/index.md).
-2. Tinjau [hasil S01 dan cara mengulang percobaan](experiments/s01/README.md) bersama [protokol verifikasi G00](docs/specs/0001-technical-feasibility/verify.md). Periksa dukungan lima menu berbahasa Indonesia dan lengkapi bukti untuk empat uji yang terhalang.
-3. Catat bukti untuk V1–V6, termasuk siklus jendela, perilaku saat keluar, perpindahan layar, menu, fokus, dan aksesibilitas. Gunakan hasil G00 untuk menentukan langkah berikutnya dalam [urutan pengembangan](plan/development-order.md).
+2. Periksa [bukti F](experiments/s01/README.md#bukti-native-f) serta [protokol G00a](docs/specs/0001-technical-feasibility/verify.md#g00a). Ikuti [urutan pengembangan](plan/development-order.md) saat memulai S02. O02 sudah diputuskan. R `io.github.ojiepermana.workspace` dan U `io.github.ojiepermana.workspace.test`. S02 memeriksa keunikan, metadata dan isolasi profil terhadap PoC dan satu sama lain.
+3. Catat batas adapter dan jalankan regresi di setiap scope. Menu V5 masih gagal. S16 menuntaskan [G00b](docs/specs/0001-technical-feasibility/verify.md#g00b), termasuk semua bagian V2, layar kedua dan aksesibilitas.
 
 ## Peta dokumentasi
 

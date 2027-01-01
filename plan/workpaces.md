@@ -44,7 +44,17 @@ PoC di `../BloodMiniApps/` menunjukkan dua library Blood arm64 dipanggil melalui
 \
 Gunakan Blood 0.0.23 sebagai acuan awal dan Blood Native UI untuk seluruh UI shell. Tidak menggunakan Rust, GPUI atau WebView. Catat versi yang benar-benar diuji. Kewajiban berjalan tanpa jaringan berlaku saat aplikasi digunakan. Dokumentasikan dependensi build secara terpisah agar build dapat direproduksi dari checkout bersih.\
 \
-### 3.1 Tahap 00 \'97 bukti sebelum memilih implementasi jendela\
+### 3.1 Tahap 00 dan 09 \'97 bukti sebelum memilih implementasi jendela\
+\
+Keputusan pemilik produk, revisi build-first atas pasal 3.1. Bukti kelayakan memiliki dua gerbang. Kriteria penerimaan, batas produk dan kewajiban regresi untuk rilis tetap berlaku.\
+\
+G00a pada Gelombang 01 S01 membuka S02 sesudah desain, pengembangan, verifikasi, review independen dan pengujian. Buktikan pin Blood dan Blood Native UI, executable arm64, bundle luring V1 yang sudah diterima, satu jendela native dan penyelesaian keluar pada build F. Uji simpan normal serta gagal dengan tombol merah, Cmd+W dan Cmd+Q. RC1 menuntut permintaan berulang dari minimize, pemulihan dialog yang sama, Dock, fokus awal Coba Lagi, navigasi keyboard, kedua keputusan pada proses berbeda dan satu pelepasan. Batasi klaim ke versi yang diuji.\
+\
+Gelombang 02 sampai 05 boleh membangun secara bertahap dengan pengujian lokal dan regresi wajib di setiap scope. Pisahkan kebijakan shell dari adapter Blood UI. Dokumentasikan kontrak yang belum terbukti, pemilik, bukti lokal dan cara membatalkan pilihan. Bila kemampuan wajib gagal, tahan jalur terkait dan usulkan perbaikan di Blood UI. Hindari asumsi API tetap dan pertahankan data pengguna ketika mengembalikan versi adapter.\
+\
+G00b wajib di Gelombang 06 S16 sesudah S14 dan S15, sebelum G09c dan S17. Jalankan ulang V1 sampai V6 pada produk terintegrasi. Buktikan input tertahan saat tersembunyi, sleep dan wake sistem, RC1, geometri dua layar, menu lengkap, VoiceOver, tema serta Reduce Motion. Tuntaskan semua kekurangan native dan tetapkan API serta minimum macOS berdasarkan hasil. Kegagalan wajib atau bukti yang belum tersedia menahan G00b, G09c dan S17. Regresi rilis G10 tetap terpisah.\
+\
+Tabel berikut mencatat kewajiban kumulatif. Jendela minimal dipakai lebih dulu dan pengujian host dituntaskan pada shell terintegrasi.\
 \
 PoC memakai `ui.app.run`. Pada salinan paket UI di PoC, `ui.app.QuitPolicy` mencatat keterbatasan pembedaan permintaan tutup dan keluar pada Runner. `WindowInfo` berisi ukuran, skala dan fokus, sedangkan posisi tersedia melalui jalur terpisah seperti `Window.panel_origin`. Verifikasi perilaku pada Mac yang ditargetkan sebelum mengandalkan API tersebut.\
 \
@@ -250,7 +260,7 @@ Gunakan penyedia tampilan **sinkron** yang sederhana untuk v1. Tandai setiap pil
 \
 ### 7.5 Preferensi, pemulihan dan keluar\
 \
-- Tetapkan bundle identifier permanen milik Workspace pada tahap 01. Gunakan identitas dan direktori profil berbeda untuk rilis, pengujian dan PoC. Simpan data shell di Application Support milik pengguna, terpisah dari bundle.\
+- Keputusan O02. Pemilik produk mengonfirmasi namespace GitHub ojiepermana. Gunakan bundle identifier permanen io.github.ojiepermana.workspace untuk rilis dan io.github.ojiepermana.workspace.test untuk uji. Pada tahap 01 periksa keunikan dan isolasi keduanya terhadap satu sama lain dan PoC. Gunakan identitas dan direktori profil berbeda untuk rilis, pengujian dan PoC. Simpan data shell di Application Support milik pengguna, terpisah dari bundle.\
 - Terapkan perubahan bilah status segera dan coba simpan saat berubah. Gabungkan rentetan perpindahan atau resize menjadi satu penulisan setelah interaksi mereda. Catat perpindahan tanpa resize. Tulis melalui berkas sementara di direktori yang sama lalu ganti secara atomik.\
 - Simpan posisi dan ukuran normal terakhir. Saat peluncuran, perubahan monitor atau wake, validasi ukuran, skala dan area kerja layar yang tersedia. Sesuaikan atau pusatkan ulang bila perlu agar bilah judul, kontrol macOS, + dan Pengaturan terjangkau. Utamakan area kerja yang tersedia jika ukurannya lebih kecil dari minimum usulan.\
 - Jika data hilang, pakai default. Jika rusak, gunakan default yang aman dan pertahankan berkas asli untuk pemulihan sebelum menggantinya. Migrasikan hanya versi lama yang dikenali dan validasi hasil sebelum menulis. Untuk versi lebih baru atau tidak dikenal, gunakan default selama sesi, beri tahu pengguna dan jangan menimpa berkas.\
@@ -338,7 +348,7 @@ Setiap tahap menyertakan pengujian bagian yang sudah tersedia dan regresi tahap 
 \
 | Tahap | Hasil | Verifikasi |\
 |---|---|---|\
-| 00 \'b7 Kelayakan teknis | Percobaan jendela Blood, pilihan API, batas dukungan macOS | Bukti \'a73.1 pada Mac Apple Silicon |\
+| 00 \'b7 Kelayakan teknis | Jalur build sementara, bundle luring, jendela arm64 dan keluar aman | G00a pada S01 dengan V1 dan simpan normal serta gagal termasuk RC1 F. API dan batas macOS masih sementara |\
 | 01 \'b7 Fondasi proyek | Proyek mandiri, bundle arm64, identitas rilis dan uji, profil terpisah, instruksi build | Periksa artefak awal dan peluncuran dari luar proyek |\
 | 02 \'b7 Kontrak internal | Identitas, tujuan, snapshot, siklus hidup, aturan transisi dan batas penyedia | Uji aturan data serta transisi tanpa jendela |\
 | 03 \'b7 Jendela | Satu jendela, fokus, tutup, keluar, reopen dan pembacaan geometri | Uji siklus jendela \'a74.3 tanpa bergantung pada MiniDock |\
@@ -347,7 +357,7 @@ Setiap tahap menyertakan pengujian bagian yang sudah tersedia dan regresi tahap 
 | 06 \'b7 Preferensi | Simpan atomik, pemulihan geometri, skema, profil dan default sementara | AC-03, AC-21, uji skema preferensi dan peluncuran dengan default sementara |\
 | 07 \'b7 AppSource | Sumber uji di memori, validasi, revisi, hitungan dan scroll | AC-04, jalur daftar AC-06 dan AC-08, uji keputusan sumber \'a77.3 |\
 | 08 \'b7 ViewProvider | Penyedia generik, nilai uji, siklus hidup dan dua konfigurasi layout | AC-05 hingga AC-08, AC-11 hingga AC-13, AC-17 hingga AC-19, AC-22 hingga AC-24 dan AC-28 |\
-| 09 \'b7 Ketahanan | Injeksi kegagalan, penolakan event lama, pemulihan dan diagnostik | AC-09, AC-14 hingga AC-16, AC-20, AC-27 serta verifikasi pemulihan dan log \'a78.1 |\
+| 09 \'b7 Ketahanan | Injeksi kegagalan, penolakan event lama, pemulihan dan diagnostik, validasi host terintegrasi dan keputusan API serta dukungan macOS final | AC-09, AC-14 hingga AC-16, AC-20, AC-27 serta verifikasi pemulihan dan log \'a78.1. S16 memerlukan G00b sebelum G09c dan S17 |\
 | 10 \'b7 Validasi rilis | Build bersih, aksesibilitas, isolasi dan pengukuran | AC-10, AC-25, AC-26, regresi AC-01 hingga AC-28 dan seluruh \'a78 |\
 \
 ### Definisi selesai\

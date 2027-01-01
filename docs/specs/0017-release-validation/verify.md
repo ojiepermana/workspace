@@ -1,5 +1,7 @@
 # Verifikasi 0017
 
+Syarat masuk S17 ialah [G00b](../0001-technical-feasibility/verify.md#g00b) pada S16 diikuti G09c. Ulangi V1 sampai V6 dan seluruh AC sesuai profil pada kandidat akhir. Setiap perubahan API, pin, OS atau sumber membatalkan bukti yang terpengaruh dan mewajibkan pengulangan sebelum G10.
+
 [Kembali ke spesifikasi](index.md) · Skenario terencana, belum dijalankan.
 
 ## Lingkungan dan bukti
@@ -15,7 +17,7 @@ Satu rekaman per kombinasi Mac, RAM, versi macOS, versi Blood dan CLT, konfigura
 
 ## Syarat wajib §8.1
 
-1. Periksa seluruh isi bundle, dependensi langsung, transitif dan statis dari manifest, laporan linker, simbol, sumber inti serta path dan aset. Cocokkan dengan daftar izin host dari G00. Pastikan tidak ada PoC, library bisnis, loader, penyedia atau data uji, tombol Pasang, sakelar simulasi atau path absolut proyek. Jangan mengandalkan satu pencarian teks.
+1. Periksa seluruh isi bundle, dependensi langsung, transitif dan statis dari manifest, laporan linker, simbol, sumber inti serta path dan aset. Cocokkan dengan daftar izin host dari G00a dan keputusan akhir G00b. Pastikan tidak ada PoC, library bisnis, loader, penyedia atau data uji, tombol Pasang, sakelar simulasi atau path absolut proyek. Jangan mengandalkan satu pencarian teks.
 2. Untuk AC-25 pada R, gunakan pengamat terkalibrasi yang sama. Di Mac tanpa checkout, direktori PoC atau profil pengembangan, mulai observasi sebelum proses. Gunakan pencatatan permintaan resolusi nama, koneksi, pengiriman dan proses anak yang dapat diatribusikan ke PID. Validasi kemampuan alat mendeteksi upaya gagal dengan kontrol terpisah. Jalankan startup → Beranda → Tambah Aplikasi → Pengaturan → keluar. Ulangi luring. Nol upaya jaringan oleh shell dan nol proses Mini App. Ketiadaan paket yang terkirim saja tidak membuktikan nol upaya.
 3. Ulangi protokol [sesi](../0012-generic-sessions/index.md) dan [stabilitas serta perangkat](../0016-stability-accessibility.md) pada build akhir. Bandingkan create dan release, tren setelah pemanasan, kerja visual, kontrol dan fokus. Jalankan VoiceOver pada R dan U.
 4. Gunakan profil terpisah dan data uji untuk berkas hilang, korup, versi baru atau asing, migrasi bila tersedia, gagal baca dan tulis, default sementara, isolasi, rotasi dan retensi. Simpan hash asli dan hasil akhir, catatan backup serta bukti retry dan dua keputusan keluar. Ulangi [RC1](../0005-window-lifecycle.md) dari keadaan minimize dan [RC3](../0009-local-preferences/index.md) dengan dua kegagalan SyncDir, peluncuran ulang dan kegagalan finalisasi.

@@ -1,6 +1,6 @@
 # S01 · Bukti kelayakan native
 
-**G00 tertahan.** V1 lulus pada satu Mac. V5 gagal memenuhi syarat menu. V2, V3, V4 dan V6 memiliki bukti parsial. Belum ada keputusan akhir tentang loop atau minimum produk. [Protokol](../../docs/specs/0001-technical-feasibility/verify.md) tetap berlaku.
+**Build-first.** V1 diadopsi untuk G00a. Gunakan [bukti F](#bukti-native-f) dan [protokol dua gerbang](../../docs/specs/0001-technical-feasibility/verify.md). V5 menu gagal. S16 tetap bertanggung jawab atas matriks native, keputusan API akhir dan minimum macOS di G00b sebelum G09c serta S17.
 
 [Satu perintah tanpa layar](#t2-tanpa-layar) · [Protokol satu sesi native](native-session.md)
 
@@ -74,7 +74,7 @@ S01_PROFILE=$(mktemp -d "$dir/profile.XXXXXXXX") sandbox-exec \
   "$bin" 2>offline.log
 ```
 
-Pada A dan B, tiap proses memakai profil kosong baru. Untuk C, ikuti langkah T2 di bawah. Tanpa S01_PROFILE, kegagalan hanya simulasi. Untuk V2, open S01.app saat PID masih hidup. Untuk V3, tiap baris memakai satu peluncuran baru. Untuk V4 sampai V6, ulangi tindakan pada tabel dan protokol dengan operator, layar kedua dan VoiceOver. Simpan log per PID serta hasil sebelum dan sesudah. S02 tetap menunggu G00.
+Pada A dan B, tiap proses memakai profil kosong baru. Untuk C, ikuti langkah T2 di bawah. Tanpa S01_PROFILE, kegagalan hanya simulasi. Untuk V2, open S01.app saat PID masih hidup. Untuk V3, tiap baris memakai satu peluncuran baru. Untuk V4 sampai V6, ulangi tindakan pada tabel dan protokol dengan operator, layar kedua dan VoiceOver. Simpan log per PID serta hasil sebelum dan sesudah. Aturan lama menahan S02 hingga seluruh matriks lulus. Penerus kini memakai G00a.
 
 ## S01 T2 pada 1 Januari 2027
 
@@ -149,7 +149,7 @@ Binary D memakai [lingkungan S01](#lingkungan) dan profil sementara per peluncur
 
 ## Hasil RC1 D
 
-**RC1 lulus untuk keputusan keluar pada probe S01 di lingkungan tercatat.** Setelah gagal simpan, Coba Lagi mendapat fokus sebelum Tab pertama. Selama keputusan tertunda, permintaan keluar berulang mempertahankan jendela dan pilihan. Satu proses menyimpan ulang dan satu proses lain keluar tanpa berkas. Masing masing mencatat satu keputusan akhir, satu penutupan Runner, nol jendela sesudah tutup dan exit 0. V2, keseluruhan V3 dan G00 tetap terbuka.
+**RC1 lulus untuk keputusan keluar pada probe S01 di lingkungan tercatat.** Setelah gagal simpan, Coba Lagi mendapat fokus sebelum Tab pertama. Selama keputusan tertunda, permintaan keluar berulang mempertahankan jendela dan pilihan. Satu proses menyimpan ulang dan satu proses lain keluar tanpa berkas. Masing masing mencatat satu keputusan akhir, satu penutupan Runner, nol jendela sesudah tutup dan exit 0. V2 dan keseluruhan V3 pada integrasi tetap terbuka di G00b.
 
 Operator mengonfirmasi bahwa dari keadaan minimize ia menekan ⌘Q dan mengklik ikon S01 di Dock ketika keputusan masih tertunda pada percobaan sebelumnya. Pada D dengan pilihan keluar, operator sekali lagi mengklik ikon S01 saat dialog menunggu dan mengamati jendela sama dengan Coba Lagi langsung berfokus. Computer mengendalikan keyboard dan membaca kontrol melalui aksesibilitas macOS (AX). Upaya membaca Dock otomatis lewat ID bundle, nama dan jalur Dock mengalami timeout. Catatan klik Dock bersumber dari operator. Tidak ada perubahan izin atau pengaturan sistem.
 
@@ -340,4 +340,23 @@ Operator mengonfirmasi klik ikon aplikasi. Dua pembacaan sesudah laporan pertama
 
 Jejak PID 14094 adalah sampel sementara sebelum keputusan akhir. Profil collect normal dipertahankan untuk siklus daya. `pmset -g` melaporkan sleep 0 dan displaysleep 10. Pemeriksaan tersaring selama eksperimen tidak menemukan pasangan Sleep dan Wake. Pemilik perangkat mengonfirmasi baru layar padam. Perilaku host ketika tidur masih terhalang. Setelah wake alami periksa PID, handle, satu jendela dan fokus sebelum satu Spasi. Pengaturan diharapkan 3. Simpan ulang jejak akhir secara terpisah setelah exit. Tahan input pada desktop terkunci.
 
-V2 parsial. V3 pada probe F memiliki bukti tiga jalur awal dan dua keputusan termasuk fokus dan pengamatan operator. Peluncuran dari kondisi minimize terbukti dengan AX dan jejak keyboard. Klik Dock pada dialog berasal dari pengamatan operator. Perbandingan jumlah callback produk tetap di tahap penerapan. S01 T2 masih menunggu pasangan sleep dan wake. V4 sampai V6 mengikuti gerbang masing masing.
+V2 parsial. V3 pada probe F memiliki bukti tiga jalur awal dan dua keputusan termasuk fokus dan pengamatan operator. Peluncuran dari kondisi minimize terbukti dengan AX dan jejak keyboard. Klik Dock pada dialog berasal dari pengamatan operator. Perbandingan jumlah callback produk tetap di tahap penerapan. Status ini merekam sesi DEV06 sebelum revisi. Sleep dan wake wajib di G00b bersama input saat tersembunyi, V4 sampai V6 serta pengulangan produk.
+
+## Keputusan build-first
+
+### Kontrak sementara G00a
+
+Pengguna memilih build-first sesudah DEV06. T1 V1 tetap diadopsi pada A dan B. Log F terpisah membuktikan T2 simpan dan RC1 pada satu host. Profil keputusan menggunakan blob lokal satu byte. Ia membuktikan interaksi dan umur probe. Berkas preferensi produk, sesi R dan U, klik perangkat tambahan dan persyaratan rilis memiliki pengukuran tersendiri.
+
+| Data | Batas yang dapat dipakai S02 |
+|---|---|
+| Toolchain | `blood 0.0.23 (#d1b78d0b, store vintage #ce5d0f30)`. [Lock](package.lock) mematok ui dan ui.app pada commit `f3fc22cb0beab5bef698feaf274a7d472deb61af`. Cocokkan checksum lock dengan [hasil headless](evidence/t2-headless.log). |
+| Jendela | Runner, satu jendela Standard pada Mac arm64. Bukti peluncuran dan bundle mandiri ada di [V1](evidence/offline.log) dan [metadata](evidence/binaries.txt). Executable F SHA256 `b8618bb748aa0f5e8c5f6604ba6b793ed5238c878e43b5bf9e4aeb11f866bce6`. |
+| Keputusan akhir | [Matriks F](#matriks-v3-pada-f) dan [RC1](#rc1-dan-pemulihan-fokus) mencatat tiga pemicu, satu jendela, fokus awal, keputusan setelah gagal dan handle nol. Klik Dock dilaporkan operator. Ketika tombol merah sudah tidak tersedia, ⌘W digunakan untuk mengulang. |
+| Batas | Host yang diuji tercantum di [lingkungan](#lingkungan). Pisahkan pin kompilasi, minos pada biner dan versi yang benar benar diuji. S16 menentukan API dan minimum macOS produk sesudah validasi. |
+
+Gunakan kebijakan konfirmasi sebelum keluar. Simpan fokus dan status tertunda di inti Blood serta isolasi akses host di adapter Blood UI. Aksi keluar selama penulisan kembali ke keputusan yang sama. Pemilik S02 mencatat SHA pin dan build yang bisa dipulihkan. Bila pemasangan loop, pelepasan, fokus atau simpan mengalami regresi, tahan integrasi terkait, simpan bukti, batalkan perubahan adapter dan kembalikan versi terakhir yang lolos tanpa menyentuh profil. Jalankan lagi uji lokal. Untuk kekurangan host buka usulan perbaikan pada Blood UI sesuai aturan proyek. Pertahankan stack yang disetujui.
+
+### Kewajiban G00b
+
+Pemilik [S16 T5](../../docs/specs/0016-stability-accessibility.md#gerbang-host-g00b) wajib mengulang V1 sampai V6 pada shell sesuai profil, termasuk simpan normal dan gagal, RC1 dan hasil pengujian lokal yang sebelumnya lulus. V2 parsial untuk input tersembunyi, sleep dan wake. V4 perlu layar kedua serta drag, skala dan pemulihan. V5 gagal pada menu dan Edit. V6 masih memerlukan VoiceOver, tema dan Reduce Motion. [Panduan native](native-session.md) menentukan tindakan dan bukti aktual. G00b menahan G09c, S17 dan rilis sampai masalah wajib selesai. Semua bagian sebelum keputusan ini merekam percobaan beserta status pada saat pengambilan.

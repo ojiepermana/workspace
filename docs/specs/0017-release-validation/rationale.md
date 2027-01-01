@@ -53,4 +53,4 @@ Uji per tahap tetap diperlukan. G10 menutup risiko perbedaan antarversi dan memb
 - [Apple · Bundle.bundleIdentifier](https://developer.apple.com/documentation/foundation/bundle/bundleidentifier) · Identitas berasal dari CFBundleIdentifier pada properti bundle.
 - [Apple · MacOS Library Directory Details](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/MacOSXDirectories/MacOSXDirectories.html) · Panduan arsip Apple untuk lokasi Application Support pengguna dan pemisahan sumber daya bundle.
 
-Rujukan Apple memberi konteks macOS. Dukungan Blood Native UI tetap memerlukan pembuktian G00.
+Rujukan Apple memberi konteks macOS. Dukungan Blood Native UI tetap memerlukan pembuktian G00b pada S16.

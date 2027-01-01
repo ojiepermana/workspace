@@ -12,7 +12,7 @@ SH-01 hingga SH-19
 
 **Dependencies**
 
-[S16](../../scope/quality.md#s16) ([0016](../0016-stability-accessibility.md)). Kandidat bersih dan alat pengukuran yang sudah dikalibrasi.
+[S16](../../scope/quality.md#s16) ([0016](../0016-stability-accessibility.md)). G00b dan G09c harus lulus sebelum S17. Kandidat bersih dan alat pengukuran yang sudah dikalibrasi.
 
 ## Requirements
 
@@ -22,7 +22,7 @@ SH-01 hingga SH-19
 
 **Acceptance criteria**
 
-G10 · paket penerimaan lengkap. Seluruh SH, AC dan §8.1 lulus pada profil yang tepat, pengukuran §8.2 ditinjau dan paket bukti §10 lengkap. Bukti AC-02 tersedia per PID R dan U. Hasil waktu memakai alat yang lolos kalibrasi.
+G10 · paket penerimaan lengkap. Verifikasi kembali matriks native di pasangan akhir setelah G00b dan G09c. Seluruh SH, AC dan §8.1 lulus pada profil yang tepat, pengukuran §8.2 ditinjau dan paket bukti §10 lengkap. Bukti AC-02 tersedia per PID R dan U. Hasil waktu memakai alat yang lolos kalibrasi.
 
 Seluruh kriteria di bawah wajib diuji pada kandidat akhir. R/U memerlukan dua hasil terpisah. Tidak ada pengecualian untuk jalur yang belum tersedia.
 

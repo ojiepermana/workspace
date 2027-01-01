@@ -5,14 +5,14 @@
 
 ## Summary
 
-Buktikan jalur jendela, kontrol dan distribusi lokal pada Mac arm64. Batasi percobaan pada perilaku native yang menentukan desain.
+Buktikan kemampuan minimum untuk membangun pada S01. Tetapkan jalur host sementara dan batas pemakaiannya. Validasi native lengkap menjadi kewajiban S16.
 
 [S01](../../scope/foundation.md#s01) · ARCHITECTURE · Tracer Bullet · Beta · [PRD v1.1](../../../plan/workpaces.md) §3, 3.1, 4.3, 5.4, 7.5  
 SH-01, SH-09, SH-10, SH-12, SH-18
 
 **Dependencies**
 
-Tidak ada scope pendahulu. Mac arm64, dua layar termasuk Retina, VoiceOver, dukungan versi OS dan CLT.
+Tanpa pendahulu. G00a memakai Mac arm64 dan CLT. S16 menyediakan dua layar, Retina, VoiceOver dan matriks OS untuk G00b.
 
 ## Requirements
 
@@ -22,9 +22,9 @@ Tidak ada scope pendahulu. Mac arm64, dua layar termasuk Retina, VoiceOver, duku
 
 **Acceptance criteria**
 
-G00 · bukti native tersedia. Tersedia hasil per percobaan §3.1, API yang bisa diulang dan versi macOS tertua yang diuji. Perilaku wajib yang gagal menahan keputusan terkait. Uji gagal simpan dari kondisi minimize juga mengembalikan modal pada jendela yang sama.
+G00a · dasar build. Terima adopsi V1 dan bukti pin, arm64, satu jendela serta jalur keluar V3 F termasuk RC1. Jalankan verifikasi lokal, review independen dan tes sebelum kelulusan. Batas minimum OS dan keputusan API akhir ditentukan pada G00b di S16 sebelum G09c dan S17.
 
-S01 menilai kemampuan yang diperlukan AC. Beranda, preferensi nyata dan pengujian sesi berada di scope lanjut. [Protokol G00](verify.md) adalah kriteria lokal.
+G00a cukup menilai jalur probe pada AC-01, AC-10, AC-20 dan AC-22. S16 memegang AC-03, AC-21 dan AC-26 serta pengulangan seluruh AC terkait untuk produk pada G00b. Seluruh AC tetap berlaku pada produk sesuai profil. [Protokol bertahap](verify.md) memetakan pemilik bukti dan syarat penghentian.
 
 | ID | Build | Kriteria lulus PRD §9 |
 | --- | --- | --- |
@@ -36,13 +36,15 @@ S01 menilai kemampuan yang diperlukan AC. Beranda, preferensi nyata dan pengujia
 | AC-22 | R/U | Selama proses hidup hanya ada satu jendela dan konteks tetap ada. Setiap jalur keluar melepaskan sesi sekali. Peluncuran baru mulai dari Beranda. |
 | AC-26 | R/U | Nama, peran, pilihan dan error terbaca. Fokus terlihat, urutan dua arah benar dan tampilan tersembunyi tidak terjangkau. |
 
+Penerimaan lengkap AC-03, AC-21 dan AC-26 dicatat di S16 G00b. Tabel ini mempertahankan teks produk untuk keterlacakan.
+
 ## Decision
 
 **Chosen option**: Option 1: Runner dengan kebijakan eksplisit. (basis: PRD §3, 3.1, 4.3, 5.4, 7.5, sumber paket lokal, Apple NSWindow.screen, Apple NSScreen.visibleFrame)
 
 Sesuai [aturan proyek](../../../AGENTS.md), prioritaskan komponen dan API Blood UI yang tersedia. Bila perlu, susun kontrol khusus dari primitif Blood UI. Dokumentasikan keterbatasan dan usulkan perbaikan pada Blood UI sebelum mengganti pendekatan.
 
-Usulan bersyarat. Uji opsi 1 dahulu dengan `ClosePolicy.Ask` dan satu intent keluar. Uji opsi 2 bila jalur wajib tidak terjangkau. Pilih satu setelah semua bukti terkait terkumpul. Bila keduanya gagal, catat keterbatasan dan ajukan perbaikan pada Blood Native UI atau peninjauan syarat produk. Perubahan stack dan pemberian status lulus tanpa bukti dilarang.
+Gunakan opsi 1 sementara dengan keputusan keluar eksplisit di adapter Blood UI. Pisahkan reducer keputusan keluar dari host. Setiap perubahan pin mengulang tes lokal yang terdampak. Saat perilaku wajib gagal, isolasi jalur bermasalah, simpan profil, pulihkan adapter dan pin terakhir yang teruji dan ulangi bukti. Opsi 2 memerlukan pembuktian setara serta usulan perbaikan Blood UI terlebih dahulu. Otorisasi mengganti stack tetap terpisah.
 
 ## Rationale
 
@@ -58,37 +60,37 @@ Usulan bersyarat. Uji opsi 1 dahulu dengan `ClosePolicy.Ask` dan satu intent kel
 | Profil | Direktori percobaan tersendiri, tanpa sumber contoh | Hindari perubahan data PoC atau pengguna |
 | Distribusi | Bundle lokal tanpa checkout | Mengungkap ketergantungan absolut sejak awal |
 
-Seluruh percobaan berikut dijadwalkan untuk sesi development. Tidak ada bukti keberhasilan runtime di dokumen ini.
+Bandingkan [arsip native F](../../../experiments/s01/README.md#bukti-native-f) dengan kriteria G00a dan tulis masalah host yang tersisa untuk S16.
 
 **Value sourcing**
 
 | Aksi | Nilai keluaran | Sumber |
 | --- | --- | --- |
 | Mulai | Arsitektur, versi toolchain dan OS | Manifest, laporan versi aktual, metadata binary dan sistem Mac uji |
-| Amati | Urutan sinyal, posisi pt dan kontrol terbaca | Jejak event, pengukuran area kerja dan catatan operator VoiceOver |
-| Pilih jalur | API, batas dukungan dan masalah terbuka | Hasil V1 sampai V6 per kombinasi versi dan batas yang ditinjau dari README |
+| Amati pada S16 | Urutan sinyal, posisi pt dan kontrol terbaca | Jejak event, pengukuran area kerja dan catatan operator VoiceOver |
+| Pilih jalur | Pin sementara dan masalah host | G00a menyimpan batas. G00b mengesahkan jalur API dan minimum OS melalui V1 sampai V6 |
 
 **Critical test scenarios**
 
-- AC-20, AC-22 · Pada tiap jalur keluar, gagalkan simpan terakhir di percobaan lokal. RC1 mencakup Cmd+Q saat jendela diminimalkan. Periksa pemulihan jendela, akses keyboard pada modal, Dock dan penutupan tepat sekali.
-- AC-03, AC-21 · Geser tanpa resize, ubah skala, fullscreen dan lepas monitor. Bandingkan frame normal dengan yang dipulihkan.
-- AC-01, AC-10, AC-26 · Jalankan bundle di luar checkout dan periksa menu serta kontrol tanpa mouse.
+- G00a F dan pengulangan G00b · AC-20, AC-22 · Pada tiap jalur keluar, gagalkan simpan terakhir di percobaan lokal. RC1 mencakup Cmd+Q saat jendela diminimalkan. Periksa pemulihan jendela, akses keyboard pada modal, Dock dan penutupan tepat sekali.
+- G00b S16 · AC-03, AC-21 · Geser tanpa resize, ubah skala, fullscreen dan lepas monitor. Bandingkan frame normal dengan yang dipulihkan.
+- AC-01, AC-10 · Gunakan bundle V1 yang diterima. S16 mengulang V1 pada integrasi, memeriksa menu dan kontrol tanpa mouse termasuk AC-26.
 
 ## Build plan
 
 T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebelumnya. Setelah perubahan, ulangi uji tahap terdampak.
 
-1. **T1** · Cocokkan versi, pin paket UI, CLT dan arsitektur. Bangun jendela minimal pada sesi berikut dan buktikan peluncuran mandiri V1 (AC-01, AC-10)
-2. **T2** · Jalankan V2 sampai V3 termasuk pemulihan modal saat penutupan tertunda dari kondisi minimize. Bandingkan urutan event dan penghitung pelepasan (AC-20, AC-22)
-3. **T3** · Jalankan V4 dengan ukuran normal tercatat dan monitor yang dilepas. Bedakan posisi frame dari ukuran konten (AC-03, AC-21)
-4. **T4** · Verifikasi V5 sampai V6 di Retina dengan VoiceOver. Catat kemampuan host, pintasan dan menu yang dapat dipasang (AC-26)
-5. **T5** · Jika perlu, ulangi matriks melalui opsi 2. Arsipkan keputusan tiap baris, API terpilih, keterbatasan, versi tertua teruji dan instruksi reproduksi. Tinjau ulang estimasi (AC-01, AC-03, AC-10, AC-20, AC-21, AC-22, AC-26)
+1. **T1** · Cocokkan versi, pin paket UI, CLT dan arsitektur. Adopsi bukti V1 sesuai checklist S01 (AC-01, AC-10)
+2. **T2** · Buktikan simpan normal, gagal dan RC1 pada F. Catat batas adapter dan cara memulihkan pin (AC-20, AC-22)
+
+
+Pemetaan keputusan build-first. T2 lama dibatasi ke V3 di F. V2 dan pengulangan V3, T3 lama (V4), T4 lama (V5 dan V6) serta T5 lama (keputusan akhir dan opsi kedua) masuk [S16 T5](../0016-stability-accessibility.md#build-plan) sebagai pekerjaan terbuka. Pekerjaan yang dipindahkan tetap menanggung AC yang sama.
 
 ## Consequences
 
 **Positive**
 
-- Batas host teridentifikasi sebelum bergantung pada satu jalur jendela.
+- Tim bisa menguji build dengan pin nyata dan membatalkan adapter sementara bila kontrak host gagal.
 
 **Negative / tradeoffs**
 
@@ -96,4 +98,4 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 
 ## Follow-up
 
-- [ ] Pada G00, perbarui keputusan 0002, 0005, 0006, 0008, 0010 dan estimasi berdasarkan bukti yang tersimpan.
+- [ ] Di S16 G00b, perbarui keputusan 0002, 0005, 0006, 0008, 0010, 0015 dan estimasi berdasarkan hasil native. Catat versi tertua yang diuji dan minimum yang disepakati secara terpisah.

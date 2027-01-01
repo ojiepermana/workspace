@@ -1,6 +1,6 @@
 # S01 · Satu sesi validasi native
 
-Tujuan sesi ini adalah mendapatkan bukti native yang masih kurang pada [V2 sampai V6](../../docs/specs/0001-technical-feasibility/verify.md). Mulai pada S01 T2. Desain dan T1 sudah diadopsi. G00 tetap tertahan sampai semua perilaku wajib terbukti. Bagian V4 sampai V6 merupakan persiapan. Bagian itu baru boleh dijalankan jika Leader mencatat kelulusan T2 dan membuka tahap terkait.
+S01 G00a menggunakan [bukti build A, B dan F](README.md#bukti-native-f) serta pemeriksaan lokal. Reproduksi GUI seluruh [V1 sampai V6](../../docs/specs/0001-technical-feasibility/verify.md#g00b) milik [S16 T5 Gelombang 06](../../docs/specs/0016-stability-accessibility.md#gerbang-host-g00b) sebelum G09c. Prosedur probe di bawah adalah acuan tindakan. Rekam bukti produk per versi R dan U sesuai profil. Pertahankan uji lokal setiap scope.
 
 | Penanggung jawab | Pekerjaan |
 |---|---|
@@ -123,14 +123,14 @@ status | exit | sumber tindakan | log | rekaman fokus | keterbatasan | titik ula
 
 Simpan salinan tersanitasi di `experiments/s01/evidence/` dengan nama baru yang menjelaskan versi, pemicu dan pilihan. Pertahankan rekaman sebelumnya. Pada jalur berkas, catat hasil cmp atau test dari profil sementara sebelum ditutup. Catat asal bukti sebagai Computer, operator, host, Runner, injeksi, headless atau replay. Isi status dengan Lulus, Gagal, Belum diuji atau Terhalang.
 
-## 3. T2 V2 · Jendela dan konteks
+## 3. S16 T5 V2 · Jendela dan konteks
 
 1. Pilih Pengaturan dengan Tab dan tekan Spasi sekali. Catat nilai aksi dan pengaturan, fokus AX, handle, PID dan open_count. Jalankan `open "$app"` saat aktif. Pastikan hanya PID semula, satu jendela, nilai dan fokus sebelumnya tetap. Uji Spasi dan cocokkan kenaikan tepat satu.
 2. Ulangi setelah ⌘H dan setelah minimize dalam dua percobaan. Periksa pemulihan lewat Dock dan lewat reopen secara terpisah. Catat keadaan OS saat tersembunyi dan saat kembali. Bandingkan kontrol serta penghitung sebelum dan sesudah. Input saat tersembunyi hanya boleh diuji bila alat mengirim ke S01 tanpa mengaktifkannya. Jika host mengaktifkan target, catat batas alat. Jangan mengetik ke aplikasi lain.
 3. Untuk minimize, rekam aksi tombol kuning atau ⌘M beserta keadaan aktual dari AXMinimized atau observasi host yang tidak mengangkat jendela. Catat apakah jendela benar benar masuk Dock. Nilai `focused: false` juga timbul saat aplikasi lain aktif. Simpan bukti keadaan itu terpisah dari pengukuran fokus. Bila AX mengganti kontrol dengan berbagi, hentikan klik dan ulangi hanya pada kontrol sah.
 4. Untuk sleep, pertahankan PID, fokus dan penghitung awal. Tunggu siklus alami perangkat, jangan memaksanya. Setelah perangkat kembali aktif, cocokkan waktu sleep dan wake nyata dengan catatan daya lingkungan yang disaring ke waktu eksperimen. Periksa proses, handle, jumlah jendela, fokus dan satu tindakan sesudah wake. Kunci layar, ⌘H dan aktivasi proses memiliki arti berbeda. Bila tidak ada siklus alami, tandai baris Terhalang dan lanjutkan pengukuran T2 lain yang independen.
 
-## 4. T2 V3 · Keputusan dan pelepasan
+## 4. S16 T5 V3 · Keputusan dan pelepasan
 
 Mulai profil baru untuk setiap sel. Jalankan keputusan manual melalui Computer. Replay log dan S01_DECISION tetap di luar kolom input asli.
 
@@ -147,9 +147,9 @@ Mulai profil baru untuk setiap sel. Jalankan keputusan manual melalui Computer. 
 - Jika Tab pertama justru mencapai Coba Lagi, amati fokus awal lagi di AX dan log sebelum Tab. Bila fokus hilang, simpan jejak sebelum tindakan koreksi dan laporkan gagal. Bila ada jendela kedua, tindakan latar, hasil byte keliru, penghitung penundaan dimulai lagi atau pelepasan dini, hentikan cabang dan tahan T2. Jika izin observasi tidak tersedia, gunakan Terhalang. Tinggalkan pilihan akhir pending bila identitas tidak pasti.
 - Simpan log asli, byte dan tindakan tiap pemicu. Ikuti pembagian trace serta collect-trace di bagian 2. Mode RC1 tetap menuntut permintaan berulang, perpindahan fokus jendela dan navigasi modal. Mode observasi menunggu pemeriksaan pengamat.
 
-**Titik henti T2.** Hentikan verifikasi native pada T2 bila V2 atau V3 masih gagal, tanpa bukti atau terhalang. Simpan data dan waktu per PID, cocokkan hasil dengan Leader, lakukan scan dan pulihkan state sesuai [prosedur pemulihan](../../plan/development-waves/S01/resume-report.md). T3 memerlukan T2 lulus, T4 memerlukan T3 lulus. Bagian berikut hanya urutan pengukuran untuk sesi yang sama bila gate sempat terbuka.
+**Titik henti S16.** Simpan status tiap baris. Bila bukti terhalang, lanjutkan kasus lain yang independen. Tahan G00b, G09c dan S17 selama ada kegagalan atau bukti yang kurang. Ikuti [pemulihan](../../plan/development-waves/S01/resume-report.md) hanya untuk merekonsiliasi arsip S01. Gunakan state S16 untuk integrasi.
 
-## 5. T3 V4 · Setelah izin tahap tercatat
+## 5. S16 T5 V4 · Geometri dan dua layar
 
 Operator perangkat menyiapkan dua layar aktif dengan skala berbeda dan menentukan layar eksternal yang aman dilepas. Sediakan sumber daya agar tutup laptop tidak memicu tidur tanpa sengaja. Jangan mengubah susunan monitor pengguna selama tidak ada operator. Jika layar kedua atau pengukuran host absen, tandai Terhalang.
 
@@ -161,16 +161,16 @@ Operator perangkat menyiapkan dua layar aktif dengan skala berbeda dan menentuka
 | Lepas layar setelah keluar lalu buka lagi | Operator melepas monitor khusus uji. Gunakan profil yang sama dan PID baru. Ukur posisi normal serta penyesuaian area kerja | Judul, tombol native dan aksi masih terlihat serta dapat dioperasikan. |
 | Lepas layar saat proses masih hidup dan setelah wake alami | Tangkap posisi sebelum event dan sesudah stabil. Cocokkan PID dan konteks | Sesuaikan jika diperlukan. Tunda pengukuran bila host belum siap. |
 
-Varian polling langsung memindah origin melalui API. Ia belum membuktikan drag operator. Periksa pengukuran gerak, peringatan host dan saluran pemulihan normal pada implementasi T3 yang disetujui. Gate T3 memerlukan bukti laporan geometri tersimpan. Probe T2 hanya memuat satu byte uji dan belum dapat membuktikannya.
+Varian polling langsung memindah origin melalui API. Ia belum membuktikan drag operator. Periksa pengukuran gerak, peringatan host dan saluran pemulihan normal pada adapter S05 dan S10 yang disetujui. Bukti G00b memerlukan bukti laporan geometri tersimpan. Probe F hanya memuat satu byte uji dan belum dapat membuktikannya.
 
-## 6. T4 V5 dan V6 · Sesudah T3
+## 6. S16 T5 V5 dan V6 · Menu serta aksesibilitas
 
 ### V5 · Menu, frame dan pemilik Edit
 
 1. Gunakan Retina dan ambil gambar lokal jendela dengan skala dan ukuran pt. Catat pusat serta batas kontrol native, zona drag, tinggi judul dan jarak konten pada ukuran awal serta minimum. Uji drag, dua tombol aplikasi, ruang bebas dan kontrol macOS satu per satu. Catat peringatan host dan dampaknya.
 2. Rekam pohon AX serta bahasa tiap menu. Lima nama PRD adalah Workspace, Edit, Tampilan, Jendela dan Bantuan. Cocokkan aksi Pengaturan dan ⌘, masing masing satu kenaikan per input, lalu Sembunyikan dan Keluar di profil sementara. Periksa arah aksi saat fokus beralih. Ctrl atau Cmd pada aplikasi lain merupakan kondisi berhenti.
-3. Pada bidang teks uji T4 gunakan teks dummy dalam profil uji, seleksi lokal dan Undo. Uji Edit yang tersedia termasuk Salin, Potong, Tempel, Pilih Semua dan Ulangi. Gunakan clipboard khusus hanya pada sesi yang mengizinkannya. Periksa perubahan hanya pada pemilik input aktif dan pintasan di luar bidang. Hentikan klaim penerimaan bila kontrol yang diuji belum ada.
-4. Pada pin saat ini AX menunjukkan S01, Edit, View dan Window. Status V5 terdahulu Gagal. Periksa lagi kemampuan pemasangan lewat WindowHost, label lokal dan routing Edit. Bila belum ada, laporkan bukti ke pemilik Blood UI dan usulkan pemasangan serta penerusan Edit di host. Jangan mengubah bahasa sistem atau mengganti framework. Pertahankan G00 sampai pin atau jalur yang disetujui diuji ulang.
+3. Pada bidang teks uji S16 gunakan teks dummy dalam profil uji, seleksi lokal dan Undo. Uji Edit yang tersedia termasuk Salin, Potong, Tempel, Pilih Semua dan Ulangi. Gunakan clipboard khusus hanya pada sesi yang mengizinkannya. Periksa perubahan hanya pada pemilik input aktif dan pintasan di luar bidang. Hentikan klaim penerimaan bila kontrol yang diuji belum ada.
+4. Pada pin saat ini AX menunjukkan S01, Edit, View dan Window. Status V5 terdahulu Gagal. Periksa lagi kemampuan pemasangan lewat WindowHost, label lokal dan routing Edit. Bila belum ada, laporkan bukti ke pemilik Blood UI dan usulkan pemasangan serta penerusan Edit di host. Jangan mengubah bahasa sistem atau mengganti framework. Pertahankan G00b sampai pin atau jalur yang disetujui diuji ulang.
 
 ### V6 · Fokus dan aksesibilitas
 
@@ -183,4 +183,8 @@ Varian polling langsung memindah origin melalui API. Ia belum membuktikan drag o
 
 Periksa berkas log, hasil per versi dan bukti tindakan dengan PID serta konfigurasi yang sama. Tandai percobaan yang diulang, ketergantungan operator dan alasan kegagalan. Tinjau system sleep hanya pada rentang sesi tanpa mengumpulkan informasi aplikasi lain. Jangan menafsirkan interval mutex, hitungan timer atau kunci desktop sebagai tidur sistem. Verifikasi minimum produk terpisah dari OS tertua diuji. Bila hanya tersedia satu versi, batasi klaim di versi tersebut.
 
-Simpan jejak, hentikan hanya probe yang sudah dipastikan milik eksperimen melalui keyboard terarah dan periksa status proses. Hentikan worker, scan state dan beri tahu Parent tentang kasus yang tersisa. Hindari push, perubahan branch atau perubahan status penerimaan produk. Sesi penerimaan lanjutan dan T5 tetap mengikuti G00.
+Simpan jejak, hentikan hanya probe yang sudah dipastikan milik eksperimen melalui keyboard terarah dan periksa status proses. Hentikan worker, scan state dan beri tahu Parent tentang kasus yang tersisa. Hindari push, perubahan branch atau perubahan status penerimaan produk. Rekam pengesahan jalur adapter dan minimum macOS sebelum G00b lalu G09c dan S17.
+
+## Penutupan validasi host di S16
+
+Gunakan [protokol G00b](../../docs/specs/0001-technical-feasibility/verify.md#g00b) mulai dari V1. Rekam build, lock, sistem, bukti sesi terintegrasi, geometri dua layar, masukan terarah saat jendela tetap tersembunyi, tidur dan wake alami, RC1 serta keputusan akhir. Jika aksi alat membangunkan jendela atau meraih aplikasi lain, hentikan stimulus. Klik Dock harus punya catatan operator atau identifikasi AX yang sah. Fokus false dan waktu padam layar saja tidak cukup. Pertahankan kepemilikan perangkat oleh operator dan akses yang ada. Ulangi sesudah penggantian adapter dan pin. G00b juga meminta batas OS dan API akhir.

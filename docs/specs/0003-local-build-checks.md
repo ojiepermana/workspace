@@ -127,7 +127,7 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 
 ## Follow-up
 
-- [ ] Sertakan cara memperbarui daftar izin berdasarkan bukti G00 dalam petunjuk lokal.
+- [ ] Sertakan cara memperbarui daftar izin berdasarkan bukti G00a dalam petunjuk lokal.
 
 ## References
 
@@ -143,4 +143,4 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 
 - [Apple · Bundle.bundleIdentifier](https://developer.apple.com/documentation/foundation/bundle/bundleidentifier) · Identitas berasal dari CFBundleIdentifier pada properti bundle.
 
-Rujukan Apple memberi konteks macOS. Dukungan Blood Native UI tetap memerlukan pembuktian G00.
+Rujukan Apple memberi konteks macOS. Dukungan Blood Native UI tetap memerlukan pembuktian G00b pada S16.

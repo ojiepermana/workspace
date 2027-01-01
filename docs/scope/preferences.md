@@ -33,7 +33,7 @@ Spec [0009](../specs/0009-local-preferences/index.md)
 
 Pulihkan posisi dan ukuran normal pada layar yang tersedia. Gabungkan simpan tertunda dengan prosedur keluar.
 
-**Done when:** Pindah tanpa resize dan perubahan monitor aman. Gagal simpan menawarkan dua pilihan sebelum sesi dilepas sekali. Kedua pilihan dapat dicapai dengan keyboard setelah Cmd+Q dari kondisi minimize.
+**Done when:** Pindah tanpa resize dan perubahan monitor aman. Gagal simpan menawarkan dua pilihan sebelum sesi dilepas sekali. Kedua pilihan dapat dicapai dengan keyboard setelah Cmd+Q dari kondisi minimize. Di G06b, pakai frame, wake dan perubahan layar terkontrol, dua peluncuran dan uji lokal tersedia. Dua monitor fisik serta wake lintas perangkat wajib di S16 G00b.
 
 S10 · PRD §4.2, 4.3, 7.5 · Wajib S09, S05  
 SH-01, SH-09, SH-14, SH-19 · AC-03, AC-20, AC-21, AC-22, AC-24
@@ -46,3 +46,16 @@ SH-01, SH-09, SH-14, SH-19 · AC-03, AC-20, AC-21, AC-22, AC-24
 - [ ] Test it: `/test Pemulihan jendela dan keluar aman`
 
 Spec [0010](../specs/0010-window-restoration.md)
+
+## Bukti implementasi sebelum G00b
+
+Gelombang 02 sampai 05 tetap menjalankan build, pemeriksaan statis, uji logika, integrasi dan regresi native lokal sesuai scope. Pemilik adapter membuktikan jalur yang dipakai atau menahan gate lokal yang gagal. Laporkan bukti dan batas versi ke S16. Hanya pengulangan matriks host lengkap dan keputusan akhir yang dijadwalkan di G00b.
+
+| Gate | Bukti yang wajib di scope pemilik | Bukti host yang harus kembali di S16 |
+|---|---|---|
+| S05 G03 | Reopen dan fokus pada handle yang sama. Simulasikan hide, minimize, bangun, tahan input dan keluar. Uji ulang RC1 lokal dan ketiga pemicu dengan modal tunggal | V2 dan V3, kirim input saat tersembunyi secara aman, wake nyata, Dock dan urutan modal lengkap |
+| S06 G04a | Tes kontrak kontrol termasuk dua tema, skala dan Reduce Motion dengan event terarah | V5 ruang host dan V6 VoiceOver, tema serta perubahan gerak langsung |
+| S08 G05 | Implementasikan lima deklarasi menu Indonesia, pengiriman aksi, Edit dan pintasan satu kali di adapter. Jalankan uji native lokal yang tersedia | Pemasangan menu di host lengkap, perbaikan V5 gagal dan ulang kontrol aksesibilitas |
+| S10 G06b | Dua peluncuran dan fixture untuk frame, drag, perubahan layar, skala, wake dan pemulihan profil | V4 dua layar fisik, drag tanpa resize, perpindahan, fullscreen serta cabut monitor pada produk |
+
+Catat kasus perangkat yang memerlukan host sebagai Tertahan dengan pemilik, alasan, artefak lokal dan rencana ulang. S01, scope pemilik dan S16 menguji lapisan berbeda. Bila perbaikan host diperlukan, usulkan pada Blood UI, pertahankan adapter yang bisa diganti dan uji ulang pada pin hasil koreksi. Bukti integrasi tetap terbuka sampai G00b.

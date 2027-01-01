@@ -75,4 +75,8 @@ Tiga aksi tutup memang berakhir sama pada v1. Risiko utamanya adalah waktu pelep
 - [Apple · NSWindow.screen](https://developer.apple.com/documentation/appkit/nswindow/screen) · Layar yang memuat sebagian besar jendela dapat tidak tersedia saat jendela sepenuhnya di luar layar.
 - [Apple · NSScreen.visibleFrame](https://developer.apple.com/documentation/appkit/nsscreen/visibleframe) · Periksa kembali area terlihat saat konfigurasi berubah, termasuk ruang Dock dan menu.
 
-Rujukan Apple memberi konteks macOS. Dukungan Blood Native UI tetap memerlukan pembuktian G00.
+Rujukan Apple memberi konteks macOS. Dukungan Blood Native UI tetap memerlukan pembuktian G00b pada S16.
+
+## Revisi build-first
+
+Status percobaan awal bersifat historis. S01 menilai pin dan jalur minimum G00a. Kewajiban host lengkap beserta keputusan API dan versi macOS final dipindahkan ke G00b di S16.

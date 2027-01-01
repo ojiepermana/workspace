@@ -12,7 +12,7 @@ SH-12, SH-19
 
 **Dependencies**
 
-[S01](../../scope/foundation.md#s01) ([0001](../0001-technical-feasibility/index.md)). Resep yang lolos G00, identitas dari pemilik produk.
+[S01](../../scope/foundation.md#s01) ([0001](../0001-technical-feasibility/index.md)). Resep yang lolos G00a, O02 telah disetujui, bukti isolasi masih wajib.
 
 ## Requirements
 
@@ -36,7 +36,7 @@ Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengi
 
 **Chosen option**: Option 1: Dua titik masuk yang memilih penyedia saat build. (basis: PRD §2, 3, 7.5, 8.1, Apple Bundle.bundleIdentifier, Apple MacOS Library Directory Details)
 
-Gunakan satu proyek Blood dan dua akar komposisi (tempat memilih dependensi). S01 menentukan API dan pin final. S02 menetapkan identifier permanen sebelum membuat profil pengguna. Usulan pola R `<domain-terbalik>.workspace`, U ditambah `.test`. Pemilik produk perlu memverifikasi domain dan keunikannya terhadap PoC. Jangan kirim nilai contoh.
+Gunakan proyek Blood dengan dua akar komposisi dan bootstrap bersama. Pin G00a berlaku sebagai acuan build sementara. API dan batas OS final menunggu G00b. Keputusan O02. Pemilik produk mengonfirmasi namespace GitHub ojiepermana. Gunakan bundle identifier permanen io.github.ojiepermana.workspace untuk rilis dan io.github.ojiepermana.workspace.test untuk uji. Pada tahap 01 periksa keunikan dan isolasi keduanya terhadap satu sama lain dan PoC. Gunakan identitas dan direktori profil berbeda untuk rilis, pengujian dan PoC. Simpan data shell di Application Support milik pengguna, terpisah dari bundle. S02 memeriksa konflik terhadap PoC dan instalasi lain, CFBundleIdentifier aktual, lokasi Application Support, preferensi, pemulihan, log dan profil R serta U dua arah. Hentikan T1 jika namespace berbenturan.
 
 ## Rationale
 
@@ -46,14 +46,14 @@ Gunakan satu proyek Blood dan dua akar komposisi (tempat memilih dependensi). S0
 
 | Layer | Choice | Reason |
 |---|---|---|
-| Bahasa dan UI | Blood acuan 0.0.23 dan Blood Native UI sesuai G00 | Versi nyata dan macOS minimum mengikuti rekaman G00 |
+| Bahasa dan UI | Blood acuan 0.0.23 dan Blood Native UI sesuai G00a | Pin percobaan 0.0.23, minimum produk wajib diverifikasi di G00b |
 | Struktur logis | Dua target R dan U → bootstrap bersama → modul shell → domain. Adapter hanya dipasang di akar | Tidak ada arah balik dari domain ke UI atau paket uji |
 | Runtime | Satu proses, satu loop, tanpa server dan tanpa pencarian paket | Operasi sepenuhnya lokal |
 | Penyedia | R menerima sumber kosong lokal S07, tanpa ViewProvider simulasi. U menerima sumber memori S11 dan penyedia S12 | Tanpa sakelar runtime atau cabang per ID di inti |
 | Paket | Bundle .app dengan Contents/Info.plist, MacOS dan Resources. Kunci dependensi, target arm64 dan host resmi | Peluncuran terpisah dari lingkungan build |
 | Profil | Application Support pengguna per bundle ID, preferensi dan log di luar bundle | Pengujian tidak mengubah profil rilis |
 
-Organisasi yang diusulkan memakai paket inti bersama, target rilis, target uji dan direktori bukti terpisah. Turunkan lokasi fisik dari pola Blood teruji G00. Host sistem bawaan Blood Native UI tercatat di daftar dependensi yang diizinkan. Larang loader Mini App, dependensi PoC langsung maupun transitif, sampel, kontrol Pasang dan jalur absolut checkout. S02 cukup membuka jendela teruji dari S01. Belum perlu memasang simulasi.
+Organisasi yang diusulkan memakai paket inti bersama, target rilis, target uji dan direktori bukti terpisah. Turunkan lokasi fisik dari pola Blood teruji G00a. Host sistem bawaan Blood Native UI tercatat di daftar dependensi yang diizinkan. Larang loader Mini App, dependensi PoC langsung maupun transitif, sampel, kontrol Pasang dan jalur absolut checkout. S02 cukup membuka jendela teruji dari S01. Belum perlu memasang simulasi.
 
 Resep bersih memuat versi compiler, CLT, OS, pin dan asal paket, langkah resolusi dependensi build, perintah build nyata, bundling, peluncuran, pengujian dan lokasi profil. Catat akses jaringan yang dibutuhkan saat resolusi terpisah dari uji runtime.
 
@@ -74,7 +74,7 @@ Resep bersih memuat versi compiler, CLT, OS, pin dan asal paket, langkah resolus
 
 T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebelumnya. Setelah perubahan, ulangi uji tahap terdampak.
 
-1. **T1** · Turunkan struktur minimal dari G00 dan bekukan pin. Tetapkan identitas milik penerbit lalu buka R arm64 dari lokasi terpisah (AC-01, AC-10)
+1. **T1** · Turunkan struktur minimal dari G00a dan bekukan pin. Pastikan O02 unik terhadap PoC lalu verifikasi metadata lalu buka R arm64 dari lokasi terpisah (AC-01, AC-10)
 2. **T2** · Sambungkan U ke bootstrap sama dengan identitas berbeda. Bandingkan graf dan buktikan tidak ada akses silang profil (AC-10, AC-25)
 3. **T3** · Reproduksi kedua bundle dari salinan bersih dengan instruksi baru. Bandingkan daftar input, dependensi dan jalur runtime (AC-01, AC-10, AC-25)
 
@@ -90,4 +90,4 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 
 ## Follow-up
 
-- [ ] Rekam identifier final, resep build teruji dan hasil pemeriksaan awal untuk S03.
+- [ ] Rekam kedua ID O02, hasil uji isolasi, resep build teruji dan hasil pemeriksaan awal untuk S03.

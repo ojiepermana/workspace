@@ -6,7 +6,7 @@
 
 PRD §2 mengizinkan penyedia dan alat ukur berbeda. Hasil penautan dan data paket tetap perlu dipisahkan sejak peluncuran pertama.
 
-Satu pengembang memelihara shell desktop luring. Belum ada namespace penerbit atau proyek untuk dijadikan acuan.
+Pemilik produk mengonfirmasi namespace GitHub dan pasangan O02. S02 menguji benturan serta isolasi sebelum profil dipakai.
 
 ## Options considered
 
@@ -53,4 +53,8 @@ Graf eksplisit memudahkan pembuktian AC-10. Membuang simbol saat optimasi saja t
 - [Apple · Bundle.bundleIdentifier](https://developer.apple.com/documentation/foundation/bundle/bundleidentifier) · Identitas berasal dari CFBundleIdentifier pada properti bundle.
 - [Apple · MacOS Library Directory Details](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/MacOSXDirectories/MacOSXDirectories.html) · Panduan arsip Apple untuk lokasi Application Support pengguna dan pemisahan sumber daya bundle.
 
-Rujukan Apple memberi konteks macOS. Dukungan Blood Native UI tetap memerlukan pembuktian G00.
+Rujukan Apple memberi konteks macOS. Dukungan Blood Native UI tetap memerlukan pembuktian G00b.
+
+## Revisi build-first
+
+O02 disetujui. R `io.github.ojiepermana.workspace` dan U `io.github.ojiepermana.workspace.test`. S02 tetap wajib membuktikan keunikan terhadap PoC serta isolasi metadata dan profil sebelum digunakan. Berlaku sejak keputusan pemilik produk pada revisi §3.1.

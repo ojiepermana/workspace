@@ -49,3 +49,7 @@ Seluruh desain dan [enam keputusan hasil review](../../plan/development-progress
 - `in-progress` bisa berarti spesifikasi sudah dicatat. Kotak Build, Verify dan Test tetap kosong hingga ada pekerjaan nyata. Tugas rinci ada di Build plan. Kotak pertama yang kosong menyarankan langkah berikutnya.
 - `done` mengikuti keputusan penyelesaian Anda dan bukti tier. `existing` untuk fitur sebelum alur kerja, `dropped` untuk riwayat pembatalan. `Assumed` memerlukan ratifikasi.
 - Tanpa tag, pendekatan dan tier mengikuti header. S03 memakai `/audit` sesudah proyek ada. Tautan kode menyusul ketika implementasi tersedia.
+
+## Keputusan build-first
+
+S01 memegang G00a. S02 menunggu bukti dan serah terima tersebut. Gelombang 02 sampai 05 memakai adapter terbatas dan menjalankan tes lokal setiap scope. Tugas geometri, aksesibilitas dan keputusan host yang terbuka dipindahkan ke [S16](quality.md#s16) dalam Gelombang 06. S16 memerlukan [G00b](../specs/0001-technical-feasibility/verify.md#g00b) sebelum G09c. S17 bergantung pada keduanya. Semua AC dan gate lokal tetap wajib.

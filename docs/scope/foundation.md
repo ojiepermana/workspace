@@ -8,18 +8,17 @@
 
 ### 1. Kelayakan teknis Blood Native UI · in-progress
 
-Buktikan jalur jendela, kontrol dan distribusi lokal pada Mac arm64. Batasi percobaan pada perilaku native yang menentukan desain.
+G00a pada Gelombang 01 membuktikan pin, bundle arm64 luring dan jalur simpan serta keluar pada satu jendela. Lingkup native penuh pada [G00b S16](quality.md#s16) tetap wajib.
 
-**Done when:** Tersedia hasil per percobaan §3.1, API yang bisa diulang dan versi macOS tertua yang diuji. Perilaku wajib yang gagal menahan keputusan terkait. Uji gagal simpan dari kondisi minimize juga mengembalikan modal pada jendela yang sama.
+**Done when:** V1 diadopsi. S01 membuktikan bagian teknis AC-01, AC-10, AC-20 dan AC-22. AC-03, AC-21 serta AC-26 berada di S16 G00b bersama seluruh verifikasi terintegrasi. Bukti F menunjukkan tiga pemicu keluar, simpan normal dan gagal, dua keputusan, RC1 dan satu pelepasan. Batas API, mitigasi, validasi serta rollback tercatat. S02 menunggu review, test dan serah terima G00a.
 
 S01 · PRD §3, 3.1, 4.3, 5.4, 7.5 · Wajib ∅  
-SH-01, SH-09, SH-10, SH-12, SH-18 · AC-01, AC-03, AC-10, AC-20, AC-21, AC-22, AC-26
+SH-01, SH-09, SH-10, SH-12, SH-18 · AC-01, AC-10, AC-20, AC-22
 
 - [x] Design it (spec): `/architect Kelayakan teknis Blood Native UI`
 - [ ] Build it: `/develop Kelayakan teknis Blood Native UI`
    - [x] Jendela arm64 dan bundle mandiri (AC-01, AC-10) · [Bukti V1](../../experiments/s01/README.md)
-   - [ ] Siklus native, pemulihan modal dan geometri (AC-03, AC-20, AC-21, AC-22)
-   - [ ] Aksesibilitas serta keputusan G00 (AC-01, AC-03, AC-10, AC-20, AC-21, AC-22, AC-26)
+   - [x] Buktikan simpan normal, gagal dan RC1 pada F. Catat batas adapter dan cara memulihkan pin (AC-20, AC-22) · [bukti F](../../experiments/s01/README.md#bukti-native-f)
 - [ ] Verify it: `/check verify Kelayakan teknis Blood Native UI`
 - [ ] Test it: `/test Kelayakan teknis Blood Native UI`
 
@@ -29,7 +28,7 @@ Spec [0001](../specs/0001-technical-feasibility/index.md)
 
 ### 2. Fondasi proyek dan bundle · in-progress
 
-Siapkan proyek mandiri dengan dua identitas dan satu inti. Hanya build uji dapat menerima simulasi.
+Siapkan proyek mandiri dengan dua identitas dan satu inti. O02 disetujui. R `io.github.ojiepermana.workspace` dan U `io.github.ojiepermana.workspace.test`. S02 tetap wajib membuktikan keunikan terhadap PoC serta isolasi metadata dan profil sebelum digunakan. Hanya build uji dapat menerima simulasi.
 
 **Done when:** Kedua bundle arm64 dapat dibuka dari luar checkout dengan profil terpisah dan resep build yang dapat diulang.
 

@@ -1,5 +1,9 @@
 # Pemulihan Gelombang 01 · S01
 
+**Mandat aktual DEV07.** Pengguna menyetujui build-first dan O02. Riwayat hingga DEV06 beserta status terhalang memakai batas lama. [G00a](../../../docs/specs/0001-technical-feasibility/verify.md#g00a) mengambil desain dan T1 yang diadopsi, T2 tentang keputusan simpan F dan batas adapter, verifikasi, review independen dan test. Build arm64, satu jendela dan V1 tetap wajib. S02 menunggu serah terima G00a. Seluruh bukti host V1 hingga V6 pada produk termasuk kegagalan menu pindah ke [S16 T5](../../../docs/specs/0016-stability-accessibility.md#gerbang-host-g00b) sebagai G00b sebelum G09c. Pertahankan PID F yang tertunda tanpa input. O02 menetapkan identitas di PRD dengan pemeriksaan terpisah di S02.
+
+## Arsip sesi dengan mandat sebelumnya
+
 Leader lokal Codex, profil Sol, pada main. Basis lokal dan origin/main saat rekonsiliasi adalah `80845087cc18e22c12393c507ee6e92ea6b75467`. Lima dokumen rencana milik Parent disetujui untuk commit terpisah. Pemeriksaan ID sesi, status dan index cocok. Tidak ada lease terdahulu atau catatan S01 lain saat inisialisasi. State, jurnal dan lock berada di direktori ini dan dikecualikan secara lokal.
 
 | Bukti | Pemeriksaan | Hasil |
@@ -29,6 +33,10 @@ PID awal F dari DEV05 tidak ditemukan oleh pgrep. Inspect keluar 2. Di profil la
 
 Bukti baru ada di [DEV06](development-report.md#dev06--validasi-native-f-pada-desktop-terbuka). Simpan normal dan pemulihan fokus diuji pada executable identik. Tahan T3, T4 dan T5. Gunakan ulang hanya PID yang lolos inspect dan cek fokus S01 Runner. Amati sleep dan wake dari riwayat daya tersaring ke interval hidup PID. Sleep alami dan klik Dock masih perlu dibuktikan di F. Pertahankan batas izin dan desktop.
 
-## Titik lanjut setelah DEV06
+## Titik lanjut setelah DEV06 sebelum build-first
 
 Tiga belas PID baru telah menutup Runner dengan exit 0. [Bukti F](../../../experiments/s01/README.md#bukti-native-f) memasangkan fokus, Dock menurut operator dan tiga jalur simpan. Sesi daya menunggu pada PID 14094 saat pengambilan [sampel awal](../../../experiments/s01/evidence/v2-f-dock-pending.log). Profil collect normal memakai Pengaturan 2. Komunikasi GUI hanya setelah perangkat terbuka dan kepemilikan diperiksa. Lakukan scan dan `sh experiments/s01/rc1.sh inspect`. Cek SHA F, PID, handle 4294967297, satu jendela, pending requests 0 dan kontrol settings. Cocokkan log daya dengan umur proses. Bila terdapat Sleep lalu Wake biasa, periksa fokus sebelum Spasi dan nilai 3 sesudahnya. Tutup lewat ⌘W terarah, periksa operator.log, byte 01, terminasi dan collect-trace. Jika proses terputus, simpan batas bukti, periksa log dan gunakan satu profil baru sesudah rekonsiliasi. Tahan T3. Riwayat terminal lama dapat hilang saat sesi berubah.
+
+## Pemulihan G00a
+
+Satu pemilik masuk lewat open pada S01 yang sama setelah checkpoint lokal dilepas. Indeks awal bersih, main memiliki enam commit terlacak. DEV06 menutup tiga belas proses dan menjaga satu PID. Scan setelah revisi dokumen membuka ARCHITECT. Cocokkan kembali desain dan T1 di foundation. T2 adalah satu satunya pekerjaan implementasi yang tersisa. Catatan lama T3 sampai T5 dibawa sebagai kewajiban terbuka S16 tanpa PASS. Tinjau [progres terkini](../../development-progress.md#resume-point), jejak F dan bukti gate sebelum tindakan baru. Tidak perlu menunggu sleep untuk G00a. S02 milik Leader berikutnya.

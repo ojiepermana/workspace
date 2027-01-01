@@ -22,7 +22,9 @@ SH-01, SH-05, SH-06, SH-10, SH-15, SH-16, SH-18
 
 **Acceptance criteria**
 
-G05 · shell dapat dioperasikan. Satu panel dapat diganti dan ditutup sekali. Menu dan pintasan menjalankan aksi yang sama. Kontrol tersembunyi tidak menerima input. Aktivasi yang berasal dari pendaftaran lama tidak dapat membuka kembali ID yang sama.
+G05 · Uji implementasi lima deklarasi menu, Edit, pemilik perintah dan urutan fokus lewat fixture instrumen dan adapter. V5 masih gagal pada pin. Bila pemasangan host belum tersedia, isolasi keterbatasan, usulkan perbaikan, buktikan semantik lokal dan catat kasus terblokir untuk S16. Semua regresi native lokal yang tersedia dan pemeriksaan build serta integrasi lokal tetap wajib. Gagal pada kewajiban lokal menghentikan scope ini. Keadaan akhir produk berikut diukur lengkap di S16 G00b.
+
+Satu panel dapat diganti dan ditutup sekali. Menu dan pintasan menjalankan aksi yang sama. Kontrol tersembunyi tidak menerima input. Aktivasi yang berasal dari pendaftaran lama tidak dapat membuka kembali ID yang sama.
 
 Kriteria lintas tahap di bawah diuji sejauh jalurnya tersedia. Bukti penuh mengikuti §10.
 
@@ -61,7 +63,7 @@ Buka panel pertama menyimpan primary dan fokus pemicu, atau fokus aktif untuk sh
 
 **Key invariants**
 
-Urutan input adalah perintah macOS yang dicadangkan → modal shell bila ada → panel → perintah global Workspace → kontrol berfokus → perintah tampilan aktif → bawaan. Hanya event yang belum dikonsumsi boleh lanjut. Hindari mengikat ulang perintah yang sudah diproses menu. Jika field mendahului global pada host, sisihkan chord global di jalur yang dibuktikan G00 dan uji pengiriman ganda.
+Urutan input adalah perintah macOS yang dicadangkan → modal shell bila ada → panel → perintah global Workspace → kontrol berfokus → perintah tampilan aktif → bawaan. Hanya event yang belum dikonsumsi boleh lanjut. Hindari mengikat ulang perintah yang sudah diproses menu. Jika field mendahului global pada host, sisihkan chord global di jalur yang dibuktikan secara lokal di S08 dan uji pengiriman ganda.
 
 **Security model**
 
@@ -102,11 +104,13 @@ Tidak ada shortcut lintas proses. Cabut hit test, penangkapan pointer, binding, 
 
 ## Build plan
 
+Tiap tugas membuktikan kontrak dengan event terkendali dan regresi host lokal yang tersedia. Beri label terhalang pada kasus fisik yang belum dapat dijalankan. Pemilik S16 mengukur perilaku produk pada matriks lengkap G00b.
+
 T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebelumnya. Setelah perubahan, ulangi uji tahap terdampak.
 
 1. **T1** · Hubungkan roda gigi, Cmd+, dan menu ke Settings dan toggle. Uji penggantian panel dari dua pemicu AddApps (AC-02, AC-03, AC-17)
 2. **T2** · Lengkapi tabel transisi §4.4 dengan kasus hilang dan ditambahkan ulang. Uji RC2 dengan intent yang ditahan. Bandingkan tujuan, fokus, penanda dan urutan pilihan (AC-05, AC-07, AC-13, AC-17, AC-28)
-3. **T3** · Pasang lima menu melalui jalur G00. Uji hide, keluar, Edit, Bantuan lokal dan perintah berulang (AC-02, AC-19, AC-22, AC-26)
+3. **T3** · Implementasikan lima definisi menu dan routing lokal. Uji hide, keluar, Edit, Bantuan luring dan pintasan berulang. Verifikasi instalasi host target kembali di G00b (AC-02, AC-19, AC-22, AC-26)
 4. **T4** · Terapkan gerbang input serta pemulihan fokus. Rekam satu aksi maksimum per event dan hilangnya node lama pada dua arah Tab (AC-17, AC-19, AC-26, AC-28)
 
 ## Consequences
@@ -122,3 +126,11 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 ## Follow-up
 
 - [ ] Ulangi matriks §4.4 pada S12 dan inspeksi kontribusi opsional pada S13.
+
+## Batas adapter sementara
+
+S01 membuktikan runner dan keputusan simpan pada satu host. Di S02 sampai S15 gunakan kebijakan sementara G00a, pertahankan gate lokal dan pengujian fitur terkait. Pemilik scope menyimpan kontrak host yang sempit, outlet event tunggal, tes lokal serta jejak kegagalan. Kegagalan menahan jalur yang terdampak. Isolasi perubahan di adapter Blood UI, kembalikan pin dan implementasi terakhir yang terbukti tanpa merusak profil, dan usulkan perbaikan pada Blood UI. S16 G00b menguji ulang pada shell terintegrasi sebelum G09c. API akhir dan minimum macOS memerlukan bukti tersebut.
+
+## Bukti lokal G05
+
+Implementasikan lima deskripsi menu Indonesia dan adapter melalui Blood UI. Uji model, penerusan Edit, pemilik perintah, input tersembunyi, penolakan event basi dan satu aksi per event melalui dispatcher nyata serta host lokal tersedia. V5 pada pin gagal dan wajib diselesaikan. Jika instalasi bergantung pada perbaikan upstream, simpan bukti penghalang native di S16, isolasi adapter dan buktikan jalur lokal. Jalankan build, integrasi, kontrol negatif dan regresi native yang tersedia sekarang. Hasil lokal wajib gagal menahan gate ini sampai diperbaiki dan diulang. Skenario fisik lintas host yang belum tersedia masuk register S16 bersama pemilik, batas dan artefak lokal. Pengujian menu pada produk terintegrasi, dua layar, sleep alami dan keluaran VoiceOver lengkap menjadi bukti G00b sebelum G09c. Kriteria perilaku produk berlaku utuh. Event terkendali hanya membuktikan kontrak setempat.
