@@ -1,7 +1,7 @@
 # 0007. Beranda kosong dan Tambah Aplikasi
 
 **Date**: 2026-12-31  
-**Status**: Proposed
+**Status**: Accepted
 
 ## Summary
 

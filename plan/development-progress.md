@@ -6,14 +6,14 @@
 
 | Indikator | Posisi terakhir |
 |---|---|
-| Planning | 17 desain dikonfirmasi. Spesifikasi 0001 sampai 0006 Accepted dan 11 sisanya Proposed |
+| Planning | 17 desain dikonfirmasi. Spesifikasi 0001 sampai 0007 Accepted dan 10 sisanya Proposed |
 | Current phase | Tahap 04 di Gelombang 03 |
-| Current scope | [S06 lulus G04a](development-waves/S06/final-report.md) di Gelombang 03 |
-| Next recommended scope | S07 melanjutkan Beranda kosong dan delapan jejak AC-02 |
-| Completed scope | 6 dari 17 |
-| Remaining scope | 11, S07 sampai S17 |
+| Current scope | [S07 lulus G04b](development-waves/S07/final-report.md) di Gelombang 03 |
+| Next recommended scope | S08 melanjutkan navigasi, menu, input dan fokus |
+| Completed scope | 7 dari 17 |
+| Remaining scope | 10, S08 sampai S17 |
 | Blocked scope | V5 gagal di probe. G00b pada S16 menahan G09c dan S17 |
-| Overall development progress | **35,29%** · 6 dari 17 scope selesai. G00b tetap pada S16 |
+| Overall development progress | **41,18%** · 7 dari 17 scope selesai. G00b tetap pada S16 |
 | Proyeksi | Realistic bersyarat 564 jam aktif dan 24 jam cadangan, 98 hari kerja. Waktu tunggu perangkat dan perbaikan host di luar estimasi |
 
 ## Tracking
@@ -28,7 +28,7 @@ Planning Status mengikuti status scope dan spec. Kotak desain menunjukkan keputu
 | 04 | [S04](../docs/scope/foundation.md#s04) | Kontrak domain dan kepemilikan state | [0004](../docs/specs/0004-shell-domain-contracts/index.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-01 | [G02](development-waves/S04/final-report.md) · [review](development-waves/S04/review-report.md) · [uji](development-waves/S04/test-report.md). Domain tanpa layar |
 | 05 | [S05](../docs/scope/shell.md#s05) | Siklus jendela tunggal | [0005](../docs/specs/0005-window-lifecycle.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-01 | [G03](development-waves/S05/final-report.md) · [review](development-waves/S05/review-report.md) · [uji](development-waves/S05/test-report.md). AC-01, AC-03, AC-19 sampai AC-22 pada kontrak jendela dan RC1, 53/53 per profil |
 | 06 | [S06](../docs/scope/shell.md#s06) | Token visual dan kontrol dasar | [0006](../docs/specs/0006-visual-controls.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-01 | [G04a](development-waves/S06/final-report.md) · [review](development-waves/S06/review-report.md) · [uji](development-waves/S06/test-report.md). AC-02, AC-08, AC-26 dan AC-28 pada kontrol, dua tema, dua skala, dua ukuran dan 58/58 per profil |
-| 07 | [S07](../docs/scope/shell.md#s07) | Beranda kosong dan Tambah Aplikasi | [0007](../docs/specs/0007-empty-home.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G04b · perjalanan kosong lengkap · RC5 |
+| 07 | [S07](../docs/scope/shell.md#s07) | Beranda kosong dan Tambah Aplikasi | [0007](../docs/specs/0007-empty-home.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-02 | [G04b](development-waves/S07/final-report.md) · [review](development-waves/S07/review-report.md) · [uji](development-waves/S07/test-report.md). AC-01 dan AC-02, 8/8 jejak RC5 terkalibrasi tanpa upaya jaringan, 63/63 per profil |
 | 08 | [S08](../docs/scope/shell.md#s08) | Navigasi, menu dan fokus | [0008](../docs/specs/0008-navigation-input/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G05 · shell dapat dioperasikan · RC2 |
 | 09 | [S09](../docs/scope/preferences.md#s09) | Preferensi lokal dan perlindungan berkas | [0009](../docs/specs/0009-local-preferences/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G06a · data lama terlindung · RC3 |
 | 10 | [S10](../docs/scope/preferences.md#s10) | Pemulihan jendela dan keluar aman | [0010](../docs/specs/0010-window-restoration.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G06b · pemulihan dua peluncuran · RC1 |
@@ -124,6 +124,7 @@ P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/s
 | DEV11 · 2027-01-01 | [G02 S04](development-waves/S04/final-report.md) · data, navigasi, sesi dan replay deterministik per pesan | Integrasi pemilik native di scope berikutnya | Generasi per pendaftaran dan identitas pemasangan per kontribusi | [Persetujuan independen](development-waves/S04/review-report.md) dan [hasil pengujian](development-waves/S04/test-report.md) | Parent · tinjau rentang lokal | sh app/check.sh lalu periksa hasil R dan U |
 | DEV12 · 2027-01-01 | [G03 S05](development-waves/S05/final-report.md) · AC-01, AC-03, AC-19 sampai AC-22 pada kontrak jendela dan RC1, 53/53 per profil | G00b di S16 | Blood UI 0.0.23 sesuai G00a | [Review dan batas](development-waves/S05/review-report.md) | S06 melanjutkan token visual dan kontrol | sh app/check.sh |
 | DEV13 · 2027-01-01 | [G04a S06](development-waves/S06/final-report.md) · AC-02, AC-08, AC-26 dan AC-28 pada kontrol, dua tema, dua skala, dua ukuran dan 58/58 per profil | G00b di S16 | Blood UI 0.0.23 sesuai G00a | [Review dan batas](development-waves/S06/review-report.md) | S07 melanjutkan Beranda kosong dan delapan jejak AC-02 | sh app/check.sh |
+| DEV14 · 2027-01-02 | [G04b S07](development-waves/S07/final-report.md) · AC-01 dan AC-02, 8/8 jejak RC5 terkalibrasi tanpa upaya jaringan, 63/63 per profil | G00b di S16 | Blood UI 0.0.23 sesuai G00a | [Review dan batas](development-waves/S07/review-report.md) | S08 melanjutkan navigasi, menu, input dan fokus | sh app/check.sh |
 
 ### Format catatan sesi berikut
 
@@ -137,7 +138,7 @@ P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/s
 
 ## Resume point
 
-[G04a](development-waves/S06/final-report.md) · AC-02, AC-08, AC-26 dan AC-28 pada kontrol, dua tema, dua skala, dua ukuran dan 58/58 per profil. S07 melanjutkan Beranda kosong dan delapan jejak AC-02.
+[G04b](development-waves/S07/final-report.md) · AC-01 dan AC-02, 8/8 jejak RC5 terkalibrasi tanpa upaya jaringan, 63/63 per profil. S08 melanjutkan navigasi, menu, input dan fokus.
 
 ```text
 sh app/check.sh

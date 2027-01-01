@@ -111,6 +111,8 @@ Angka adalah target awal. Pengukuran dan review wajib dilakukan. Penyimpangan ha
 
 ## Bukti host bertahap
 
+[S07 · G04b](development-waves/S07/final-report.md) · AC-01 dan AC-02, 8/8 jejak RC5 terkalibrasi tanpa upaya jaringan, 63/63 per profil. [Bukti lokal dan batas S16](development-waves/S07/development-report.md).
+
 [S06 · G04a](development-waves/S06/final-report.md) · AC-02, AC-08, AC-26 dan AC-28 pada kontrol, dua tema, dua skala, dua ukuran dan 58/58 per profil. [Bukti lokal dan batas S16](development-waves/S06/development-report.md).
 
 [S05 · G03](development-waves/S05/final-report.md) · AC-01, AC-03, AC-19 sampai AC-22 pada kontrak jendela dan RC1, 53/53 per profil. [Bukti lokal dan batas S16](development-waves/S05/development-report.md).

@@ -6,10 +6,10 @@
     "semantic_hash": "6b9059a0e630f41ad6fca560719d2534"
   },
   "docs/scope/index.md": {
-    "mtime": 1798811486.0293763,
-    "seen": 1798811532.769464,
-    "ast_hash": "3f9227435328d95bb73b1421e267583e",
-    "semantic_hash": "3f9227435328d95bb73b1421e267583e"
+    "mtime": 1798847584.3271086,
+    "seen": 1798847653.325393,
+    "ast_hash": "d88f88bc77d656e0ba31d04aa6d053a1",
+    "semantic_hash": "d88f88bc77d656e0ba31d04aa6d053a1"
   },
   "docs/scope/integration.md": {
     "mtime": 1798693930.2996802,
@@ -30,10 +30,10 @@
     "semantic_hash": "94e2f8855e220e7fee0a342445dda5db"
   },
   "docs/scope/shell.md": {
-    "mtime": 1798811486.028998,
-    "seen": 1798811532.769464,
-    "ast_hash": "467b53bd8aaa3fc641b5c4e06074b5fd",
-    "semantic_hash": "467b53bd8aaa3fc641b5c4e06074b5fd"
+    "mtime": 1798847584.3269248,
+    "seen": 1798847653.325394,
+    "ast_hash": "5231373e45943e5f4410866e68d696ae",
+    "semantic_hash": "5231373e45943e5f4410866e68d696ae"
   },
   "docs/specs/0001-technical-feasibility/index.md": {
     "mtime": 1798802417.9035738,
@@ -96,10 +96,10 @@
     "semantic_hash": "643a10484e79ea83bca484a58bede60d"
   },
   "docs/specs/0007-empty-home.md": {
-    "mtime": 1798694097.7795017,
-    "seen": 1798771873.444271,
-    "ast_hash": "90d552110b8b5e74c58bdd0ba509f845",
-    "semantic_hash": "90d552110b8b5e74c58bdd0ba509f845"
+    "mtime": 1798847584.327395,
+    "seen": 1798847653.325394,
+    "ast_hash": "c6359cab150812f852f16599cd6a899b",
+    "semantic_hash": "c6359cab150812f852f16599cd6a899b"
   },
   "docs/specs/0008-navigation-input/index.md": {
     "mtime": 1798800487.3234246,
@@ -222,16 +222,16 @@
     "semantic_hash": "9007af0bdf0ff1001b8694a5e8468d7c"
   },
   "plan/development-progress.md": {
-    "mtime": 1798811486.0309432,
-    "seen": 1798811532.769465,
-    "ast_hash": "59463d53e847054ec50eb25f7481c2fd",
-    "semantic_hash": "59463d53e847054ec50eb25f7481c2fd"
+    "mtime": 1798847584.328767,
+    "seen": 1798847653.325394,
+    "ast_hash": "1e5b9b99698ee7fea01732bb340b536f",
+    "semantic_hash": "1e5b9b99698ee7fea01732bb340b536f"
   },
   "plan/requirements-traceability.md": {
-    "mtime": 1798811486.0311615,
-    "seen": 1798811532.7694669,
-    "ast_hash": "f20fbbc3cbe8f2685f74792ff798e8a3",
-    "semantic_hash": "f20fbbc3cbe8f2685f74792ff798e8a3"
+    "mtime": 1798847584.329067,
+    "seen": 1798847653.325396,
+    "ast_hash": "cf5a9aeaee1e09cbb5029894872e2bf7",
+    "semantic_hash": "cf5a9aeaee1e09cbb5029894872e2bf7"
   },
   "experiments/s01/build.sh": {
     "mtime": 1798719402.465643,
@@ -646,5 +646,23 @@
     "seen": 1798847303.680139,
     "ast_hash": "605a8556a60861d55c11152c2fa43a70",
     "semantic_hash": "605a8556a60861d55c11152c2fa43a70"
+  },
+  "plan/development-waves/S07/final-report.md": {
+    "mtime": 1798847584.2774599,
+    "seen": 1798847653.3253949,
+    "ast_hash": "a105ff1807404339dcb3f0abbd054c75",
+    "semantic_hash": "a105ff1807404339dcb3f0abbd054c75"
+  },
+  "plan/development-waves/S07/review-report.md": {
+    "mtime": 1798847432.4968042,
+    "seen": 1798847653.325396,
+    "ast_hash": "546a721945def6778f344747616eeba2",
+    "semantic_hash": "546a721945def6778f344747616eeba2"
+  },
+  "plan/development-waves/S07/test-report.md": {
+    "mtime": 1798847567.8571067,
+    "seen": 1798847653.325396,
+    "ast_hash": "4c7595d4a32db93247e5e5de9e48396e",
+    "semantic_hash": "4c7595d4a32db93247e5e5de9e48396e"
   }
 }

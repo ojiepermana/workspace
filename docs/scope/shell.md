@@ -48,21 +48,21 @@ Spec [0006](../specs/0006-visual-controls.md)
 
 <a id="s07"></a>
 
-### 7. Beranda kosong dan Tambah Aplikasi · in-progress
+### 7. Beranda kosong dan Tambah Aplikasi · done
 
 Hubungkan sumber kosong rilis ke MiniDock, toolbar, ContentHost dan status. Gunakan Navigator untuk perjalanan pertama dari dua pemicu hingga kembali.
 
-**Done when:** Profil baru membuka Workspace kosong secara luring. Kedua pemicu menampilkan pesan yang sama dan mengembalikan fokus asal. Kedua jalur bebas upaya jaringan pada R dan U.
+**Done when:** Profil baru membuka Workspace kosong secara luring. Kedua pemicu menampilkan pesan yang sama dan mengembalikan fokus asal. Kedua jalur bebas upaya jaringan pada R dan U. [G04b](../../plan/development-waves/S07/final-report.md)
 
 S07 · PRD §2, 4.1, 4.4, 5.1, 5.2, 7.3 · Wajib S05, S06  
 SH-02, SH-03, SH-05, SH-10, SH-12, SH-16, SH-18 · AC-01, AC-02, AC-04, AC-17, AC-18, AC-25, AC-26
 
 - [x] Design it (spec): `/architect Beranda kosong dan Tambah Aplikasi`
-- [ ] Build it: `/develop Beranda kosong dan Tambah Aplikasi`
-   - [ ] Beranda lokal melalui inti bersama (AC-01, AC-04, AC-18, AC-25, AC-26)
-   - [ ] Panel dari kedua pemicu dan kembali tanpa jaringan pada R dan U (AC-02, AC-17, AC-26)
-- [ ] Verify it: `/check verify Beranda kosong dan Tambah Aplikasi`
-- [ ] Test it: `/test Beranda kosong dan Tambah Aplikasi`
+- [x] Build it: `/develop Beranda kosong dan Tambah Aplikasi`
+   - [x] Beranda lokal melalui inti bersama (AC-01, AC-04, AC-18, AC-25, AC-26)
+   - [x] Panel dari kedua pemicu dan kembali tanpa jaringan pada R dan U (AC-02, AC-17, AC-26)
+- [x] Verify it: `/check verify Beranda kosong dan Tambah Aplikasi`
+- [x] Test it: `/test Beranda kosong dan Tambah Aplikasi`
 
 Spec [0007](../specs/0007-empty-home.md)
 
