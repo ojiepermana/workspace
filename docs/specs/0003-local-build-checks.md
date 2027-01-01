@@ -1,7 +1,7 @@
 # 0003. Standar kode dan pemeriksaan lokal
 
 **Date**: 2026-12-31  
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

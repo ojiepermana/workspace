@@ -6,14 +6,14 @@
 
 | Indikator | Posisi terakhir |
 |---|---|
-| Planning | 17 desain dikonfirmasi. Spesifikasi 0001 dan 0002 Accepted, 0003 In Progress dan 14 sisanya Proposed |
-| Current phase | Tahap 01, Gelombang 02 |
-| Current scope | [S03](development-waves/S03/audit-report.md) · cek lokal dua target |
-| Next recommended scope | S04 setelah G01b |
-| Completed scope | 2 dari 17 |
-| Remaining scope | 15, S03 sampai S17 |
+| Planning | 17 desain dikonfirmasi. Spesifikasi 0001 sampai 0003 Accepted dan 14 lainnya Proposed |
+| Current phase | Tahap 01 selesai di Gelombang 02 |
+| Current scope | [S03 lulus G01b](development-waves/S03/final-report.md) pada Gelombang 02 |
+| Next recommended scope | S04 untuk G02 |
+| Completed scope | 3 dari 17 |
+| Remaining scope | 14, S04 sampai S17 |
 | Blocked scope | V5 gagal di probe. G00b pada S16 menahan G09c dan S17 |
-| Overall development progress | **11,76%** · 2 dari 17 scope selesai. V1 sampai V6 produk tetap wajib pada G00b |
+| Overall development progress | **17,65%** · 3 dari 17 scope selesai. G00b tetap pada S16 |
 | Proyeksi | Realistic bersyarat 564 jam aktif dan 24 jam cadangan, 98 hari kerja. Waktu tunggu perangkat dan perbaikan host di luar estimasi |
 
 ## Tracking
@@ -24,7 +24,7 @@ Planning Status mengikuti status scope dan spec. Kotak desain menunjukkan keputu
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 01 | [S01](../docs/scope/foundation.md#s01) | Kelayakan teknis Blood Native UI | [0001](../docs/specs/0001-technical-feasibility/index.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-01 | [G00a](development-waves/S01/final-report.md) · [review](development-waves/S01/review-report.md) · [uji](development-waves/S01/test-report.md). Jam aktual belum diukur |
 | 02 | [S02](../docs/scope/foundation.md#s02) | Fondasi proyek dan bundle | [0002](../docs/specs/0002-project-foundation/index.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-01 | [G01a](development-waves/S02/final-report.md) · [review](development-waves/S02/review-report.md) · [uji](development-waves/S02/test-report.md). Dua kontrol regresi tertutup |
-| 03 | [S03](../docs/scope/foundation.md#s03) | Standar kode dan pemeriksaan lokal | [0003](../docs/specs/0003-local-build-checks.md) | in-progress · In Progress | Selesai | Berjalan | Lulus | Belum diuji | 100% tugas, gate terbuka | Review dan tester independen | 2027-01-01 | [Dua lokasi dan kontrol](development-waves/S03/development-report.md) |
+| 03 | [S03](../docs/scope/foundation.md#s03) | Standar kode dan pemeriksaan lokal | [0003](../docs/specs/0003-local-build-checks.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-01 | [G01b](development-waves/S03/final-report.md) · [review](development-waves/S03/review-report.md) · [uji](development-waves/S03/test-report.md). Dua temuan ditutup |
 | 04 | [S04](../docs/scope/foundation.md#s04) | Kontrak domain dan kepemilikan state | [0004](../docs/specs/0004-shell-domain-contracts/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G02 · kontrak tunggal stabil · RC2 |
 | 05 | [S05](../docs/scope/shell.md#s05) | Siklus jendela tunggal | [0005](../docs/specs/0005-window-lifecycle.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G03 · satu jendela dan satu keluar · RC1 |
 | 06 | [S06](../docs/scope/shell.md#s06) | Token visual dan kontrol dasar | [0006](../docs/specs/0006-visual-controls.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G04a · primitif dapat dipakai |
@@ -120,6 +120,7 @@ P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/s
 | DEV07 · 2027-01-01 | Keputusan pengguna build-first, PRD §3.1 dan §10, O02. Review dan pengujian G00a diperlukan | Validasi host V1 sampai V6 tetap di S16 G00b | Runner sementara dan keputusan akhir sebelum G09c | V5 gagal dan V2 parsial tetap di register | S01 T2 | Periksa G00a lalu serahkan ke Parent |
 | DEV08 · 2027-01-01 | [G00a lulus pada probe](development-waves/S01/final-report.md). Verifikasi, dua review independen dan dua sesi uji. 10 kasus luring, 12 profil V3 dan RC1 F | Native terintegrasi di S16 T5 | Pin sementara dengan adapter dan rollback | Dua batas replay dicocokkan langsung pada bukti F. V5 gagal | S02 oleh Leader berikut | Parent memeriksa rentang commit dan serah terima |
 | DEV09 · 2027-01-01 | [S02 lulus G01a](development-waves/S02/final-report.md) setelah dua review dan dua penguji. R dan U arm64, 3 uji Blood per target | Audit dan kontrol negatif S03 | Dua entrypoint Blood, profil Application Support dan pin G00a | BUG-001 dan BUG-002 ditutup. Bukti K02 tidak langsung | S03 T1 | Audit scaffold dan ulangi dari direktori terpisah |
+| DEV10 · 2027-01-01 | [G01b S03](development-waves/S03/final-report.md), audit, build arm64 pada dua lokasi, graf dan sebelas kontrol negatif | Pengamatan per PID pada produk tetap wajib | Pin graf, uji profil startup dan inspeksi artefak | [BUG-001](development-waves/S03/bugs/BUG-001.md) dan [BUG-002](development-waves/S03/bugs/BUG-002.md) selesai | S04 T1 | Validasi kontrak Blood tanpa jendela |
 
 ### Format catatan sesi berikut
 
@@ -133,8 +134,8 @@ P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/s
 
 ## Resume point
 
-[G01a pada S02](development-waves/S02/final-report.md) menyediakan dua target dari inti bersama. Lanjut S03 pada sesi Gelombang 02.
+[G01b](development-waves/S03/final-report.md) memvalidasi resep lokal dan kontrol silang. Lanjutkan kontrak domain S04 di gelombang yang sama.
 
 ```text
-$workflow-coordination S03. Jalankan /audit pada scaffold S02, lalu pemeriksaan terisolasi sesuai 0003.
+$workflow-coordination S04. Pastikan G01b sesuai revisi akhir dan sambungkan kontrak domain ke pemeriksaan lokal.
 ```

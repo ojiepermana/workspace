@@ -46,11 +46,11 @@ Spec [0002](../specs/0002-project-foundation/index.md)
 
 <a id="s03"></a>
 
-### 3. Standar kode dan pemeriksaan lokal · in-progress
+### 3. Standar kode dan pemeriksaan lokal · done
 
 Turunkan konvensi dan pemeriksaan dari proyek nyata. Batasi pada alur Blood yang dibutuhkan shell.
 
-**Done when:** Aturan proyek dapat dibaca dan pemeriksaan lokal mendeteksi dependensi terlarang tanpa mencampur profil.
+**Done when:** Aturan proyek dapat dibaca dan pemeriksaan lokal mendeteksi dependensi terlarang tanpa mencampur profil. [G01b](../../plan/development-waves/S03/final-report.md)
 
 S03 · PRD §2, 3, 8.1, 10 · Wajib S02  
 SH-12, SH-19 · AC-10, AC-25
@@ -61,7 +61,7 @@ SH-12, SH-19 · AC-10, AC-25
    - [x] Konvensi dari scaffold (AC-10)
    - [x] Pemeriksaan dua profil dan kontrol negatif (AC-10, AC-25)
 - [x] Verify it: `/check verify Standar kode dan pemeriksaan lokal`
-- [ ] Test it: `/test Standar kode dan pemeriksaan lokal`
+- [x] Test it: `/test Standar kode dan pemeriksaan lokal`
 
 Spec [0003](../specs/0003-local-build-checks.md)
 
