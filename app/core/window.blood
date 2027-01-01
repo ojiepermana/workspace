@@ -1,12 +1,44 @@
 namespace workspace
 
 @derive(Copy, Eq)
-enum WindowMsg { Close, CloseShortcut, Quit, Focus(bool), Saved, Failed, Refocus, Retry, Skip }
+enum WindowMsg { Close, CloseShortcut, Quit, Host(HostSignal), Saved, Failed, Refocus, Retry, Skip }
+
+@derive(Copy, Eq)
+enum HostSignal { Hide, Minimize, Sleep, Wake, Reopen, Focus(bool), Restored }
+
+// Sinyal terpisah dari sampel geometri. Pin G00a mengirim perubahan fokus.
+// Adapter juga menerima notifikasi terarah tanpa menambah loop event kedua.
+fn host_signal(mut life: Lifecycle, signal: HostSignal) -> Vec<ShellEffect> {
+    if life.phase != .Running && life.phase != .AwaitChoice { return [] }
+    let status = life.status
+    match signal {
+        .Hide => { status.visible = false; status.focused = false }
+        .Minimize => { status.minimized = true; status.focused = false }
+        .Sleep => { status.awake = false; status.focused = false; status.screen_valid = false }
+        .Wake => { status.awake = true; status.focused = false; status.screen_valid = false }
+        .Reopen => { life.reopen(); return [] }
+        .Focus(active) => {
+            status.focused = false
+            if active && life.phase == .AwaitChoice && !life.show_sent { life.reopen() }
+        }
+        .Restored => {
+            if !status.awake { return [] }
+            status.visible = true
+            status.minimized = false
+            status.focused = false
+            status.screen_valid = false
+        }
+    }
+    life.observe(status)
+}
 
 struct WorkspaceWindow {
     title: str
     profile: Profile
     life: Lifecycle = Lifecycle {}
+    choices_enabled: bool = false
+    focus_pending: bool = true
+    skip_focused: bool = false
 }
 
 fn declare_window(state: WorkspaceWindow, mut host: ui.app.Shell<ui.app.Main, WindowMsg>) {
@@ -21,7 +53,7 @@ fn declare_window(state: WorkspaceWindow, mut host: ui.app.Shell<ui.app.Main, Wi
     // Pada pin ini Cmd+Q juga bisa datang sebagai Close.
     host.on_close(.Close)
     host.on_quit(.Quit)
-    host.on_change(|info| WindowMsg.Focus(info.focused))
+    host.on_change(|info| WindowMsg.Host(.Focus(info.focused)))
 }
 
 priv fn choice_button(mut v: ui.View<WindowMsg>, key: str, label: str, msg: WindowMsg) {
@@ -42,6 +74,7 @@ fn draw_window(state: WorkspaceWindow, mut v: ui.View<WindowMsg>) {
     })
     if state.life.phase == .AwaitChoice {
         v.col("decision", ui.Box { h: .Fill, gap: 12.0 }.with_pad_all(28.0)) { mut v =>
+            if !state.choices_enabled { v.describe(ui.DISABLED, "") }
             v.text_box("error", "Perubahan belum tersimpan", .Fill, .Fixed { pt: 36.0 }, heading)
             choice_button(mut v, "retry", "Coba Lagi", .Retry)
             choice_button(mut v, "skip", "Keluar Tanpa Menyimpan", .Skip)
@@ -59,18 +92,23 @@ fn window_event(mut state: WorkspaceWindow, move msg: WindowMsg, mut cmds: ui.Cm
         .Close => { let _ = state.life.request_exit(.Close) }
         .CloseShortcut => { let _ = state.life.request_exit(.CloseShortcut) }
         .Quit => { let _ = state.life.request_exit(.Quit) }
-        .Focus(active) => {
-            // Blur menutup input segera. Konfirmasi ulang layar sebelum menerima fokus.
-            if !active { state.life.status.focused = false }
-            else if state.life.phase == .AwaitChoice { state.life.reopen() }
-        }
+        .Host(signal) => { let _ = host_signal(mut state.life, signal) }
         .Saved => state.life.flushed(true)
-        .Failed => state.life.flushed(false)
-        .Refocus => {
-            if state.life.modal_ready() { cmds.focus(ui.Id.root().child("decision").child("retry")) }
+        .Failed => {
+            if state.life.phase == .Flushing {
+                state.choices_enabled = false
+                state.focus_pending = true
+                state.skip_focused = false
+                state.life.flushed(false)
+            }
         }
-        .Retry => state.life.decide(true)
-        .Skip => state.life.decide(false)
+        .Refocus => {
+            if state.life.modal_ready() && state.choices_enabled {
+                cmds.focus(decision_focus(state.skip_focused))
+            }
+        }
+        .Retry => { if !state.focus_pending { state.life.decide(true) } }
+        .Skip => { if !state.focus_pending { state.life.decide(false) } }
     }
 }
 
@@ -94,6 +132,11 @@ fn sample_window(mut life: Lifecycle, info: ui.WindowInfo, frame: WindowFrame, a
         info.scale > 0.0 && info.w > 0.0 && info.h > 0.0 &&
         frame.x < area.x + area.w && frame.x + info.w > area.x &&
         frame.y < area.y + area.h && frame.y + info.h > area.y
+    // Setelah permintaan diterima, tunggu sampel baru dari handle yang sama.
+    // Sampel biasa tidak pernah membatalkan sleep, hide atau minimize.
+    if life.reveal && life.show_sent && life.status.awake && info.focused && valid {
+        host_signal(mut life, .Restored)
+    }
     let status = WindowStatus { focused: info.focused, screen_valid: valid, ..life.status }
     life.observe(status)
     let mode: FrameMode = if info.w >= screen.w && info.h >= screen.h { .Fullscreen }
@@ -114,12 +157,33 @@ priv fn read_host(mut life: Lifecycle, info: ui.WindowInfo) needs { ui.WindowHos
     sample_window(mut life, info, frame, display[0].visible_rect(), display[0].frame_rect())
 }
 
+priv fn decision_focus(skip: bool) -> ui.Id {
+    let dialog = ui.Id.root().child("decision")
+    if skip { dialog.child("skip") } else { dialog.child("retry") }
+}
+
 fn restore_window(mut runner: ui.app.Runner<ui.app.Main, WindowMsg>, mut state: WorkspaceWindow) -> bool needs { ui.WindowHost } {
     if state.life.reveal && !state.life.show_sent && state.life.status.awake {
         let accepted = ui.WindowHost.set_visible(state.life.handle, 1) == 1
         state.life.shown(accepted)
-    } else if state.life.modal_ready() && current_focus(mut runner).is_none() {
-        return runner.send(mut state, ui.app.MAIN, .Refocus, window_event)
+    }
+    if state.life.phase != .AwaitChoice { return true }
+    let ready = state.life.modal_ready()
+    if ready != state.choices_enabled {
+        state.choices_enabled = ready
+        state.focus_pending = true
+        // Runner.send menjalankan perintah sebelum kontrol baru dipresentasikan.
+        runner.invalidate(ui.app.MAIN)
+        runner.wake_now()
+        return true
+    }
+    if !ready { return true }
+    let current = current_focus(mut runner)
+    if state.focus_pending || current.is_none() {
+        if !runner.send(mut state, ui.app.MAIN, .Refocus, window_event) { return false }
+        state.focus_pending = current_focus(mut runner) != decision_focus(state.skip_focused)
+    } else {
+        state.skip_focused = current == decision_focus(true)
     }
     true
 }
