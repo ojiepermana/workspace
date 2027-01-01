@@ -159,3 +159,22 @@ fn rail_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, symbol: Option<st
         }
     }
 }
+
+priv const PREPARING: str = "Sedang menyiapkan daftar aplikasi."
+priv const EMPTY_TITLE: str = "Belum ada aplikasi"
+priv const EMPTY_DETAIL: str = "Aplikasi yang Anda pasang nanti akan muncul di MiniDock."
+priv const READY_DETAIL: str = "Pilih aplikasi di MiniDock untuk memulai."
+priv const READ_ERROR: str = "Daftar aplikasi tidak dapat dimuat."
+priv const REFRESH_ERROR: str = "Pembaruan daftar aplikasi gagal."
+priv const ADD_DETAIL: str = "Pemasangan aplikasi belum tersedia di versi ini."
+priv const BACK_LABEL: str = "Kembali"
+
+fn primary_button(mut v: ui.View<WindowMsg>, key: str, label: str, p: Palette, msg: WindowMsg) {
+    let style = button_style(p, v.scope_id().child(key), p.accent, false)
+    style.color = .Some(p.background)
+    style.hover_bg = .Some(p.text)
+    style.pressed_bg = .Some(p.focus)
+    style.pressed_border = .Some(p.text)
+    let st = v.style(style)
+    v.button_box(key, label, .Fixed { pt: 216.0 }, .Fixed { pt: TARGET }, st, msg)
+}

@@ -1,7 +1,7 @@
 namespace workspace
 
 @derive(Copy, Eq)
-enum WindowMsg { Style(Appearance), Close, CloseShortcut, Quit, Host(HostSignal), Saved, Failed, Refocus, Retry, Skip }
+enum WindowMsg { Home(HomeAction), RouteFocus, Style(Appearance), Close, CloseShortcut, Quit, Host(HostSignal), Saved, Failed, Refocus, Retry, Skip }
 
 @derive(Copy, Eq)
 enum HostSignal { Hide, Minimize, Sleep, Wake, Reopen, Focus(bool), Restored }
@@ -49,6 +49,7 @@ struct WorkspaceWindow {
     choices_enabled: bool = false
     focus_pending: bool = true
     skip_focused: bool = false
+    route_focus: bool = false
 }
 
 fn declare_window(state: WorkspaceWindow, mut host: ui.app.Shell<ui.app.Main, WindowMsg>) {
@@ -83,16 +84,16 @@ fn draw_window(state: WorkspaceWindow, mut v: ui.View<WindowMsg>) {
             text_button(mut v, "skip", SKIP_LABEL, p, !state.choices_enabled, WindowMsg.Skip)
         }
     } else if state.life.phase == .Starting || state.life.phase == .Running {
-        v.col("home", ui.Box { h: .Fill, style: bg }.with_pad_all(XL)) { mut v =>
-            v.key(.Char { ch: 119 }, ui.Mods { cmd: true }, .CloseShortcut)
-            v.text_box("heading", HOME_LABEL, .Fill, .Fixed { pt: ICON }, heading)
-            v.describe_heading()
-        }
+        draw_shell(state, mut v)
     }
 }
 
 fn window_event(mut state: WorkspaceWindow, move msg: WindowMsg, mut cmds: ui.Cmds<WindowMsg>) {
     match msg {
+        .Home(action) => navigate_home(mut state, action)
+        .RouteFocus => {
+            if state.life.interactive() && state.route_focus { cmds.focus(home_target(state.life.shell)) }
+        }
         .Style(next) => state.appearance = next
         .Close => { let _ = state.life.request_exit(.Close) }
         .CloseShortcut => { let _ = state.life.request_exit(.CloseShortcut) }
@@ -173,6 +174,12 @@ fn restore_window(mut runner: ui.app.Runner<ui.app.Main, WindowMsg>, mut state: 
         let accepted = ui.WindowHost.set_visible(state.life.handle, 1) == 1
         state.life.shown(accepted)
     }
+    // Kirim fokus setelah frame baru sudah terpasang, tanpa merebut Tab berikutnya.
+    if state.route_focus && state.life.interactive() {
+        if !runner.send(mut state, ui.app.MAIN, .RouteFocus, window_event) { return false }
+        state.route_focus = current_focus(mut runner) != home_target(state.life.shell)
+        if state.route_focus { runner.wake_now() }
+    }
     if state.life.phase != .AwaitChoice { return true }
     let ready = state.life.modal_ready()
     if ready != state.choices_enabled {
@@ -196,6 +203,7 @@ fn restore_window(mut runner: ui.app.Runner<ui.app.Main, WindowMsg>, mut state: 
 
 fn show_window(title: str, move profile: Profile, fail_first_flush: bool) -> u8 needs { ui.WindowHost, std.sys.Stdio } {
     let state = WorkspaceWindow { title: title.clone(), profile: move profile }
+    read_local(mut state.life.shell)
     let runner = ui.app.Runner.open<ui.app.Main, WindowMsg>()
     defer runner.close()
     runner.set_quit_policy(.Ask)

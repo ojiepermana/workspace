@@ -408,16 +408,16 @@
     "semantic_hash": "2d50788763acf70dcf35bfb6dd9a9938"
   },
   "app/checks/bundle.sh": {
-    "mtime": 1798805579.3758209,
-    "seen": 1798805739.150953,
-    "ast_hash": "fa471b2a3bff4e332678e219c9a81f0d",
-    "semantic_hash": "fa471b2a3bff4e332678e219c9a81f0d"
+    "mtime": 1798811861.3577476,
+    "seen": 1798812124.837912,
+    "ast_hash": "17e88cdf3164274f3ae734c91abbf77f",
+    "semantic_hash": "17e88cdf3164274f3ae734c91abbf77f"
   },
   "app/tests/check_controls.sh": {
-    "mtime": 1798805579.3763142,
-    "seen": 1798805739.150954,
-    "ast_hash": "625aa580dcf5c69cf693904831c0f0c6",
-    "semantic_hash": "625aa580dcf5c69cf693904831c0f0c6"
+    "mtime": 1798811861.3578768,
+    "seen": 1798812124.837913,
+    "ast_hash": "41d72a9e4f065cbdc0cd8cc6f8b3c9ab",
+    "semantic_hash": "41d72a9e4f065cbdc0cd8cc6f8b3c9ab"
   },
   "app/AGENTS.md": {
     "mtime": 1798804924.4450192,
@@ -438,10 +438,10 @@
     "semantic_hash": "60f9038c27ab1ee6ec3de726791e94af"
   },
   "app/checks/inputs.txt": {
-    "mtime": 1798810609.3634512,
-    "seen": 1798810940.6422908,
-    "ast_hash": "3a265f63e280d534c540274288409511",
-    "semantic_hash": "3a265f63e280d534c540274288409511"
+    "mtime": 1798811741.4747403,
+    "seen": 1798812124.837916,
+    "ast_hash": "7b3944236ede8a9d94e460f0ff1432eb",
+    "semantic_hash": "7b3944236ede8a9d94e460f0ff1432eb"
   },
   "plan/development-waves/S03/audit-report.md": {
     "mtime": 1798804879.2470584,
@@ -628,5 +628,17 @@
     "seen": 1798811532.7694662,
     "ast_hash": "7a36456684f6581520c3a2274c4d20b6",
     "semantic_hash": "7a36456684f6581520c3a2274c4d20b6"
+  },
+  "plan/development-waves/S07/bugs/BUG-001.md": {
+    "mtime": 1798812024.4411066,
+    "seen": 1798812124.8379169,
+    "ast_hash": "3b6c3207624d3808c4e7d9a4ff620cc6",
+    "semantic_hash": "3b6c3207624d3808c4e7d9a4ff620cc6"
+  },
+  "plan/development-waves/S07/development-report.md": {
+    "mtime": 1798812069.9365819,
+    "seen": 1798812124.8379169,
+    "ast_hash": "674bbc18bfc04db24d3c619ab0277bc4",
+    "semantic_hash": "674bbc18bfc04db24d3c619ab0277bc4"
   }
 }

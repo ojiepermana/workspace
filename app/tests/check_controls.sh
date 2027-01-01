@@ -35,7 +35,8 @@ rm "$contents/Resources/sample.json"
 plutil -insert Control -string "$(cd .. && pwd -P)/app" "$contents/Info.plist"
 codesign -s - --force "$tmp/Workspace.app"
 expect_rejection 'AC-10 path checkout' sh checks/bundle.sh R "$tmp"
-for marker in 'TestProvider' 'Workspace Uji' 'profile_tests.blood' 'profile_tests' 'ViewProvider'; do
+for marker in 'TestProvider' 'Workspace Uji' 'profile_tests.blood' 'profile_tests' 'ViewProvider' \
+    'pasang' 'Aplikasi yang Anda pasang nanti akan muncul di MiniDock.'; do
     plutil -replace Control -string "$marker" "$contents/Info.plist"
     codesign -s - --force "$tmp/Workspace.app"
     echo "Kontrol R: $marker"

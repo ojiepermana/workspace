@@ -1,0 +1,140 @@
+namespace workspace
+
+// Sumber v1 selalu lengkap dan sinkron. Selesaikan sebelum Runner melihat state pertama.
+fn read_local(mut shell: Shell) {
+    let effects = shell.update(.Request)
+    for effect in effects {
+        if effect is .Read(seq) {
+            let _ = shell.update(.Response { seq, result: .Snapshot { revision: 1, complete: true, rows: [] } })
+        }
+    }
+}
+
+@derive(Copy, Eq)
+enum HomeAction { Plus, Content, Gear, Back(PanelBinding), RetryList(u64) }
+
+fn navigate_home(mut state: WorkspaceWindow, action: HomeAction) {
+    if !state.life.interactive() { return }
+    let previous = state.life.shell.nav.selection_seq
+    match action {
+        .Gear => return
+        .Plus | .Content => {
+            let origin: FocusKey = if action == .Plus { .Plus } else { .HomeAdd }
+            let _ = state.life.input(.Navigate(.Present { panel: .AddApps, trigger: .Some(move origin) }))
+        }
+        .Back(binding) => { let _ = state.life.input(.Navigate(.Back(binding))) }
+        .RetryList(seq) => {
+            let source = state.life.shell.source
+            if seq != source.request_seq || source.pending || !(source.health is .Failed(_)) ||
+                state.life.shell.nav.overlay is .Some(_) { return }
+            read_local(mut state.life.shell)
+            state.route_focus = true
+        }
+    }
+    if previous != state.life.shell.nav.selection_seq { state.route_focus = true }
+}
+
+priv fn home_message(mut v: ui.View<WindowMsg>, label: str, color: ui.Color, role: TypeRole) {
+    let st = v.style(ui.Style { font: typeface(role), color: .Some(color), text_align: .Some(.Center) })
+    if role == .Title {
+        v.text_box("heading", label, .Fill, .Hug, st)
+        v.describe_heading()
+    } else {
+        v.text_box("detail", label, .Fill, .Hug, st)
+    }
+}
+
+priv fn home_content(mut v: ui.View<WindowMsg>, view: Projection, p: Palette, seq: u64) {
+    v.col("content", ui.Box {
+        h: .Fill, align: .Center, justify: .Center, gap: MD
+    }.with_pad_all(XL)) { mut v =>
+        match view.destination {
+            .Home(.Loading) => home_message(mut v, PREPARING, p.subtle, .Body)
+            .Home(.Empty) => {
+                v.system_symbol("grid", "square.grid.2x2", TOOLBAR_H, ICON, ui.FACE_MEDIUM, ui.IconTint.Color { color: p.accent })
+                v.decorative()
+                home_message(mut v, EMPTY_TITLE, p.text, .Title)
+                home_message(mut v, EMPTY_DETAIL, p.subtle, .Body)
+                v.spacer("gap", .Fill, .Fixed { pt: XS })
+                primary_button(mut v, "add", panel_title(.AddApps), p, .Home(.Content))
+            }
+            .Home(.Ready) => {
+                home_message(mut v, count_label(view.count), p.text, .Title)
+                home_message(mut v, READY_DETAIL, p.subtle, .Body)
+            }
+            .Home(.Error) => {
+                home_message(mut v, READ_ERROR, p.error, .Body)
+                primary_button(mut v, "retry", RETRY_LABEL, p, .Home(.RetryList(seq)))
+            }
+            .Panel(.AddApps) => {
+                if view.panel_binding is .Some(binding) {
+                    let back = WindowMsg.Home(.Back(binding))
+                    v.key(.Escape, ui.Mods {}, back)
+                    home_message(mut v, ADD_DETAIL, p.text, .Body)
+                    primary_button(mut v, "back", BACK_LABEL, p, back)
+                }
+            }
+            .Panel(.Settings) | .App(_) => {}
+        }
+    }
+}
+
+fn draw_shell(state: WorkspaceWindow, mut v: ui.View<WindowMsg>) {
+    let a = state.appearance
+    let p = a.colors()
+    let view = state.life.shell.project()
+    let seq = state.life.shell.source.request_seq
+    let bg = v.style(ui.Style { bg: .Some(p.background) })
+    let surface = v.style(ui.Style { bg: .Some(p.surface) })
+    let rail = v.style(ui.Style { bg: .Some(p.rail) })
+    v.row("workspace", ui.Box { h: .Fill, style: bg }) { mut v =>
+        v.key(.Char { ch: 119 }, ui.Mods { cmd: true }, .CloseShortcut)
+        v.col("dock", ui.Box {
+            w: .Fixed { pt: RAIL_W }, h: .Fill, align: .Center, style: rail
+        }.with_pad_xy(0.0, SM)) { mut v =>
+            let plus = view.destination is .Panel(.AddApps)
+            rail_button(mut v, "plus", panel_title(.AddApps), .Some("plus"), a, plus, false, WindowMsg.Home(.Plus))
+            v.spacer("space", .Fill, .Fill)
+            // S08 memasang aksi Pengaturan.
+            rail_button(mut v, "gear", panel_title(.Settings), .Some("gearshape"), a, false, true, WindowMsg.Home(.Gear))
+        }
+        v.col("body", ui.Box { h: .Fill }) { mut v =>
+            v.row("toolbar", ui.Box { h: .Fixed { pt: TOOLBAR_H }, align: .Center, style: surface }.with_pad_xy(LG, 0.0)) { mut v =>
+                let title = v.style(ui.Style { font: ui.Font.sized(LG, ui.FACE_MEDIUM), color: .Some(p.text) })
+                v.text_box("title", view.title, .Fill, .Hug, title)
+                v.describe_heading()
+            }
+            if view.count is .Some(_) && view.health is .Failed(_) {
+                v.row("warning", ui.Box { align: .Center, gap: SM }.with_pad_xy(LG, XS)) { mut v =>
+                    let error = v.style(ui.Style { font: typeface(.Caption), color: .Some(p.error) })
+                    v.text_box("message", REFRESH_ERROR, .Fill, .Hug, error)
+                    if view.panel_binding is .None {
+                        primary_button(mut v, "retry", RETRY_LABEL, p, .Home(.RetryList(seq)))
+                    }
+                }
+            }
+            home_content(mut v, view, p, seq)
+            if view.status_visible {
+                v.row("status", ui.Box { h: .Fixed { pt: STATUS_H }, align: .Center, style: surface }.with_pad_xy(LG, 0.0)) { mut v =>
+                    if view.count is .Some(_) {
+                        let status = v.style(ui.Style { font: typeface(.Status), color: .Some(p.subtle) })
+                        v.text_box("count", count_label(view.count), .Fill, .Hug, status)
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn home_target(shell: Shell) -> ui.Id {
+    let root = ui.key("workspace")
+    let body = root.child("body")
+    let content = body.child("content")
+    match shell.nav.focus {
+        .HomeAdd => content.child("add")
+        .RetrySource => if shell.source.trusted is .Some(_) { body.child("warning").child("retry") } else { content.child("retry") }
+        .Back => content.child("back")
+        .Gear => root.child("dock").child("gear").child("action")
+        _ => root.child("dock").child("plus").child("action")
+    }
+}

@@ -58,6 +58,15 @@ exclude '^_(connect|socket|execve|fork|posix_spawnp?|system)$' "$out/symbols" 'A
 strings -a "$exe" > "$out/strings"
 grep -Fxq "$id" "$out/strings"
 grep -Fxq 'Library/Application Support/' "$out/strings"
+# Hanya satu literal Empty wajib S07 di executable. Penanda pasang pada
+# salinan kedua, konteks lain, plist, sumber daya dan simbol tetap ditolak.
+if [ "$1" = R ]; then
+    awk -v detail='Aplikasi yang Anda pasang nanti akan muncul di MiniDock.' '
+        $0 == detail && !seen++ { next }
+        { print }
+    ' "$out/strings" > "$out/filtered"
+    mv "$out/filtered" "$out/strings"
+fi
 cat "$plist" "$bundle/Contents/_CodeSignature/CodeResources" "$out/symbols" >> "$out/strings"
 root=$(cd .. && pwd -P)
 status=0

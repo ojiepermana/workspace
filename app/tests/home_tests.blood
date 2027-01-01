@@ -1,0 +1,200 @@
+namespace workspace
+
+priv fn screen_text(w: ui.Scene<WindowMsg>, key: ui.Id) -> str {
+    let .Some(ix) = w.slab.v.decl.find(key) else { return "" }
+    let at = w.slab.v.decl.text_at[ix.to_u64()].to_u64()
+    let end = at + w.slab.v.decl.text_len[ix.to_u64()].to_u64()
+    std.bytes.to_str(w.slab.v.decl.bytes[at..end]) ?? ""
+}
+
+priv fn empty_geometry(width: f32, height: f32, dark: bool) {
+    let state = controlled_window()
+    state.appearance.dark = dark
+    read_local(mut state.life.shell)
+    assert state.life.phase == .Starting
+    let .Some(first) = state.life.shell.source.trusted else { assert false; return }
+    assert first.revision == 1 && first.entries.is_empty() && !state.life.shell.source.pending
+    let scene = ui.Scene.open<WindowMsg>(192, width, height)
+    defer scene.close()
+    let sh = ui.FakeShell {}
+    let _ = scene.step_with(state, mut sh, ui.OutlineText {}, draw_window)
+    let dock = ui.key("workspace").child("dock")
+    let body = ui.key("workspace").child("body")
+    let content = body.child("content")
+    let .Some(plus) = scene.rect_of(dock.child("plus").child("action")) else { assert false; return }
+    let .Some(gear) = scene.rect_of(dock.child("gear").child("action")) else { assert false; return }
+    assert plus.x == 10.0 && plus.y == SM && plus.h == TARGET && plus.w == TARGET
+    assert gear.x == plus.x && gear.y + gear.h == height - SM
+    let .Some(space) = scene.rect_of(dock.child("space")) else { assert false; return }
+    assert space.h == gear.y - plus.y - TARGET
+    assert screen_text(scene, body.child("toolbar").child("title")) == "Workspace"
+    assert screen_text(scene, body.child("status").child("count")) == "0 aplikasi"
+    assert screen_text(scene, content.child("heading")) == "Belum ada aplikasi"
+    assert screen_text(scene, content.child("detail")) == "Aplikasi yang Anda pasang nanti akan muncul di MiniDock."
+    let .Some(frame) = scene.rect_of(content) else { assert false; return }
+    assert frame.x == 64.0 && frame.y == 48.0 && frame.w == width - 64.0 && frame.h == height - 72.0
+    let .Some(button) = scene.rect_of(content.child("add")) else { assert false; return }
+    assert button.h == TARGET && button.x >= frame.x && button.x + button.w <= width
+    assert button.y > frame.y && button.y + button.h <= height - STATUS_H
+    assert scene.a11y.speak(content.child("add")) == "Tambah Aplikasi, button"
+    assert scene.a11y.speak(dock.child("plus").child("action")) == "Tambah Aplikasi, button"
+    assert scene.a11y.speak(dock.child("gear").child("action")) == "Pengaturan, button, dimmed"
+    assert scene.a11y.node(content.child("back")) is .None
+}
+
+test "AC-01 AC-25 AC-26 first frame is local and empty with anchored controls and exact remaining space" {
+    for dark in [false, true] {
+        empty_geometry(1100.0, 700.0, dark)
+        empty_geometry(760.0, 480.0, dark)
+        empty_geometry(640.0, 400.0, dark)
+    }
+}
+
+priv fn home_trip(from_content: bool, escape: bool) needs { ui.WindowHost } {
+    let state = controlled_window()
+    read_local(mut state.life.shell)
+    let original = state.life.shell.source.clone()
+    let runner = ui.app.Runner.open_headless<ui.app.Main, WindowMsg>(.Retina2x)
+    defer runner.close()
+    let dock = ui.key("workspace").child("dock")
+    let plus = dock.child("plus").child("action")
+    let body = ui.key("workspace").child("body")
+    let content = body.child("content")
+    let target = if from_content { content.child("add") } else { plus }
+    let turn: i32 = 0
+    runner.wake_now()
+    while runner.next(mut state, declare_window, |_id, s, mut v| draw_window(s, mut v), window_event) {
+        turn += 1
+        assert turn <= 3 && runner.open_count() == 1
+        assert state.life.attach(runner.window_handle(ui.app.MAIN))
+        repro_sample(mut state.life, 30.0)
+        assert state.life.shell.source == original && state.life.shell.entries.is_empty()
+        assert restore_window(mut runner, mut state)
+        if turn == 1 {
+            press(mut runner, mut state, .Key { key: .Tab })
+            assert current_focus(mut runner) == plus
+            if from_content { press(mut runner, mut state, .Key { key: .Tab }) }
+            assert current_focus(mut runner) == target
+            press(mut runner, mut state, .Key { key: .Enter })
+            assert state.life.shell.nav.focus == .Back && state.route_focus
+        } else if turn == 2 {
+            assert current_focus(mut runner) == content.child("back") && !state.route_focus
+            let .Some(ix) = runner.find_slot(ui.app.MAIN) else { assert false; return }
+            let .Some(slot) = runner.take_slot(ix) else { assert false; return }
+            assert screen_text(slot.session.scene, body.child("toolbar").child("title")) == "Tambah Aplikasi"
+            assert screen_text(slot.session.scene, content.child("detail")) == "Pemasangan aplikasi belum tersedia di versi ini."
+            assert slot.session.scene.a11y.node(content.child("add")) is .None
+            assert slot.session.scene.a11y.speak(plus) == "Tambah Aplikasi, button, selected"
+            assert slot.session.scene.a11y.speak(content.child("back")) == "Kembali, button"
+            runner.restore_slot(ix, move slot)
+            let before = state.life.shell.project()
+            navigate_home(mut state, .Plus)
+            assert state.life.shell.project() == before && !state.route_focus
+            if escape { press(mut runner, mut state, .Key { key: .Escape }) }
+            else { press(mut runner, mut state, .Key { key: .Space }) }
+            assert state.life.shell.project().destination == .Home(.Empty)
+        } else {
+            assert current_focus(mut runner) == target && !state.route_focus
+            assert home_target(state.life.shell) == target
+            let after = state.life.shell.project()
+            press(mut runner, mut state, .Key { key: .Escape })
+            assert state.life.shell.project() == after && after.count == .Some(0)
+            runner.request_quit()
+        }
+        runner.invalidate(ui.app.MAIN)
+        runner.wake_now()
+    }
+    assert turn == 3
+}
+
+test "AC-02 AC-17 AC-26 both Add triggers restore their own focus via Escape and Back" {
+    provide { ui.WindowHost } {
+        for content in [false, true] {
+            for escape in [false, true] { home_trip(content, escape) }
+        }
+    }
+}
+
+priv fn check_home_scene(state: WorkspaceWindow, message: str, count: str, retry: bool) {
+    let scene = ui.Scene.open<WindowMsg>(192, MIN_W, MIN_H)
+    defer scene.close()
+    let shell = ui.FakeShell {}
+    let _ = scene.step_with(state, mut shell, ui.OutlineText {}, draw_window)
+    let body = ui.key("workspace").child("body")
+    let content = body.child("content")
+    assert screen_text(scene, content.child("detail")) == message
+    assert screen_text(scene, body.child("status").child("count")) == count
+    assert (scene.a11y.node(content.child("retry")) is .Some(_)) == retry
+    if !state.life.shell.status_visible {
+        assert scene.rect_of(body.child("status")) is .None
+        assert scene.rect_of(body.child("warning").child("message")) is .Some(_)
+        assert (scene.a11y.node(body.child("warning").child("retry")) is .Some(_)) ==
+            (state.life.shell.nav.overlay is .None)
+    }
+}
+
+test "AC-04 AC-18 loading empty ready and removal use trusted count without automatic selection" {
+    let state = controlled_window()
+    let _ = state.life.shell.update(.Request)
+    check_home_scene(state, "Sedang menyiapkan daftar aplikasi.", "", false)
+    let _ = state.life.shell.update(.Response { seq: 1, result: source_result(1, []) })
+    check_home_scene(state, EMPTY_DETAIL, "0 aplikasi", false)
+    let a = SourceRow { id: "a", name: "A" }
+    let b = SourceRow { id: "b", name: "B" }
+    replace_apps(mut state.life.shell, 2, [a.clone()])
+    check_home_scene(state, "Pilih aplikasi di MiniDock untuk memulai.", "1 aplikasi", false)
+    replace_apps(mut state.life.shell, 3, [move a, b.clone()])
+    check_home_scene(state, READY_DETAIL, "2 aplikasi", false)
+    assert state.life.shell.selected() is .None && state.life.shell.host.session_seq == 0
+    let active = start_session(mut state.life.shell, 0)
+    let _ = state.life.shell.update(.Request)
+    let removed = state.life.shell.update(.Response { seq: 4, result: source_result(4, [move b]) })
+    assert removed.contains(.Release(active.session)) && state.life.shell.selected() is .None
+    check_home_scene(state, READY_DETAIL, "1 aplikasi", false)
+    replace_apps(mut state.life.shell, 5, [])
+    check_home_scene(state, EMPTY_DETAIL, "0 aplikasi", false)
+}
+
+test "AC-17 AC-26 retry honors its request and cannot act from behind Add" {
+    let state = controlled_window()
+    assert state.life.attach(12)
+    let _ = state.life.observe(foreground())
+    let _ = state.life.shell.update(.Request)
+    let _ = state.life.shell.update(.Response { seq: 1, result: .Failed(.Timeout) })
+    check_home_scene(state, "Daftar aplikasi tidak dapat dimuat.", "", true)
+    navigate_home(mut state, .RetryList(1))
+    check_home_scene(state, EMPTY_DETAIL, "0 aplikasi", false)
+    let _ = state.life.shell.update(.Request)
+    let _ = state.life.shell.update(.Response { seq: 3, result: .Failed(.Read) })
+    state.life.shell.status_visible = false
+    check_home_scene(state, EMPTY_DETAIL, "", false)
+    navigate_home(mut state, .RetryList(1))
+    assert state.life.shell.source.health == .Failed(.Read)
+    navigate_home(mut state, .Content)
+    let .Some(first) = state.life.shell.project().panel_binding else { assert false; return }
+    check_home_scene(state, ADD_DETAIL, "", false)
+    navigate_home(mut state, .RetryList(3))
+    assert state.life.shell.source.health == .Failed(.Read)
+    navigate_home(mut state, .Back(first))
+    navigate_home(mut state, .RetryList(3))
+    assert state.life.shell.source.health == .Healthy && state.life.shell.source.count() == .Some(0)
+    navigate_home(mut state, .Plus)
+    navigate_home(mut state, .Back(first))
+    assert state.life.shell.project().destination == .Panel(.AddApps)
+}
+
+test "AC-02 AC-17 lost Home button falls back to Plus and inactive input does nothing" {
+    let state = controlled_window()
+    read_local(mut state.life.shell)
+    assert state.life.attach(10)
+    navigate_home(mut state, .Content)
+    assert state.life.shell.nav.overlay is .None
+    let _ = state.life.observe(foreground())
+    navigate_home(mut state, .Content)
+    let .Some(first) = state.life.shell.project().panel_binding else { assert false; return }
+    replace_apps(mut state.life.shell, 2, [SourceRow { id: "a", name: "A" }])
+    assert state.life.shell.project().panel_binding == .Some(first)
+    navigate_home(mut state, .Back(first))
+    assert state.life.shell.project().destination == .Home(.Ready) && state.life.shell.nav.focus == .Plus
+    assert home_target(state.life.shell) == ui.key("workspace").child("dock").child("plus").child("action")
+}
