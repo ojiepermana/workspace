@@ -519,3 +519,32 @@ test "AC-07 AC-18 loss of content uses Home fallback while the empty dock keeps 
         else { assert shell.nav.focus == .Plus }
     }
 }
+
+test "G02 Replace under Settings invalidates toolbar focus" {
+    let shell = two_apps()
+    let old = start_session(mut shell, 0)
+    let held = Input.Action { mount: old, key: "apply" }
+    assert shell.update(.Focus(.Mounted(held.clone()))).is_empty()
+    assert shell.project().focus == .Toolbar { session: old.session, key: "apply" }
+    expect_effect(mut shell, .Navigate(.Present { panel: .Settings, trigger: .None }), .Suspend(old.session))
+    let panel = shell.project()
+    assert panel.destination == .Panel(.Settings) && panel.focus == .ToggleStatus
+    assert panel.mount is .None && panel.contribution is .None && !panel.accepts_input
+    let slots = Contribution { primary_control: "new" }
+    assert shell.update(.Replace { session: old.session, slots: slots.clone() }).is_empty()
+    assert shell.project() == panel && shell.host.mount_seq == old.mount_seq
+    expect_ignored(mut shell, .Deliver(held.clone()))
+    expect_effect(mut shell, .Navigate(.Escape), .Activate(old.session))
+    let view = shell.project()
+    let .Some(now) = view.mount else {
+        assert false
+        return
+    }
+    assert now.session == old.session && now.mount_seq == old.mount_seq + 1
+    assert view.contribution == .Some(slots.clone()) && view.accepts_input
+    assert view.focus == .Control { session: old.session, key: "new" }
+    expect_ignored(mut shell, .Deliver(held.clone()))
+    expect_ignored(mut shell, .Focus(.Mounted(held.clone())))
+    let field = Input.Control { mount: now, key: "new" }
+    expect_effect(mut shell, .Deliver(field.clone()), .Dispatch(field.clone()))
+}

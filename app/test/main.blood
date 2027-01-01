@@ -4,6 +4,7 @@ priv const BUNDLE_ID: str = "io.github.ojiepermana.workspace.test"
 
 pub fn main() -> u8 {
     provide { std.sys.Host, ui.WindowHost } {
-        launch(BUNDLE_ID, "Workspace Uji")
+        let should_fail = (std.sys.Env.var("WORKSPACE_FAIL_FIRST_FLUSH") ?? "") == "1"
+        launch(BUNDLE_ID, "Workspace Uji", should_fail)
     }
 }

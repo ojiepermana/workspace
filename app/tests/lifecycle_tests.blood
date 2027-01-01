@@ -1,0 +1,315 @@
+namespace workspace
+
+priv fn foreground() -> WindowStatus {
+    WindowStatus { visible: true, focused: true, screen_valid: true }
+}
+
+test "AC-01 AC-22 missing handle ends startup and repeated opens keep the same handle" {
+    let broken = Lifecycle {}
+    assert !broken.attach(0) && broken.phase == .Ended && !broken.attach(12)
+    let life = Lifecycle {}
+    assert life.attach(12) && !life.attach(13)
+    assert !life.interactive() && !life.visual()
+    life.observe(foreground())
+    life.input(.Navigate(.Present { panel: .Settings, trigger: .None }))
+    let before = life.shell.project()
+    life.reopen()
+    assert life.reveal && life.attach(12)
+    life.observe(foreground())
+    assert !life.reveal && life.handle == 12 && life.shell.project() == before
+    assert before.destination == .Panel(.Settings)
+}
+
+test "AC-19 AC-22 blur blocks input alone while hide minimize and sleep suspend the mounted session" {
+    let life = Lifecycle { shell: two_apps() }
+    assert life.attach(101)
+    life.observe(foreground())
+    let owner = start_session(mut life.shell, 0)
+    let action = Input.Action { mount: owner, key: "apply" }
+    let original = life.shell.project()
+    let inactive = foreground()
+    inactive.focused = false
+    assert life.observe(inactive).is_empty() && life.visual() && !life.interactive()
+    assert life.input(.Deliver(action.clone())).is_empty()
+    for status in [
+        WindowStatus { visible: false, focused: true, screen_valid: true },
+        WindowStatus { visible: true, minimized: true, focused: true, screen_valid: true },
+        WindowStatus { visible: true, awake: false, focused: true, screen_valid: true },
+    ] {
+        let pause = life.observe(status)
+        assert pause.len() == 1 && pause[0] == .Suspend(owner.session)
+        assert !life.visual() && !life.interactive() && life.observe(status).is_empty()
+        assert life.input(.Navigate(.Present { panel: .Settings, trigger: .None })).is_empty()
+        assert life.input(.Deliver(action.clone())).is_empty()
+        life.reopen()
+        assert life.reveal && !life.interactive()
+        assert life.observe(WindowStatus { visible: true, focused: true }).is_empty()
+        assert !life.interactive() && life.handle == 101
+        let resumed = life.observe(foreground())
+        assert resumed.len() == 1 && resumed[0] == .Activate(owner.session)
+        assert life.shell.project() == original
+        let sent = life.input(.Deliver(action.clone()))
+        assert sent.len() == 1 && sent[0] == .Dispatch(action.clone())
+    }
+    assert life.input(.Exit).is_empty() && !life.shell.host.stopped
+}
+
+test "AC-03 AC-21 position changes at constant size survive transitions and a fullscreen round trip" {
+    let life = Lifecycle {}
+    assert life.attach(7)
+    let area = ui.Rect.new(0.0, 0.0, 1600.0, 960.0)
+    let screen = ui.Rect.new(0.0, 0.0, 1600.0, 1000.0)
+    let info = ui.WindowInfo { w: 800.0, h: 520.0, scale: 2.0, focused: true }
+    let normal = WindowFrame { x: 20.0, y: 76.0, w: info.w, h: info.h, scale: info.scale }
+    sample_window(mut life, info, normal, area, screen)
+    assert life.normal is .None
+    sample_window(mut life, info, normal, area, screen)
+    assert life.normal == .Some(normal)
+    let moved = WindowFrame { x: 135.0, ..normal }
+    sample_window(mut life, info, moved, area, screen)
+    sample_window(mut life, info, moved, area, screen)
+    assert life.normal == .Some(moved)
+    let full = ui.WindowInfo { w: 1600.0, h: 1000.0, scale: 2.0, focused: true }
+    let large = WindowFrame { x: 0.0, y: 0.0, w: full.w, h: full.h, scale: full.scale }
+    life.measure(.Transition, large)
+    sample_window(mut life, full, large, area, screen)
+    sample_window(mut life, full, large, area, screen)
+    assert life.mode == .Fullscreen && life.normal == .Some(moved)
+    let next = WindowFrame { x: -910.0, y: 80.0, w: 900.0, h: 600.0, scale: 1.0 }
+    life.measure(.Transition, next)
+    life.measure(.Normal, next)
+    assert life.normal == .Some(moved)
+    life.measure(.Normal, next)
+    assert life.normal == .Some(next)
+    life.observe(WindowStatus { awake: false })
+    life.measure(.Normal, normal)
+    life.measure(.Normal, normal)
+    assert life.normal == .Some(next)
+}
+
+test "AC-20 AC-22 each exit source flushes once before releasing a live session" {
+    for source in [ExitSource.Close, ExitSource.CloseShortcut, ExitSource.Quit] {
+        let life = Lifecycle { shell: two_apps() }
+        assert life.attach(101)
+        life.observe(foreground())
+        let owner = start_session(mut life.shell, 0)
+        let pause = life.request_exit(source)
+        assert pause.len() == 1 && pause[0] == .Suspend(owner.session)
+        assert !life.interactive() && life.request_exit(.Quit).is_empty()
+        assert life.begin_flush() && !life.begin_flush()
+        life.reopen()
+        assert !life.reveal && life.release().is_empty() && !life.shell.host.stopped
+        life.flushed(true)
+        life.flushed(false)
+        let released = life.release()
+        assert released.len() == 1 && released[0] == .Release(owner.session)
+        assert life.handle == 0 && life.phase == .Ended && life.shell.host.stopped
+        assert life.request_exit(source).is_empty() && life.release().is_empty() && !life.attach(101)
+        let fresh = Lifecycle {}
+        assert fresh.attach(200) && fresh.shell.nav == Navigator {} && fresh.shell.entries.is_empty()
+    }
+}
+
+test "AC-20 RC1 a failed retry requires another explicit decision even after wake and reopen" {
+    let life = Lifecycle { shell: two_apps() }
+    assert life.attach(8)
+    life.observe(foreground())
+    let owner = start_session(mut life.shell, 0)
+    life.observe(WindowStatus { visible: true, minimized: true })
+    life.request_exit(.Quit)
+    assert life.begin_flush()
+    life.flushed(false)
+    for retry in [true, false] {
+        assert life.phase == .AwaitChoice && life.reveal && !life.modal_ready()
+        life.decide(false)
+        life.observe(WindowStatus { awake: false })
+        life.observe(WindowStatus { visible: true, focused: true })
+        life.reopen()
+        assert life.request_exit(.Close).is_empty() && !life.begin_flush()
+        assert !life.modal_ready() && life.handle == 8 && !life.shell.host.stopped
+        assert life.observe(foreground()).is_empty() && life.modal_ready()
+        assert !life.visual() && !life.interactive()
+        assert life.input(.MenuStatus(false)).is_empty() && life.shell.status_visible
+        life.decide(retry)
+        if retry {
+            assert life.begin_flush()
+            life.flushed(false)
+        }
+    }
+    assert !life.begin_flush()
+    let released = life.release()
+    assert released.len() == 1 && released[0] == .Release(owner.session)
+}
+
+priv fn scene_message(mut state: WorkspaceWindow, move msg: WindowMsg, move cmds: ui.Cmds<WindowMsg>) -> ui.Cmds<WindowMsg> {
+    window_event(mut state, move msg, mut cmds)
+    move cmds
+}
+
+priv fn press(mut runner: ui.app.Runner<ui.app.Main, WindowMsg>, mut state: WorkspaceWindow, key: ui.Input) {
+    let .Some(ix) = runner.find_slot(ui.app.MAIN) else { assert false; return }
+    let leased = runner.take_slot(ix)
+    if move leased is .Some(slot) {
+        defer runner.restore_slot(ix, move slot)
+        slot.session.scene.input_with(mut state, key, draw_window, scene_message)
+    } else { assert false }
+}
+
+priv fn controlled_window() -> WorkspaceWindow {
+    let profile = Profile { root: "/u", preferences: "/u/preferences.json", recovery: "/u/Recovery", logs: "/u/Logs" }
+    WorkspaceWindow { title: "Workspace", profile: move profile }
+}
+
+priv fn modal_sequence(retry: bool) needs { ui.WindowHost } {
+    let r = ui.app.Runner.open_headless<ui.app.Main, WindowMsg>(.Scale1x)
+    let s = controlled_window()
+    r.set_quit_policy(.Ask)
+    r.wake_now()
+    let turn: i32 = 0
+    let dialog = ui.Id.root().child("decision")
+    while r.next(mut s, declare_window, |_id, state, mut v| draw_window(state, mut v), window_event) {
+        turn += 1
+        assert turn <= 3 && r.open_count() == 1 && s.life.attach(r.window_handle(ui.app.MAIN))
+        if turn == 1 {
+            s.life.observe(WindowStatus { visible: true, minimized: true })
+            assert r.send(mut s, ui.app.MAIN, .Quit, window_event)
+            assert s.life.begin_flush()
+            assert r.send(mut s, ui.app.MAIN, .Failed, window_event)
+            assert r.send(mut s, ui.app.MAIN, .Skip, window_event)
+            assert s.life.phase == .AwaitChoice && !s.life.modal_ready()
+        } else if turn == 2 {
+            s.life.observe(foreground())
+            assert restore_window(mut r, mut s)
+            assert current_focus(mut r) == dialog.child("retry")
+            press(mut r, mut s, .Key { key: .Tab })
+            assert current_focus(mut r) == dialog.child("skip")
+            s.life.reopen()
+            assert r.send(mut s, ui.app.MAIN, .Close, window_event)
+            assert r.send(mut s, ui.app.MAIN, .Quit, window_event)
+            assert !s.life.begin_flush() && s.life.phase == .AwaitChoice
+        } else {
+            s.life.observe(foreground())
+            assert restore_window(mut r, mut s)
+            assert current_focus(mut r) == dialog.child("skip")
+            press(mut r, mut s, .Key { key: .Tab, mods: ui.Mods { shift: true } })
+            assert current_focus(mut r) == dialog.child("retry")
+            if retry {
+                press(mut r, mut s, .Key { key: .Enter })
+                assert s.life.begin_flush()
+                assert r.send(mut s, ui.app.MAIN, .Saved, window_event)
+            } else {
+                press(mut r, mut s, .Key { key: .Tab })
+                press(mut r, mut s, .Key { key: .Space })
+            }
+            assert s.life.phase == .Releasing && s.life.release().is_empty()
+            assert s.life.shell.host.stopped
+            r.request_quit()
+        }
+        r.wake_now()
+    }
+    r.close()
+    assert turn == 3 && r.open_count() == 0 && r.window_handle(ui.app.MAIN) == 0
+}
+
+test "AC-20 RC1 Blood UI retains the second choice across reopen and confines keyboard to the modal" {
+    provide { ui.WindowHost } {
+        modal_sequence(true)
+        modal_sequence(false)
+    }
+}
+
+test "AC-22 Blood UI routes window close and application quit events and Cmd W to one exit without sessions" {
+    provide { ui.WindowHost } {
+        for source in [ExitSource.Close, ExitSource.CloseShortcut, ExitSource.Quit] {
+            let r = ui.app.Runner.open_headless<ui.app.Main, WindowMsg>(.Scale1x)
+            let s = controlled_window()
+            r.set_quit_policy(.Ask)
+            r.wake_now()
+            let turn: i32 = 0
+            while r.next(mut s, declare_window, |_id, state, mut v| draw_window(state, mut v), window_event) {
+                turn += 1
+                let h = r.window_handle(ui.app.MAIN)
+                assert turn <= 4 && r.open_count() == 1 && s.life.attach(h)
+                if turn == 1 {
+                    s.life.observe(foreground())
+                    if source == .CloseShortcut {
+                        press(mut r, mut s, .Key { key: .Char { ch: 119 }, mods: ui.Mods { cmd: true } })
+                    } else {
+                        let mods = if source == .Quit { 1u64 } else { 0u64 }
+                        assert ui.WindowHost.post_event(h, 10u64, mods, 0, 0) == 1
+                    }
+                }
+                if s.life.begin_flush() {
+                    assert r.send(mut s, ui.app.MAIN, .Close, window_event)
+                    assert !s.life.begin_flush() && !s.life.shell.host.stopped
+                    assert r.send(mut s, ui.app.MAIN, .Saved, window_event)
+                    assert s.life.release().is_empty() && s.life.phase == .Ended
+                    r.request_quit()
+                }
+                r.wake_now()
+            }
+            r.close()
+            assert s.life.shell.host.stopped && r.open_count() == 0
+        }
+    }
+}
+
+
+priv fn repro_sample(mut life: Lifecycle, x: f32) {
+    let info = ui.WindowInfo { w: 800.0, h: 520.0, scale: 2.0, focused: true }
+    let f = WindowFrame { x: x, y: 40.0, w: info.w, h: info.h, scale: info.scale }
+    sample_window(mut life, info, f, ui.Rect.new(0.0, 0.0, 1600.0, 960.0), ui.Rect.new(0.0, 0.0, 1600.0, 1000.0))
+}
+
+test "AC-19 a size sample cannot override minimize" {
+    let life = Lifecycle {}
+    assert life.attach(7)
+    life.observe(WindowStatus { visible: true, minimized: true })
+    assert !life.visual() && !life.interactive()
+    repro_sample(mut life, 20.0)
+    assert !life.visual() && !life.interactive() && life.status.minimized
+}
+
+test "AC-19 a size sample cannot wake a sleeping session" {
+    let life = Lifecycle {}
+    assert life.attach(7)
+    life.observe(WindowStatus { visible: true, awake: false })
+    assert !life.visual() && !life.interactive()
+    repro_sample(mut life, 20.0)
+    assert !life.visual() && !life.interactive() && !life.status.awake
+}
+
+test "AC-21 offscreen frames do not replace the normal frame" {
+    let life = Lifecycle {}
+    assert life.attach(7)
+    repro_sample(mut life, 20.0)
+    repro_sample(mut life, 20.0)
+    assert life.normal is .Some(_)
+    let before = life.normal
+    repro_sample(mut life, 1700.0)
+    repro_sample(mut life, 1700.0)
+    assert life.normal == before && life.mode != .Normal
+}
+
+test "AC-22 exit before the first frame is processed once" {
+    let life = Lifecycle {}
+    life.request_exit(.Close)
+    life.request_exit(.Quit)
+    assert life.attach(7)
+    assert life.begin_flush() && !life.begin_flush()
+}
+
+test "RC1 a show result alone does not confirm activation" {
+    let life = Lifecycle {}
+    assert life.attach(7)
+    life.request_exit(.Quit)
+    assert life.begin_flush()
+    life.flushed(false)
+    assert life.reveal && !life.modal_ready()
+    life.shown(false)
+    assert life.reveal && !life.modal_ready()
+    life.shown(true)
+    assert life.reveal && !life.modal_ready()
+    life.observe(WindowStatus { visible: true, focused: true, screen_valid: true })
+    assert !life.reveal && life.modal_ready()
+}

@@ -1,0 +1,150 @@
+namespace workspace
+
+@derive(Copy, Eq)
+enum ProcessPhase { Starting, Running, QuitRequested, Flushing, AwaitChoice, Releasing, Ended }
+
+@derive(Copy, Eq)
+enum ExitSource { Close, CloseShortcut, Quit }
+
+@derive(Copy, Eq)
+enum FrameMode { Normal, Transition, Fullscreen }
+
+@derive(Copy, Eq)
+struct WindowFrame { x: f32, y: f32, w: f32, h: f32, scale: f32 }
+
+@derive(Copy, Eq)
+struct WindowStatus {
+    visible: bool = false
+    minimized: bool = false
+    awake: bool = true
+    focused: bool = false
+    screen_valid: bool = false
+}
+
+fn WindowStatus.present(ws: WindowStatus) -> bool {
+    ws.visible && !ws.minimized && ws.awake && ws.screen_valid
+}
+
+// Satu pemilik selama proses. Nol menandakan belum ada handle atau sudah dilepas.
+struct Lifecycle {
+    handle: u64 = 0
+    phase: ProcessPhase = .Starting
+    status: WindowStatus = WindowStatus {}
+    normal: Option<WindowFrame> = .None
+    candidate: Option<WindowFrame> = .None
+    mode: FrameMode = .Normal
+    early_exit: bool = false
+    reveal: bool = false
+    show_sent: bool = false
+    shell: Shell = Shell {}
+}
+
+fn Lifecycle.attach(mut life: Lifecycle, handle: u64) -> bool {
+    if life.phase != .Starting { return handle != 0 && life.handle == handle && life.phase != .Ended }
+    if handle == 0 {
+        life.phase = .Ended
+        return false
+    }
+    life.handle = handle
+    life.phase = if life.early_exit { .QuitRequested } else { .Running }
+    life.early_exit = false
+    life.status.visible = true
+    life.shell.update(.Visible(false))
+    true
+}
+
+fn Lifecycle.visual(life: Lifecycle) -> bool {
+    life.phase == .Running && life.status.present()
+}
+
+fn Lifecycle.interactive(life: Lifecycle) -> bool {
+    life.visual() && life.status.focused
+}
+
+fn Lifecycle.modal_ready(life: Lifecycle) -> bool {
+    life.phase == .AwaitChoice && life.status.present() && life.status.focused
+}
+
+// Navigator memeriksa tujuan, generation dan pemasangan setelah izin jendela.
+fn Lifecycle.input(mut life: Lifecycle, message: ShellMessage) -> Vec<ShellEffect> {
+    if !life.interactive() { return [] }
+    match message {
+        .Navigate(_) | .Focus(_) | .Deliver(_) | .MenuStatus(_) | .PanelStatus { .. } | .Retry(_) =>
+            life.shell.update(message),
+        _ => [],
+    }
+}
+
+fn Lifecycle.observe(mut life: Lifecycle, status: WindowStatus) -> Vec<ShellEffect> {
+    if life.phase != .Running && life.phase != .AwaitChoice { return [] }
+    let woke = !life.status.awake && status.awake
+    life.status = status
+    if !status.present() { life.candidate = .None }
+    if life.modal_ready() || life.interactive() { life.reveal = false }
+    else if woke && life.phase == .AwaitChoice { life.reopen() }
+    let visual = life.visual()
+    life.shell.update(.Visible(visual))
+}
+
+fn Lifecycle.reopen(mut life: Lifecycle) {
+    if life.phase == .Running || life.phase == .AwaitChoice {
+        life.reveal = true
+        life.show_sent = false
+    }
+}
+
+// Hasil set_visible hanya mengakui permintaan. Tunggu konfirmasi terpisah.
+fn Lifecycle.shown(mut life: Lifecycle, accepted: bool) {
+    if life.reveal { life.show_sent = accepted }
+}
+
+// Dua pembacaan normal yang sama. Sampel saat peralihan membatalkan kandidat,
+// termasuk saat ukuran konten tetap dan hanya posisi atau skala yang berubah.
+fn Lifecycle.measure(mut life: Lifecycle, mode: FrameMode, frame: WindowFrame) {
+    if life.phase != .Running { return }
+    life.mode = mode
+    if mode != .Normal || !life.visual() || !(frame.w > 0.0 && frame.h > 0.0 && frame.scale > 0.0) {
+        life.candidate = .None
+        return
+    }
+    if life.candidate == .Some(frame) { life.normal = .Some(frame) }
+    life.candidate = .Some(frame)
+}
+
+fn Lifecycle.request_exit(mut life: Lifecycle, _source: ExitSource) -> Vec<ShellEffect> {
+    if life.phase == .Starting { life.early_exit = true; return [] }
+    if life.phase != .Running { return [] }
+    life.phase = .QuitRequested
+    life.reveal = false
+    life.shell.update(.Visible(false))
+}
+
+fn Lifecycle.begin_flush(mut life: Lifecycle) -> bool {
+    if life.phase != .QuitRequested { return false }
+    life.phase = .Flushing
+    true
+}
+
+fn Lifecycle.flushed(mut life: Lifecycle, success: bool) {
+    if life.phase != .Flushing { return }
+    if success { life.phase = .Releasing }
+    else {
+        life.phase = .AwaitChoice
+        life.status.focused = false
+        life.status.screen_valid = false
+        life.reopen()
+    }
+}
+
+fn Lifecycle.decide(mut life: Lifecycle, retry: bool) {
+    if !life.modal_ready() { return }
+    life.phase = if retry { .QuitRequested } else { .Releasing }
+}
+
+fn Lifecycle.release(mut life: Lifecycle) -> Vec<ShellEffect> {
+    if life.phase != .Releasing { return [] }
+    life.phase = .Ended
+    life.handle = 0
+    life.reveal = false
+    life.shell.update(.Exit)
+}

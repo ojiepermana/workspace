@@ -8,9 +8,9 @@ fn startup_profile(id: str) -> Option<Profile> needs { std.sys.Env, std.sys.Fs }
     .None
 }
 
-fn launch(id: str, title: str) -> u8 needs { std.sys.Env, std.sys.Fs, ui.WindowHost } {
+fn launch(id: str, title: str, fail_first_flush: bool = false) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, ui.WindowHost } {
     if startup_profile(id) is .Some(profile) {
-        return show_window(title, move profile)
+        return show_window(title, move profile, fail_first_flush)
     }
     return 1
 }

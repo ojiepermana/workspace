@@ -1,20 +1,157 @@
 namespace workspace
 
-@derive(Copy)
-priv enum Msg { Close }
+@derive(Copy, Eq)
+enum WindowMsg { Close, CloseShortcut, Quit, Focus(bool), Saved, Failed, Refocus, Retry, Skip }
 
-priv fn draw(_profile: Profile, mut v: ui.View<Msg>) {
+struct WorkspaceWindow {
+    title: str
+    profile: Profile
+    life: Lifecycle = Lifecycle {}
+}
+
+fn declare_window(state: WorkspaceWindow, mut host: ui.app.Shell<ui.app.Main, WindowMsg>) {
+    host.window_with(ui.app.MAIN, state.title, ui.app.WindowSpec {
+        kind: .Standard {
+            initial_size: ui.app.Size.new(1100.0, 700.0)
+            min: .Some(ui.app.Size.new(760.0, 480.0))
+            close: .Ask
+        }
+        motion: .Instant
+    })
+    // Pada pin ini Cmd+Q juga bisa datang sebagai Close.
+    host.on_close(.Close)
+    host.on_quit(.Quit)
+    host.on_change(|info| WindowMsg.Focus(info.focused))
+}
+
+priv fn choice_button(mut v: ui.View<WindowMsg>, key: str, label: str, msg: WindowMsg) {
+    let style = v.style(ui.Style {
+        focus_for: v.scope_id().child(key)
+        bg: .Some(ui.Color.srgb(30, 79, 123, 1.0))
+        color: .Some(ui.Color.srgb(255, 255, 255, 1.0))
+        font: ui.Font.sized(16.0, 0)
+        radius: 8.0
+    })
+    v.button_box(key, label, .Fill, .Fixed { pt: 44.0 }, style, msg)
+}
+
+fn draw_window(state: WorkspaceWindow, mut v: ui.View<WindowMsg>) {
     let heading = v.style(ui.Style {
         font: ui.Font.sized(24.0, 0)
         color: .Some(ui.Color.srgb(243, 244, 247, 1.0))
     })
-    v.col("home", ui.Box { h: .Fill }.with_pad_all(28.0)) { mut v =>
-        v.text_box("heading", "Beranda", .Fill, .Fixed { pt: 36.0 }, heading)
+    if state.life.phase == .AwaitChoice {
+        v.col("decision", ui.Box { h: .Fill, gap: 12.0 }.with_pad_all(28.0)) { mut v =>
+            v.text_box("error", "Perubahan belum tersimpan", .Fill, .Fixed { pt: 36.0 }, heading)
+            choice_button(mut v, "retry", "Coba Lagi", .Retry)
+            choice_button(mut v, "skip", "Keluar Tanpa Menyimpan", .Skip)
+        }
+    } else if state.life.phase == .Starting || state.life.phase == .Running {
+        v.col("home", ui.Box { h: .Fill }.with_pad_all(28.0)) { mut v =>
+            v.key(.Char { ch: 119 }, ui.Mods { cmd: true }, .CloseShortcut)
+            v.text_box("heading", "Beranda", .Fill, .Fixed { pt: 36.0 }, heading)
+        }
     }
 }
 
-fn show_window(title: str, move profile: Profile) -> u8 needs { ui.WindowHost } {
-    ui.app.run<Profile, Msg>(title, 960.0, 640.0, move profile,
-        |state, mut v| draw(state, mut v),
-        |mut _state, move _msg, mut _cmds| {})
+fn window_event(mut state: WorkspaceWindow, move msg: WindowMsg, mut cmds: ui.Cmds<WindowMsg>) {
+    match msg {
+        .Close => { let _ = state.life.request_exit(.Close) }
+        .CloseShortcut => { let _ = state.life.request_exit(.CloseShortcut) }
+        .Quit => { let _ = state.life.request_exit(.Quit) }
+        .Focus(active) => {
+            // Blur menutup input segera. Konfirmasi ulang layar sebelum menerima fokus.
+            if !active { state.life.status.focused = false }
+            else if state.life.phase == .AwaitChoice { state.life.reopen() }
+        }
+        .Saved => state.life.flushed(true)
+        .Failed => state.life.flushed(false)
+        .Refocus => {
+            if state.life.modal_ready() { cmds.focus(ui.Id.root().child("decision").child("retry")) }
+        }
+        .Retry => state.life.decide(true)
+        .Skip => state.life.decide(false)
+    }
+}
+
+fn current_focus(mut runner: ui.app.Runner<ui.app.Main, WindowMsg>) -> ui.Id {
+    if runner.find_slot(ui.app.MAIN) is .Some(ix) {
+        let leased = runner.take_slot(ix)
+        if move leased is .Some(slot) {
+            defer runner.restore_slot(ix, move slot)
+            return slot.session.scene.focused()
+        }
+    }
+    ui.Id.root()
+}
+
+// Meski ukuran tidak berubah, baca origin tersendiri setiap putaran host.
+// WindowInfo tidak membawa flag fullscreen. Tolak sampel sebesar layar fisik.
+fn sample_window(mut life: Lifecycle, info: ui.WindowInfo, frame: WindowFrame, area: ui.Rect, screen: ui.Rect) {
+    let valid = std.f32.is_finite(frame.x) && std.f32.is_finite(frame.y) &&
+        std.f32.is_finite(info.w) && std.f32.is_finite(info.h) && std.f32.is_finite(info.scale) &&
+        screen.w > 0.0 && screen.h > 0.0 && area.w > 0.0 && area.h > 0.0 &&
+        info.scale > 0.0 && info.w > 0.0 && info.h > 0.0 &&
+        frame.x < area.x + area.w && frame.x + info.w > area.x &&
+        frame.y < area.y + area.h && frame.y + info.h > area.y
+    let status = WindowStatus { focused: info.focused, screen_valid: valid, ..life.status }
+    life.observe(status)
+    let mode: FrameMode = if info.w >= screen.w && info.h >= screen.h { .Fullscreen }
+        else if !valid || info.w > area.w || info.h > area.h { .Transition }
+        else { .Normal }
+    life.measure(mode, frame)
+}
+
+priv fn read_host(mut life: Lifecycle, info: ui.WindowInfo) needs { ui.WindowHost } {
+    let xy: [f32; 2] = [0.0, 0.0]
+    let display = [ui.DisplayMetrics.zero()]
+    if ui.WindowHost.panel_origin(life.handle, mut xy) != 1 ||
+        ui.WindowHost.window_display(life.handle, mut display) != 1 {
+        life.observe(WindowStatus { focused: false, screen_valid: false, ..life.status })
+        return
+    }
+    let frame = WindowFrame { x: xy[0], y: xy[1], w: info.w, h: info.h, scale: info.scale }
+    sample_window(mut life, info, frame, display[0].visible_rect(), display[0].frame_rect())
+}
+
+fn restore_window(mut runner: ui.app.Runner<ui.app.Main, WindowMsg>, mut state: WorkspaceWindow) -> bool needs { ui.WindowHost } {
+    if state.life.reveal && !state.life.show_sent && state.life.status.awake {
+        let accepted = ui.WindowHost.set_visible(state.life.handle, 1) == 1
+        state.life.shown(accepted)
+    } else if state.life.modal_ready() && current_focus(mut runner).is_none() {
+        return runner.send(mut state, ui.app.MAIN, .Refocus, window_event)
+    }
+    true
+}
+
+fn show_window(title: str, move profile: Profile, fail_first_flush: bool) -> u8 needs { ui.WindowHost, std.sys.Stdio } {
+    let state = WorkspaceWindow { title: title.clone(), profile: move profile }
+    let runner = ui.app.Runner.open<ui.app.Main, WindowMsg>()
+    defer runner.close()
+    runner.set_quit_policy(.Ask)
+    runner.wake_now()
+    let should_fail = fail_first_flush
+    while runner.next(mut state, declare_window, |_id, s, mut v| draw_window(s, mut v), window_event) {
+        let handle = runner.window_handle(ui.app.MAIN)
+        if runner.open_count() != 1 || !state.life.attach(handle) {
+            std.sys.Stdio.eprintln("Jendela Workspace tidak tersedia")
+            return 2
+        }
+        if runner.window(ui.app.MAIN) is .Some(info) { read_host(mut state.life, info) }
+        else { state.life.observe(WindowStatus { focused: false, screen_valid: false, ..state.life.status }) }
+        if state.life.begin_flush() {
+            // Sampai S10 belum ada perubahan yang perlu ditulis.
+            let outcome: WindowMsg = if should_fail { .Failed } else { .Saved }
+            should_fail = false
+            if !runner.send(mut state, ui.app.MAIN, outcome, window_event) { return 3 }
+            if state.life.phase == .AwaitChoice { runner.wake_now() }
+        }
+        if state.life.phase == .Releasing {
+            state.life.release()
+            return 0
+        }
+        if !restore_window(mut runner, mut state) { return 3 }
+    }
+    std.sys.Stdio.eprintln("Runner berhenti sebelum jendela selesai")
+    2
 }

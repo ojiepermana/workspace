@@ -1,4 +1,5 @@
 ./core/bootstrap.blood
+./core/lifecycle.blood
 ./core/navigation.blood
 ./core/profile.blood
 ./core/sessions.blood
@@ -8,6 +9,7 @@
 ./package.lock
 ./release/main.blood
 ./test/main.blood
+./tests/lifecycle_tests.blood
 ./tests/navigation_tests.blood
 ./tests/profile_tests.blood
 ./tests/replay_tests.blood
