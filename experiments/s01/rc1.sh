@@ -8,7 +8,7 @@ check_trace() {
     function require(ok, why) {
         if (!ok) { print "RC1 line " NR ": " why > "/dev/stderr"; bad=1 }
     }
-    /profile=empty decision=manual/ { starts++ }
+    /pid=[0-9]+ .*decision=manual/ { starts++ }
     /control=.*windows=/ {
         prior_requests=requests
         require(!closed && /windows=1 / && /actions: 0, settings: 0,/, "window or background changed")
@@ -29,6 +29,7 @@ check_trace() {
             require(!last_tick || ticks<=last_tick, "hold restarted")
             last_tick=ticks
         }
+        if (/control=(retry|skip) / || /failed: true/) modal=1
         if (shown && /focused: true/) {
             if (!first) require(/control=retry /, "wrong initial focus")
             first=1
@@ -44,6 +45,10 @@ check_trace() {
         foreground=($0 ~ /focused: true/)
         if (/done: true, retry: false/) skipped=1
     }
+    /^(.* )?write=true$/ {
+        require(choice=="normal" && !ticks && !closed && requests>=1, "unexpected save")
+        committed++
+    }
     /^(.* )?write=false$/ { require(!closed && !ticks, "early failure"); writes++; before_failure=requests }
     /^(.* )?show=1$/ { require(writes==1, "missing error"); shown++ }
     /^(.* )?retry_write=false$/ { require(!saved && !closed, "early termination"); failed++ }
@@ -56,11 +61,16 @@ check_trace() {
     /^(.* )?exit=0$/ { require(closed==1, "exit order"); normal++ }
     /injected=|unexpected exit/ { require(0, "unexpected automatic decision or exit") }
     END {
-        require(starts==1 && handle && lost_focus && start && repeated && pending, "request sequence")
-        require(writes==1 && shown==1 && first && other && back, "modal navigation")
+        require(starts==1 && handle && requests>0, "missing launch")
+        if (choice=="normal") {
+            require(committed==1 && !writes && !shown && !failed && !saved && !skipped && !modal, "normal path")
+        } else {
+            require(lost_focus && start && repeated && pending, "request sequence")
+            require(writes==1 && shown==1 && first && other && back, "modal navigation")
+        }
         require(decisions==1 && closed==1 && normal==1, "termination count")
         if (choice=="retry") require(failed==1 && saved==1 && !skipped, "retry")
-        else require(skipped && !failed && !saved, "skip")
+        if (choice=="skip") require(skipped && !failed && !saved, "skip")
         if (bad) exit 1
         print choice, "requests=" requests, handle, "reactivation_samples_without_control=" transitions+0, "exit=0"
     }' "$2"
@@ -68,6 +78,9 @@ check_trace() {
 
 case "${1:-}" in
     check)
+        check_trace normal evidence/v3-e-red.log
+        check_trace normal evidence/v3-e-cmdw.log
+        check_trace normal evidence/v3-e-cmdq.log
         check_trace retry evidence/rc1-d-retry.log
         check_trace skip evidence/rc1-d-skip.log
         check_trace retry evidence/rc1-d-wake.log
@@ -76,8 +89,8 @@ case "${1:-}" in
         check_trace skip evidence/rc1-d-restore.log
         exit 0
         ;;
-    retry|skip) choice=$1 ;;
-    *) echo "usage: sh rc1.sh check | retry | skip" >&2; exit 2 ;;
+    normal|retry|skip) choice=$1 ;;
+    *) echo "usage: sh rc1.sh check | normal | retry | skip" >&2; exit 2 ;;
 esac
 
 if pgrep -x S01 >/dev/null; then
@@ -91,9 +104,10 @@ export S01_PROFILE="$profile"
 unset S01_DECISION S01_POLL
 log="$profile/operator.log"
 echo "$log"
+if [ "$choice" = normal ]; then mkdir "$profile/missing"; fi
 "$exe" 2>"$profile/runner.log" &
 pid=$!
-echo "pid=$pid profile=empty decision=manual" >"$log"
+echo "pid=$pid decision=manual mode=$choice" >"$log"
 shasum -a 256 "$exe" | awk '{print "sha256=" $1}' >>"$log"
 # Only repair the empty test profile after the first keyboard retry failed.
 if [ "$choice" = retry ]; then
@@ -117,7 +131,7 @@ fi
 cat "$profile/runner.log" >>"$log"
 echo "exit=$code" >>"$log"
 [ "$code" -eq 0 ] || exit "$code"
-if [ "$choice" = retry ]; then
+if [ "$choice" != skip ]; then
     printf '\001' | cmp - "$profile/missing/state"
 else
     test ! -e "$profile/missing/state"

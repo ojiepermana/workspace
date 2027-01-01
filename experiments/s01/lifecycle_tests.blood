@@ -11,6 +11,7 @@ test "Quit while closing preserves the hold and ignores early choices" {
     assert s.requests == 2 && s.quit_callbacks == 1
     assert s.ticks == 11 && !s.done
     while s.ticks > 0 { on(mut s, .Tick, mut cmds) }
+    on(mut s, .SaveFailed, mut cmds)
     on(mut s, .Retry, mut cmds)
     on(mut s, .Skip, mut cmds)
     assert s.done && s.retry
@@ -24,6 +25,7 @@ test "Skip after repeated quit stays final and blocks background actions" {
     on(mut s, .Select, mut cmds)
     on(mut s, .Settings, mut cmds)
     while s.ticks > 0 { on(mut s, .Tick, mut cmds) }
+    on(mut s, .SaveFailed, mut cmds)
     on(mut s, .Quit, mut cmds)
     assert s.ticks == 0 && !s.done
     assert s.actions == 1 && s.settings == 0
@@ -40,8 +42,54 @@ test "The first error focuses Retry once, even after another exit request" {
     while s.ticks > 1 { on(mut s, .Tick, mut cmds) }
     assert cmds.is_empty()
     on(mut s, .Tick, mut cmds)
+    assert cmds.is_empty() && !s.done
+    on(mut s, .SaveFailed, mut cmds)
+    assert s.failed && cmds.is_empty()
+    on(mut s, .Refocus, mut cmds)
     assert cmds.pop() is .Some(.Focus { key }) && key == ui.Id.root().child("probe").child("retry")
     on(mut s, .Quit, mut cmds)
     on(mut s, .Tick, mut cmds)
     assert cmds.is_empty() && !s.done
+}
+
+test "A successful save exits once without showing choices or accepting stale input" {
+    let s = Probe {}
+    let cmds = ui.Cmds.new<Msg>()
+    on(mut s, .Close, mut cmds)
+    on(mut s, .Quit, mut cmds)
+    while s.ticks > 0 { on(mut s, .Tick, mut cmds) }
+    on(mut s, .Retry, mut cmds)
+    on(mut s, .Skip, mut cmds)
+    assert !s.done && !s.failed && cmds.is_empty()
+    on(mut s, .Saved, mut cmds)
+    on(mut s, .SaveFailed, mut cmds)
+    on(mut s, .Quit, mut cmds)
+    assert s.done && !s.retry && !s.failed && s.requests == 2 && cmds.is_empty()
+}
+
+
+test "Refocus reaches a newly drawn choice after Runner.send" {
+    provide { ui.WindowHost } {
+        let r = ui.app.Runner.open_headless<ui.app.Main, Msg>(.Scale1x)
+        defer r.close()
+        let s = Probe { requests: 1 }
+        r.wake_now()
+        let turns: i32 = 0
+        while r.next(mut s, |_state, mut sh| {
+            sh.window(ui.app.MAIN, "S01 focus", 520.0, 300.0)
+        }, |_id, state, mut view| draw(state, mut view), on) {
+            assert r.open_count() == 1u64
+            turns += 1
+            if turns == 1 {
+                assert r.send(mut s, ui.app.MAIN, .SaveFailed, on)
+                assert focused_control(mut r) == "none"
+                r.wake_now()
+            } else {
+                assert r.send(mut s, ui.app.MAIN, .Refocus, on)
+                assert focused_control(mut r) == "retry"
+                r.request_quit()
+            }
+        }
+        assert turns == 2
+    }
 }

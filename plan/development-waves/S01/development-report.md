@@ -38,3 +38,21 @@ Leader menulis perubahan T2 pada main di atas commit DEV02. Sesi S01-T2-dev03 me
 Pemeriksa pertama menganggap baris exit harus memiliki waktu. Proses retry telah keluar 0 dan pemeriksa keluar 1. Percobaan tombol kuning berikutnya mendeteksi syarat kontrol Pengaturan yang terlalu sempit. Pemeriksa kini mengecek perubahan fokus jendela dan urutan permintaan secara terpisah dari bukti tombol. Seluruh log asli tetap tersedia. Enam log keputusan ⌘Q lolos pemeriksaan ulang. Pengujian input dan replay dilaporkan terpisah.
 
 Keputusan mengikuti PRD dan skenario RC1. Fokus hanya diminta pada pergantian keadaan atau aktivasi tanpa fokus agar timer tidak membatalkan pilihan. Selama V2 dan V3 parsial, tidak ada penetapan minimum OS, promosi scope, review atau penerimaan profil produk. Proses S01 sudah tertutup. Tombol merah pada host terkadang digantikan menu berbagi jendela. Computer memakai kontrol close button AX pada peluncuran baru tanpa mengubah pengaturan.
+
+## DEV04 · V3 tulis normal
+
+Pemilik perubahan adalah Leader. S01-T2-debug02 dalam sesi anak mode session menelusuri guard eksperimen. S01-T2-debug03 memeriksa pin Runner dan mekanisme pemulihan fokus setelah regresi. Keduanya selesai baca saja dengan rute yang diminta Sol high dan Sol xhigh. Bukti model efektif terpisah belum tersedia.
+
+| Percobaan | Harapan | Hasil | Exit | Bukti |
+|---|---|---|---|---|
+| Profil valid D | Commit tunggal dan terminasi normal | Byte 01 tetapi proses keluar dini | 4 | [BUG-002](bugs/BUG-002.md) |
+| E, tiga profil valid | Satu commit tiap proses tanpa modal | Tiga berkas berisi 01. Jumlah permintaan masing masing 1, 2, 2. Masing masing satu keputusan dan satu penutupan | 0, 0, 0 | [Matriks normal](../../../experiments/s01/README.md#v3-pada-target-tersedia) |
+| E, direktori absen | Fokus awal di Coba Lagi | AX berfokus di jendela sampai Tab. Simpan ulang memperbaiki target | 0 proses, fokus gagal | [Regresi E](../../../experiments/s01/evidence/v3-e-before-focus.log) |
+| F, `BLOOD_NO_VERDICT_CACHE=1 blood test` | Satu hasil penulisan dan fokus sesudah kontrol tersedia | 5 lulus, 0 cache | 0 | [Regresi Runner](../../../experiments/s01/lifecycle_tests.blood) |
+| `sh experiments/s01/rc1.sh check` | 3 jejak normal E dan 6 jejak gagal D | 9 lulus, kontrol D dengan exit 4 ditolak | 0 dan 1 sesuai harapan | [Replay](../../../experiments/s01/rc1.sh) |
+
+Uji D dan E mengisolasi dua perubahan. Selama uji ulang native F belum selesai, status lulus D hanya berlaku pada build D. Bukti tidak dipindahkan ke revisi baru. [Protokol Computer](../../../experiments/s01/README.md#sesi-computer-untuk-peluncuran-baru) mencantumkan identitas target dan urutan tombol.
+
+Guard kontrol D dengan profil valid memiliki target tulis yang dapat dibuat pada saat percobaan walau label peluncuran menyatakan profil kosong. Tiga tes E aktif memeriksa byte target dan dua proses menerima permintaan ulang ketika penulisan ditahan. Setiap pengujian ditujukan pada PID baru. Mode normal tersedia di harness. Untuk pengukuran berikut, ulangi matriks baru per jalur. Uji tidur memerlukan kejadian sistem nyata. Filter log daya selama eksperimen D sampai sesi ini menemukan nol transisi sleep atau wake.
+
+Saat Computer mendeteksi kunci layar, tidak ada pengiriman pintasan dan pemulihan otomatis sistem dijeda. Unit test dan Runner headless dapat dijalankan di CLI. Host tetap perlu dibuka oleh pemilik untuk aksi keyboard native. Belum ada perubahan izin, kebijakan tidur atau sesi lain.

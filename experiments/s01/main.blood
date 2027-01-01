@@ -1,7 +1,7 @@
 namespace feasibility
 
 @derive(Copy, Eq, Show)
-priv enum Msg { Close, Quit, Tick, Refocus, Retry, Skip, Select, Settings }
+priv enum Msg { Close, Quit, Tick, Saved, SaveFailed, Refocus, Retry, Skip, Select, Settings }
 
 @derive(Show)
 priv struct Probe {
@@ -10,6 +10,7 @@ priv struct Probe {
     ticks: i32 = 0
     actions: i32 = 0
     settings: i32 = 0
+    failed: bool = false
     done: bool = false
     retry: bool = false
 }
@@ -35,7 +36,7 @@ priv fn draw(s: Probe, mut v: ui.View<Msg>) {
             v.text_box("status", "Aksi $actions   Pengaturan $settings", .Fill, .Fixed { pt: 32.0 }, line)
             button(mut v, "select", "Uji aksi", .Select)
             button(mut v, "settings", "Pengaturan", .Settings)
-        } else if s.ticks > 0 {
+        } else if !s.failed {
             v.text_box("hold", "Menunggu simpan", .Fill, .Fixed { pt: 32.0 }, line)
         } else {
             v.text_box("error", "Perubahan belum tersimpan", .Fill, .Fixed { pt: 32.0 }, line)
@@ -53,19 +54,18 @@ priv fn on(mut s: Probe, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
             if msg == .Quit { s.quit_callbacks += 1 }
             if s.requests == 1 { s.ticks = 12 }
         }
-        .Tick => {
-            if s.ticks > 0 {
-                s.ticks -= 1
-                if s.ticks == 0 { cmds.focus(ui.Id.root().child("probe").child("retry")) }
-            }
+        .Tick => { if s.ticks > 0 { s.ticks -= 1 } }
+        .Saved => {
+            if s.requests > 0 && s.ticks == 0 && !s.failed { s.done = true }
+        }
+        .SaveFailed => {
+            if s.requests > 0 && s.ticks == 0 { s.failed = true }
         }
         .Refocus => {
-            if s.requests > 0 && s.ticks == 0 {
-                cmds.focus(ui.Id.root().child("probe").child("retry"))
-            }
+            if s.failed { cmds.focus(ui.Id.root().child("probe").child("retry")) }
         }
         .Retry | .Skip => {
-            if s.requests > 0 && s.ticks == 0 {
+            if s.failed {
                 s.retry = msg == .Retry
                 s.done = true
             }
@@ -109,7 +109,6 @@ pub fn main() -> u8 {
         if decision != "" && (dir == "" || (decision != "retry" && decision != "skip")) {
             return 5
         }
-        let attempted = false
         let injected = false
         let s = Probe {}
         let r = ui.app.Runner.open<ui.app.Main, Msg>()
@@ -122,7 +121,6 @@ pub fn main() -> u8 {
         r.set_quit_policy(.Ask)
         let caps = ui.WindowHost.capabilities()
         std.sys.Stdio.eprintln("runner caps=$caps")
-        let was_focused = false
         let previous = ""
         while r.next(mut s, |_state, mut shell| {
             shell.window_with(ui.app.MAIN, "S01 Runner", ui.app.WindowSpec {
@@ -152,28 +150,28 @@ pub fn main() -> u8 {
             let aw = area.w
             let ah = area.h
             let active = info is .Some(win) && win.focused
-            let activated = active && !was_focused
-            was_focused = active
             let control = focused_control(mut r)
+            // Runner.send processes commands before drawing new controls.
+            // Focus after presentation without overriding a keyboard choice.
+            if s.failed && !s.done && active && control == "none" {
+                if !r.send(mut s, ui.app.MAIN, .Refocus, on) { return 9 }
+                control = focused_control(mut r)
+            }
             let windows = r.open_count()
             let line = "control=$control windows=$windows handle=$h origin=$origin ($x,$y) display=$display area=($ax,$ay,$aw,$ah) info=$info state=$s"
             if line != previous { std.sys.Stdio.eprintln(line); previous = line }
-            if s.requests > 0 && s.ticks == 0 && !attempted {
-                attempted = true
-                if dir != "" {
-                    let ok = save("$dir/missing/state")
-                    std.sys.Stdio.eprintln("write=$ok")
-                    if ok { return 4 }
-                }
+            if s.requests > 0 && s.ticks == 0 && !s.failed && !s.done {
+                let ok = dir != "" && save("$dir/missing/state")
+                std.sys.Stdio.eprintln("write=$ok")
+                let outcome: Msg = if ok { .Saved } else { .SaveFailed }
+                if !r.send(mut s, ui.app.MAIN, outcome, on) { return 9 }
+                if ok { break }
                 let shown = ui.WindowHost.set_visible(h, 1)
                 std.sys.Stdio.eprintln("show=$shown")
                 continue
             }
-            if attempted && !s.done && activated && control == "none" {
-                if !r.send(mut s, ui.app.MAIN, .Refocus, on) { return 9 }
-            }
             // Exercise the decision without claiming keyboard or Dock input.
-            if attempted && !s.done && !injected && decision != "" {
+            if s.failed && !s.done && !injected && decision != "" {
                 injected = true
                 if decision == "retry" {
                     try {

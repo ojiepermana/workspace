@@ -112,6 +112,7 @@ P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/s
 | DEV01 · 2026-12-31 | [S01 A dan B](../experiments/s01/README.md), V1 lulus, V2 sampai V6 parsial. Jam aktif tidak diukur, jeda Dock sekitar 6 jam 49 menit | G00 dan O01. R dan U belum dibangun | D06 · Realistic dari 558 ke 564 jam, S01 dari 54 ke 60 | Menu V5 gagal, RC1 belum lengkap | S01 T2 | Ulangi V2 dan RC1 dengan operator serta dua layar |
 | DEV02 · 2027-01-01 | [S01 C](../experiments/s01/README.md#s01-t2-pada-1-januari-2027), dua uji logika dan empat proses selesai. Jam aktif dan pasif belum diukur | V2, V3 dan RC1 memerlukan operator. R dan U belum dibangun | D06 tetap bersyarat. T2 dihitung setelah seluruh bukti lengkap | Fokus keyboard, Dock, minimize dan pelepasan sesi | S01 T2 | Ulangi RC1 pada profil baru tanpa injeksi pilihan |
 | DEV03 · 2027-01-01 | [Fokus RC1](../experiments/s01/README.md#fokus-awal-dan-permintaan-berulang) pulih sebelum Tab di dua proses. Kedua pilihan lulus pada probe. Jam aktif dan pasif belum diukur | V2 serta V3, termasuk pembukaan lewat Dock setelah sleep alami | D06 tetap bersyarat | BUG-001 diperbaiki di eksperimen | S01 T2 | [Lanjutkan V2](../experiments/s01/README.md#hasil-rc1-d) dan lengkapi matriks V3 |
+| DEV04 · 2027-01-01 | [Tiga jalur simpan normal E](../experiments/s01/README.md#v3-pada-target-tersedia), 5 uji logika dan headless pada F. Jam aktif dan pasif belum diukur | V2 dan regresi gagal simpan pada F | D06 tetap bersyarat | BUG-002 diperbaiki. BUG-001 diulang setelah draw | S01 T2 | Periksa kedua pilihan tanpa injeksi keputusan pada build yang sama |
 
 ### Format catatan sesi berikut
 
@@ -125,7 +126,7 @@ P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/s
 
 ## Resume point
 
-Lanjutkan S01 T2 dari [hasil RC1 D](../experiments/s01/README.md#hasil-rc1-d). Pertahankan T1 dan bukti kedua keputusan. Selesaikan V2 dan V3 sebelum V4. G00 dan S02 tetap menunggu.
+Lanjutkan S01 T2 dari [matriks simpan](../experiments/s01/README.md#v3-pada-target-tersedia) dan [status probe](development-waves/S01/resume-report.md). Desain dan T1 sudah terverifikasi. Pertahankan bukti RC1 D dan bedakan kontrol E dari F. S02 menunggu G00.
 
 ```text
 $develop Kelayakan teknis Blood Native UI (S01). Ikuti docs/specs/0001-technical-feasibility/index.md dan verify.md. Periksa pekerjaan S01 yang sudah ada dan lanjutkan hanya tahap 00 pada Mac arm64, catat bukti G00 dan perbarui plan/development-progress.md serta estimasi. Berhenti sebelum S02.

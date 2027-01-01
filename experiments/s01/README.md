@@ -174,7 +174,7 @@ Pada delapan proses D, satu handle bertahan per PID. Setiap proses menerima mini
 1. Jalankan `sh experiments/s01/rc1.sh retry` atau `sh experiments/s01/rc1.sh skip` dari akar repo. Masing masing membangun dan menjalankan satu proses lalu menunggu input pada direktori uji baru. Salin lokasi log yang tercetak. Cocokkan PID dari baris pertama dengan satu satunya hasil `pgrep -x S01` dan periksa `ps -p "$pid" -o comm=` mengarah ke binary bundle yang baru dibuat. Hentikan input bila identitas berubah. Status saat berjalan ada di `runner.log` di samping log akhir. Pemeriksa bekerja pada log akhir setelah proses selesai.
 2. Di sesi Computer, gunakan bundle ID dari `build.sh`, jendela S01 Runner dan pemeriksaan fokus. Pakai hanya tindakan yang menargetkan bundle itu. Tombol merah atau kuning harus muncul sebagai close button atau minimize button di AX. Bila kontrol berganti ke Window sharing, hentikan tindakan itu dan ulangi pembacaan pada peluncuran baru. Jangan mengklik kontrol berbagi. Untuk klik Dock, pilih hanya entri aplikasi S01 yang sudah diperiksa. Bila Dock tidak dapat dibaca, gunakan bukti operator yang terpisah. Jangan menganggap reopen sebagai klik Dock.
 3. Kirim ⌘M atau klik minimize native, tunggu 800 ms. Periksa log proses tanpa memanggil pembacaan jendela. Kirim ⌘Q dua kali untuk S01 selama 12 tick, lalu tunggu sampai `show=1` dan amati Coba Lagi lewat AX sebelum Tab. Kirim ⌘Q lagi. Kelilingi kedua pilihan dalam dua arah. Gunakan Enter untuk retry pertama dan tunggu `retry_write=false`. Pengamat hanya membuat direktori dalam profil baru itu. Setelah direktori tersedia, pilih Spasi. Di proses skip, gunakan Tab sampai pilihan keluar mendapat fokus lalu tekan Spasi.
-4. Jalankan `sh experiments/s01/rc1.sh check` untuk membaca kembali enam log ⌘Q tersimpan. Mode ini memeriksa urutan permintaan, fokus awal, navigasi, jumlah penulisan, identitas jendela dan penutupan. Mode langsung juga memeriksa byte hasil atau ketiadaan target. Uji Dock, pembacaan AX, asal pintasan dan status minimize memerlukan catatan tindakan terpisah.
+4. Jalankan `sh experiments/s01/rc1.sh check` untuk membaca kembali enam log ⌘Q tersimpan dan tiga log normal E. Mode ini memeriksa urutan permintaan, fokus awal, navigasi, jumlah penulisan, identitas jendela dan penutupan. Mode langsung juga memeriksa byte hasil atau ketiadaan target. Uji Dock, pembacaan AX, asal pintasan dan status minimize memerlukan catatan tindakan terpisah.
 
 Untuk V2, uji proses aktif dengan satu bundle dan `open` pada jalur bundle yang sama. Cocokkan PID, handle, jumlah jendela, penghitung aksi, kontrol berfokus dan respons keyboard. Ulangi setelah ⌘H serta minimize. Saat akses Dock tersedia, cocokkan pengamatan Dock dengan proses yang sedang menunggu. Sleep dan wake sistem menunggu kejadian alami. Build D hanya mencakup kegagalan paksa. Ketiga pemicu simpan normal memerlukan proses baru.
 
@@ -234,3 +234,35 @@ await expectFocus("Coba Lagi")
 Untuk retry, jalankan `await key("Return")`. Tunggu `retry_write=false` dan direktori profil terbentuk, lalu `await expectFocus("Coba Lagi")` dan `await key("space")`. Untuk skip, jalankan `await key("Tab")`, `await expectFocus("Keluar Tanpa Menyimpan")` dan `await key("space")`. Baca status proses dari shell. Hindari get_app_state sesudah keluar karena alat bisa meluncurkan ulang aplikasi.
 
 Untuk tombol merah, panggil `await nativeButton("close")` pada proses baru. Untuk ⌘W, panggil `await key("super+w")` pada proses lain. Keduanya memakai proses dengan gagal tulis terkontrol. Untuk Dock, telusuri aksesibilitas aplikasi Dock dan pastikan ada tepat satu entri aplikasi S01. Klik hanya entri itu jika tersedia, periksa AX jendela yang sama dan ambil bingkai fokus sebelum Tab. Tiga timeout Dock pada host ini membatasi otomatisasi bagian tersebut.
+
+## V3 pada target tersedia
+
+Pada [D](evidence/v3-d-save-guard.log), saya menjalankan S01 dengan profil temporer, membuat direktori `missing` sebelumnya lalu mengirim ⌘Q dua kali. Penulisan menghasilkan satu byte 01. Guard eksperimen menghasilkan exit 4 sebelum keputusan akhir. [BUG-002](../../plan/development-waves/S01/bugs/BUG-002.md) menelusuri jalur itu. Pada E, hanya hasil gagal yang mengaktifkan modal. Setelah penyimpanan berhasil, probe keluar sekali.
+
+Tiga proses baru di lingkungan yang sama menggunakan direktori target tersedia sebelum peluncuran dan nilai uji tunggal. Computer membaca AX Menunggu simpan setelah pemicu. Pemeriksaan terminal membandingkan isi target persis dengan byte 01 pada setiap proses. Pemicu dan hasil pemeriksaan byte berasal dari pengendali. Probe mencatat status tulis, keputusan, handle dan exit.
+
+| Pemicu oleh Computer | Jumlah permintaan | Hasil |
+|---|---:|---|
+| [Klik AX close button pada jendela baru](evidence/v3-e-red.log) | 1 | Satu write=true lalu decision_complete dan exit 0 |
+| [⌘W dua kali selama hitungan](evidence/v3-e-cmdw.log) | 2 | Satu write=true lalu decision_complete dan exit 0 |
+| [⌘Q dua kali selama hitungan](evidence/v3-e-cmdq.log) | 2 | Satu write=true lalu decision_complete dan exit 0 |
+
+Semua proses menjaga satu jendela dengan handle stabil, tidak memasuki pilihan, tidak mengirim keputusan sintetis dan mencatat satu penutupan Runner dengan jumlah nol serta handle nol. [Eksperimen E saat gagal](evidence/v3-e-before-focus.log) memperlihatkan kehilangan fokus awal setelah logika tulis diubah. [Investigasi fokus](../../plan/development-waves/S01/bugs/BUG-001.md) menjelaskan hubungan antarframe dan koreksinya.
+
+### Pengulangan simpan normal
+
+Jalankan `sh experiments/s01/rc1.sh normal` untuk tiap pemicu di proses terpisah. Harness membangun executable, membuat profil baru dan subdirektori tujuan sebelum menjalankan probe dan mencetak jalur log. Cocokkan executable, PID, AX dan bundle seperti [sesi Computer](#sesi-computer-untuk-peluncuran-baru). Periksa layar awal lalu klik tombol close native. Pada peluncuran berikut, kirim ⌘W dua kali. Pada yang terakhir, kirim ⌘Q dua kali. Keduanya selama tahap Menunggu simpan. Periksa bahwa proses keluar tanpa pilihan, sh melaporkan 0, dan log memiliki tepat satu write=true, satu decision_complete dan satu runner_closed. Harness membandingkan berkas dengan byte 01 melalui cmp setelah proses selesai.
+
+Mode check membaca tiga log E dan enam log ⌘Q D. Kontrol negatif memakai log D dengan exit 4 serta log gagal dengan label normal yang salah. Keduanya harus ditolak. Masukan terjadi lewat Computer. Harness menyiapkan profil, mengamati keluaran dan memeriksa hasil.
+
+### Batas versi V3
+
+| Build | SHA256 Mach O | Pengamatan |
+|---|---|---|
+| D | `8aa6c8b0172e24fa2ee2ba9b9c7a4234ae553ac12b7e878fd3fce80dcfd67a90` | Dua keputusan gagal simpan dan pemulihan fokus. Kasus simpan sukses membuka BUG-002. |
+| E | `6226d2cfaa2e675ff2a8efeb77c9b87dbe9862c1f34cffcb7c9972260b982200` | Tiga jalur sukses. Regresi gagal simpan pada fokus awal. |
+| F | `b8618bb748aa0f5e8c5f6604ba6b793ed5238c878e43b5bf9e4aeb11f866bce6` | Status tulis eksplisit. Refocus dikirim sesudah kontrol tersedia. |
+
+Pin, perangkat, versi OS, skala dan konfigurasi build mengikuti lingkungan D. Pada peluncuran D guard dan E gagal, launcher memberi label kosong atau tersedia untuk profil induk. Keadaan subdirektori yang menentukan hasil ada di catatan ini. Induk target sudah tersedia untuk ketiga proses E normal dan kontrol D dengan `write=true`. Pada uji fokus E, direktori itu absen saat `write=false` dan baru dibuat setelah percobaan ulang gagal. CLI memeriksa berkas fisik di profil sementara terpisah.
+
+Saat menjalankan ulang, ambil identitas binary dari log build lokal. Perubahan tanda tangan atau lokasi dapat menghasilkan hash lain. Uji `BLOOD_NO_VERDICT_CACHE=1 blood test` menjalankan kelima kasus termasuk satu regresi headless pada Runner. Dalam kasus tersebut SaveFailed mengubah state, draw berikutnya mendaftarkan tombol dan Refocus memindahkan fokus ke retry. Tab, klik Dock dan jendela macOS memerlukan pembuktian host.
