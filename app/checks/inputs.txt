@@ -10,5 +10,6 @@
 ./test/main.blood
 ./tests/navigation_tests.blood
 ./tests/profile_tests.blood
+./tests/replay_tests.blood
 ./tests/sessions_tests.blood
 ./tests/source_tests.blood

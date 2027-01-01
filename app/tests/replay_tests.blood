@@ -1,0 +1,262 @@
+namespace workspace
+
+@derive(Eq)
+priv struct Frame {
+    effects: Vec<ShellEffect>
+    projection: Projection
+}
+
+priv struct Replay {
+    shell: Shell = Shell {}
+    frames: Vec<Frame> = []
+    live: Set<u64> = Set.new<u64>()
+    visual: Option<SessionId> = .None
+    releases: u64 = 0
+    dispatches: u64 = 0
+    cleanups: u64 = 0
+}
+
+// Pengamat efek di luar state shell. Pelepasan ganda, dua pemilik atau
+// pengiriman kepada sesi yang dijeda langsung menggagalkan langkah terkait.
+priv fn Replay.observe(mut replay: Replay, effect: ShellEffect) {
+    match effect {
+        .Adopt { session, .. } => { assert replay.live.insert(session.value) },
+        .Suspend(id) => {
+            assert replay.visual == .Some(id)
+            replay.visual = .None
+        },
+        .Activate(id) => {
+            assert replay.visual is .None && replay.live.contains(id.value)
+            replay.visual = .Some(id)
+        },
+        .Dispatch(input) => {
+            let owner = match input {
+                .Control { mount, .. } | .Action { mount, .. } => mount,
+            }
+            assert replay.shell.host.mount == .Some(owner) && replay.visual == .Some(owner.session)
+            replay.dispatches = replay.dispatches + 1
+        },
+        .Release(id) => {
+            assert replay.live.remove(id.value)
+            if replay.visual == .Some(id) { replay.visual = .None }
+            replay.releases = replay.releases + 1
+        },
+        .Cleanup(_) => { replay.cleanups = replay.cleanups + 1 },
+        .Read(seq) => { assert replay.shell.source.pending && replay.shell.source.request_seq == seq },
+        .Open(ticket) => {
+            if replay.shell.selected() is .Some(i) {
+                assert ticket == replay.shell.ticket(i) && replay.shell.entries[i].phase == .Opening
+            } else { assert false }
+        },
+        .Cancel(ticket) => { assert ticket.selection_seq < replay.shell.nav.selection_seq },
+    }
+}
+
+priv fn Replay.verify(replay: Replay, projection: Projection) {
+    let shell = replay.shell
+    assert shell.can_focus(projection.focus) && projection.focus == shell.nav.focus
+    assert projection.count == shell.source.count() && projection.health == shell.source.health
+    if shell.source.trusted is .Some(list) {
+        assert list.entries.len() == shell.entries.len()
+        for i in 0..list.entries.len() { assert shell.entries[i].binding.id == list.entries[i].id }
+    } else { assert shell.entries.is_empty() && projection.count is .None }
+    let generations = Set.new<u64>()
+    let sessions = Set.new<u64>()
+    let active = 0u64
+    for i in 0..shell.entries.len() {
+        let entry = shell.entries[i]
+        assert generations.insert(entry.binding.generation) && entry.binding.generation <= shell.generation
+        assert shell.index_of(entry.binding.id) == .Some(i) && entry.phase != .Disposed
+        if entry.session is .Some(session) {
+            assert entry.phase is .Active | .Inactive
+            assert replay.live.contains(session.id.value) && sessions.insert(session.id.value)
+            if session.focus is .Some(key) { assert session.contains(key) }
+        } else { assert !(entry.phase is .Active | .Inactive) }
+        if entry.phase == .Active {
+            active = active + 1
+            assert shell.selected() == .Some(i) && projection.phase == .Some(.Active)
+            if projection.mount is .Some(owner) {
+                assert owner.mount_seq == shell.host.mount_seq && shell.host.mount == .Some(owner)
+                if entry.session is .Some(session) { assert owner.session == session.id } else { assert false }
+                if shell.host.visible { assert replay.visual == .Some(owner.session) }
+            } else { assert false }
+        }
+        if entry.phase == .Opening { assert shell.selected() == .Some(i) }
+    }
+    assert sessions.len() == replay.live.len()
+    assert replay.releases + sessions.len() == shell.host.session_seq
+    assert active <= 1 && (active == 1) == projection.contribution.is_some()
+    assert (active == 1) == shell.host.mount.is_some()
+    assert (active == 1 && shell.host.visible) == projection.accepts_input
+    assert replay.visual.is_some() == projection.accepts_input
+    if shell.nav.overlay is .Some(overlay) {
+        assert projection.destination == .Panel(overlay.panel) && active == 0
+    } else if shell.nav.primary is .App(id) {
+        if projection.destination is .App(binding) { assert binding.id == id } else { assert false }
+    } else { assert projection.destination == .Home(shell.home_state()) && active == 0 }
+}
+
+priv fn Replay.step(mut replay: Replay, message: ShellMessage) {
+    let effects = replay.shell.update(message)
+    for effect in effects { replay.observe(effect) }
+    let projection = replay.shell.project()
+    replay.verify(projection)
+    replay.frames.push(Frame { effects, projection })
+}
+
+priv fn Replay.stale(mut replay: Replay, message: ShellMessage) {
+    let before = replay.shell.clone()
+    replay.step(message)
+    assert replay.shell == before && replay.frames[replay.frames.len() - 1].effects.is_empty()
+}
+
+priv fn Replay.read(mut replay: Replay, result: ReadResult) {
+    replay.step(.Request)
+    let seq = replay.shell.source.request_seq
+    replay.step(.Response { seq, result: result.clone() })
+}
+
+priv fn Replay.mount(replay: Replay) -> Mount {
+    let .Some(owner) = replay.shell.host.mount else {
+        assert false
+        return Mount { session: SessionId { value: 0 }, mount_seq: 0 }
+    }
+    owner
+}
+
+priv fn play(late_read: bool, late_open: bool) -> Vec<Frame> {
+    let replay = Replay {}
+    let a = SourceRow { id: "a", name: "A" }
+    let b = SourceRow { id: "b", name: "B" }
+    replay.step(.Request)
+    assert replay.shell.project().destination == .Home(.Loading)
+    replay.step(.Response { seq: 1, result: source_result(0, []) })
+    assert replay.shell.project().count == .Some(0)
+    replay.read(source_result(1, [a.clone()]))
+    assert replay.shell.project().count == .Some(1)
+    replay.read(source_result(7, [a.clone(), b.clone()]))
+    assert replay.shell.project().count == .Some(2) && replay.shell.host.session_seq == 0
+    let first = replay.shell.entries[0].binding.clone()
+    let second = replay.shell.entries[1].binding.clone()
+    replay.step(.Navigate(.Select(first.clone())))
+    let cancelled = replay.shell.ticket(0)
+    replay.step(.Navigate(.Select(second.clone())))
+    let selected = replay.shell.ticket(1)
+    let obsolete = ShellMessage.Opened { ticket: cancelled, result: .Success(context_slots()) }
+    if !late_open { replay.step(obsolete) }
+    replay.step(.Opened { ticket: selected, result: .Success(context_slots()) })
+    let current = replay.shell.clone()
+    if late_open { replay.step(obsolete) }
+    assert replay.shell == current && replay.cleanups == 1
+    let owner = replay.mount()
+    replay.step(.Deliver(.Control { mount: owner, key: "field" }))
+    replay.read(.Failed(.Read))
+    assert replay.shell.source.health == .Failed(.Read)
+    replay.read(source_result(7, [a.clone(), b.clone()]))
+    assert replay.shell.project() == current.project()
+    replay.step(.Request)
+    let previous = replay.shell.source.request_seq
+    replay.step(.Request)
+    let next = replay.shell.source.request_seq
+    let failure = ShellMessage.Response { seq: previous, result: .Failed(.Timeout) }
+    if !late_read { replay.stale(failure) }
+    replay.step(.Response { seq: next, result: source_result(8, [b.clone(), a.clone()]) })
+    if late_read { replay.stale(failure) }
+    assert replay.shell.source.health == .Healthy && replay.mount() == owner
+    replay.step(.Navigate(.Select(first.clone())))
+    let fresh = replay.shell.ticket(1)
+    replay.step(.Opened { ticket: fresh, result: .Success(context_slots()) })
+    let active = replay.mount()
+    replay.step(.Deliver(.Control { mount: active, key: "field" }))
+    let trusted = replay.shell.source.trusted.clone()
+    let established = replay.shell.project()
+    replay.read(.Snapshot { revision: 9, complete: false, rows: [b.clone()] })
+    assert replay.shell.source.trusted == trusted && replay.mount() == active
+    replay.read(source_result(9, [SourceRow { id: "", name: "" }]))
+    assert replay.shell.source.trusted == trusted && replay.mount() == active
+    assert replay.releases == 0 && replay.shell.nav.focus == established.focus
+    replay.read(source_result(9, [a.clone(), b.clone()]))
+    assert replay.shell.project() == established
+    let held = Input.Action { mount: active, key: "apply" }
+    replay.step(.Replace { session: active.session, slots: Contribution { primary_control: "field" } })
+    replay.step(.Replace { session: active.session, slots: context_slots() })
+    replay.stale(.Deliver(held.clone()))
+    let new_mount = replay.mount()
+    let action = Input.Action { mount: new_mount, key: "apply" }
+    replay.step(.Deliver(action.clone()))
+    replay.step(.Visible(false))
+    replay.stale(.Deliver(action.clone()))
+    replay.step(.Visible(true))
+    replay.step(.Navigate(.Present { panel: .AddApps, trigger: .None }))
+    replay.step(.Navigate(.Present { panel: .Settings, trigger: .None }))
+    replay.stale(.Deliver(action.clone()))
+    replay.read(source_result(10, []))
+    assert replay.releases == 2 && replay.shell.nav.primary == .Home
+    replay.read(source_result(11, [a.clone()]))
+    replay.stale(.Navigate(.Select(first.clone())))
+    replay.step(.Navigate(.Dismiss))
+    assert replay.shell.project().destination == .Home(.Ready)
+    let replacement = replay.shell.entries[0].binding.clone()
+    replay.step(.Navigate(.Select(replacement.clone())))
+    let ticket = replay.shell.ticket(0)
+    replay.step(.Opened { ticket: ticket.clone(), result: .Failed })
+    replay.step(.Retry(ticket.clone()))
+    replay.stale(.Retry(ticket.clone()))
+    let retry = replay.shell.ticket(0)
+    replay.step(.Opened { ticket: retry, result: .Success(context_slots()) })
+    replay.stale(.Deliver(action.clone()))
+    let last = replay.mount()
+    replay.step(.Deliver(.Action { mount: last, key: "apply" }))
+    assert replay.dispatches == 4 && replay.cleanups == 2
+    replay.read(source_result(12, []))
+    replay.step(.Exit)
+    replay.stale(.Exit)
+    assert replay.live.is_empty() && replay.releases == 3 && replay.visual is .None
+    move replay.frames
+}
+
+test "AC-04 AC-14 AC-15 AC-16 AC-19 AC-24 replay preserves every projection and ordered effect" {
+    for late_read in [false, true] {
+        for late_open in [false, true] {
+            let original = play(late_read, late_open)
+            let repeated = play(late_read, late_open)
+            assert original.len() > 40 && original == repeated
+        }
+    }
+}
+
+test "AC-11 runtime data adds a third session and keeps its logical focus across hidden reorder" {
+    let replay = Replay {}
+    let a = SourceRow { id: "a", name: "A" }
+    let b = SourceRow { id: "b", name: "B" }
+    replay.read(source_result(1, [a.clone(), b.clone()]))
+    for i in 0u64..2u64 {
+        let binding = replay.shell.entries[i].binding.clone()
+        replay.step(.Navigate(.Select(binding)))
+        let ticket = replay.shell.ticket(i)
+        replay.step(.Opened { ticket, result: .Success(context_slots()) })
+    }
+    let generated = "uji-${replay.shell.host.session_seq}-${replay.frames.len()}"
+    replay.read(source_result(2, [a.clone(), b.clone(), SourceRow { id: generated.clone(), name: "C" }]))
+    assert replay.live.len() == 2
+    let c = replay.shell.entries[2].binding.clone()
+    replay.step(.Navigate(.Select(c.clone())))
+    let ticket = replay.shell.ticket(2)
+    replay.step(.Opened { ticket, result: .Success(context_slots()) })
+    let owner = replay.mount()
+    let key = FocusKey.Toolbar { session: owner.session, key: "apply" }
+    replay.step(.Focus(key.clone()))
+    for i in 0u64..2u64 {
+        let binding = replay.shell.entries[i].binding.clone()
+        replay.step(.Navigate(.Select(binding)))
+    }
+    replay.read(source_result(3, [SourceRow { id: generated.clone(), name: "New" }, a.clone(), b.clone()]))
+    replay.step(.Navigate(.Select(c.clone())))
+    assert replay.mount().session == owner.session && replay.shell.nav.focus == key
+    assert replay.shell.project().title == "New · Context" && replay.live.len() == 3
+    replay.read(source_result(4, [a.clone(), b.clone()]))
+    assert replay.live.len() == 2 && replay.releases == 1
+    assert replay.shell.project().destination == .Home(.Ready)
+    replay.step(.Exit)
+    assert replay.releases == 3 && replay.live.is_empty()
+}

@@ -13,3 +13,22 @@ Pada commit `9e807fe`, [validator](../../../app/core/source.blood) memisahkan re
 ## T3
 
 [ContentHost dan transaksi Shell](../../../app/core/sessions.blood) memisahkan pembukaan sementara, adopsi, suspensi, pemasangan ulang dan pelepasan. Hanya hasil cocok yang mendapat SessionId. Izin, pemilik, visibilitas, fokus kontrol, kunci dan pemasangan aktif diperiksa saat dispatch. Efek diproses setelah pinjaman mut berakhir. [Delapan tes sesi](../../../app/tests/sessions_tests.blood) mencakup hasil terlambat, kegagalan parsial dan retry, aksi lama setelah penggantian, penutupan, visibilitas serta 1.000 pergantian. Saat penyusunan tes awal, compiler menemukan ekspresi akhir mengembalikan Mount. Worker memperbaikinya dengan assertion. Leader membangun ulang R dan U dengan --test, check dan 25 dari 25 tes masing masing exit 0. Daftar input persis, staging identik dengan sumber, dan peta 125 baris sama pada kedua target setelah pemeriksaan G01b. Penghitungan resource native dilanjutkan saat penyedia terpasang.
+
+## T4
+
+[Pemutaran ulang](../../../app/tests/replay_tests.blood) menjalankan empat kombinasi posisi respons sumber dan hasil pembukaan yang usang. Setiap kombinasi diputar dua kali, dengan lebih dari 40 pesan per putaran. Observer memeriksa ID sesi, pemilik masukan tunggal, ordinal pemasangan, fokus valid, jumlah kontribusi dan pelepasan di setiap langkah. Urutan efek dan proyeksi pada tiap pasangan sama. Setiap putaran memeriksa tiga adopsi, tiga pelepasan, dua pembersihan sementara dan empat pengiriman. ID ketiga pada tes terpisah berasal dari data selama eksekusi. Uji penyedia acak di binary U mengikuti protokol S12.
+
+## Verifikasi eksekusi
+
+Leader memeriksa perilaku tanpa layar sesuai 0004 dan mengulang `sh app/build.sh R --test`, `sh app/build.sh U --test`, `sh app/check.sh` dan `git diff --check`. Semua exit 0. Pada setiap target compiler menerima masukan, 27 dari 27 tes Blood lulus. Daftar staging cocok byte per byte. Kedua peta 125 baris cocok dengan lock dan acuan G01b, 8 paket serta 10 relasi. Bundle R dan U adalah arm64 dengan 14 pustaka host. Sebelas mutasi kontrol gagal sesuai tujuan dengan exit 1. Kontrol observer memberi 0, 2, 7, 124 sesuai fixture. Sumber teknis seluruh T1 sampai T4 ditulis oleh S04-dev01 Astra high. Review independen serta pengujian tahap berikutnya memerlukan SHA hasil integrasi.
+
+| Gerbang | Perilaku yang diperiksa | Bukti R dan U | Hasil |
+| --- | --- | --- | --- |
+| AC-04, 06, 14, 15 | 0 ke 1 ke 2 tanpa sesi otomatis, ID kanonik, daftar tepercaya saat data rusak, pemulihan dengan revisi identik dan perlindungan dari hasil lama | T1 dan T4 | PASS domain |
+| AC-05, 07, 17, 18 | Satu sesi pilihan, tujuan setelah panel, fallback fokus dan Beranda tanpa pemilihan otomatis | T2 dan T3 | PASS domain |
+| AC-09, 27 | Kesehatan daftar dipisahkan dari isi, gagal membuka dengan aksi retry dan kembali tanpa sesi parsial | T2 dan T3 | PASS domain |
+| AC-11, 12, 13, 16 | ID baru dan sesi lama, hasil terlambat, pelepasan pemilik tersembunyi | T3 dan T4 | PASS domain |
+| AC-19, 28 | Klik dari pendaftaran lama dan aksi dari kontribusi terganti ditolak. Pasangan baru dikirim sekali. Panel dan visibilitas menahan dispatch | T3 dan T4 | PASS domain |
+| AC-23, 24 | Dua sesi hidup setelah 1.000 pergantian. Penghapusan dan keluar menutup semua sesi yang dibuat tepat sekali | T3 dan T4 | PASS domain |
+
+Pengukuran memori, nilai milik penyedia, icon grafis, preferensi dan input perangkat diulang oleh pemilik tahap produk pada [matriks](../../requirements-traceability.md). Scope 0004 membuktikan aturan transisi dan identitas di domain tanpa menjalankan event loop jendela.
