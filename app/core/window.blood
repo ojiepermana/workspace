@@ -11,6 +11,11 @@ enum HostSignal { Hide, Minimize, Sleep, Wake, Reopen, Focus(bool), Restored }
 fn host_signal(mut life: Lifecycle, signal: HostSignal) -> Vec<ShellEffect> {
     if life.phase != .Running && life.phase != .AwaitChoice { return [] }
     let status = life.status
+    // Hide baru membatalkan pengakuan lama, termasuk ketika fokus belum tiba.
+    if signal == .Hide || signal == .Minimize || signal == .Sleep {
+        life.show_sent = false
+        life.reveal = false
+    }
     match signal {
         .Hide => { status.visible = false; status.focused = false }
         .Minimize => { status.minimized = true; status.focused = false }
@@ -19,7 +24,10 @@ fn host_signal(mut life: Lifecycle, signal: HostSignal) -> Vec<ShellEffect> {
         .Reopen => { life.reopen(); return [] }
         .Focus(active) => {
             status.focused = false
-            if active && life.phase == .AwaitChoice && !life.show_sent { life.reopen() }
+            if active && status.awake && !life.show_sent &&
+                (life.phase == .AwaitChoice || status.minimized || !status.visible) {
+                life.reopen()
+            }
         }
         .Restored => {
             if !status.awake { return [] }

@@ -160,9 +160,10 @@ priv fn controlled_window() -> WorkspaceWindow {
     WorkspaceWindow { title: "Workspace", profile: move profile }
 }
 
-priv fn modal_sequence(retry: bool) needs { ui.WindowHost } {
+priv fn modal_sequence(retry: bool, pause: HostSignal, resume: HostSignal) needs { ui.WindowHost } {
     let r = ui.app.Runner.open_headless<ui.app.Main, WindowMsg>(.Scale1x)
     let s = controlled_window()
+    s.life.shell = two_apps()
     r.set_quit_policy(.Ask)
     r.wake_now()
     let turn: i32 = 0
@@ -171,6 +172,8 @@ priv fn modal_sequence(retry: bool) needs { ui.WindowHost } {
         turn += 1
         assert turn <= 6 && r.open_count() == 1 && s.life.attach(r.window_handle(ui.app.MAIN))
         if turn == 1 {
+            repro_sample(mut s.life, 20.0)
+            let _ = start_session(mut s.life.shell, 0)
             assert r.send(mut s, ui.app.MAIN, .Host(.Minimize), window_event)
             assert r.send(mut s, ui.app.MAIN, .Quit, window_event)
             assert s.life.begin_flush()
@@ -191,17 +194,26 @@ priv fn modal_sequence(retry: bool) needs { ui.WindowHost } {
             press(mut r, mut s, .Key { key: .Tab })
             assert restore_window(mut r, mut s)
             assert current_focus(mut r) == dialog.child("skip")
-            assert r.send(mut s, ui.app.MAIN, .Host(.Hide), window_event)
+            assert !s.life.reveal && !s.life.show_sent
+            assert r.send(mut s, ui.app.MAIN, .Host(pause), window_event)
             assert restore_window(mut r, mut s)
         } else if turn == 4 {
             press(mut r, mut s, .Key { key: .Enter })
             assert s.life.phase == .AwaitChoice
-            assert r.send(mut s, ui.app.MAIN, .Host(.Reopen), window_event)
+            assert r.send(mut s, ui.app.MAIN, .Host(resume), window_event)
+            assert !s.life.modal_ready() && s.life.reveal
+            assert !s.life.shell.host.visible && !s.life.shell.host.stopped
             assert restore_window(mut r, mut s)
             assert r.send(mut s, ui.app.MAIN, .Close, window_event)
             assert r.send(mut s, ui.app.MAIN, .Quit, window_event)
             assert !s.life.begin_flush() && s.life.phase == .AwaitChoice
         } else if turn == 5 {
+            assert s.life.show_sent
+            assert r.send(mut s, ui.app.MAIN, .Host(.Focus(true)), window_event)
+            repro_sample(mut s.life, 1700.0)
+            assert s.life.show_sent && !s.life.modal_ready()
+            press(mut r, mut s, .Key { key: .Enter })
+            assert s.life.phase == .AwaitChoice
             repro_sample(mut s.life, 20.0)
             assert restore_window(mut r, mut s)
             assert s.life.modal_ready() && s.focus_pending
@@ -218,7 +230,10 @@ priv fn modal_sequence(retry: bool) needs { ui.WindowHost } {
                 press(mut r, mut s, .Key { key: .Tab })
                 press(mut r, mut s, .Key { key: .Space })
             }
-            assert s.life.phase == .Releasing && s.life.release().is_empty()
+            assert s.life.phase == .Releasing && !s.life.shell.host.visible
+            let effects = s.life.release()
+            assert effects.len() == 1 && effects[0] is .Release(_)
+            assert s.life.release().is_empty()
             assert s.life.shell.host.stopped
             r.request_quit()
         }
@@ -230,8 +245,16 @@ priv fn modal_sequence(retry: bool) needs { ui.WindowHost } {
 
 test "AC-20 RC1 Blood UI retains the second choice across reopen and confines keyboard to the modal" {
     provide { ui.WindowHost } {
-        modal_sequence(true)
-        modal_sequence(false)
+        modal_sequence(true, .Hide, .Reopen)
+        modal_sequence(false, .Minimize, .Reopen)
+    }
+}
+
+test "RC1 activation alone restores a hidden or minimized modal and wake requests fresh confirmation" {
+    provide { ui.WindowHost } {
+        modal_sequence(true, .Hide, .Focus(true))
+        modal_sequence(false, .Minimize, .Focus(true))
+        modal_sequence(true, .Sleep, .Wake)
     }
 }
 
@@ -385,4 +408,21 @@ test "AC-19 AC-22 adapter keeps hidden and sleeping sessions paused until a fres
         let sent = life.input(.Deliver(action.clone()))
         assert sent.len() == 1 && sent[0] == .Dispatch(action.clone())
     }
+}
+
+test "RC1 a second hide invalidates a pending acknowledgement and a stale size sample cannot restore it" {
+    let life = Lifecycle {}
+    assert life.attach(48)
+    life.request_exit(.Quit)
+    assert life.begin_flush()
+    life.flushed(false)
+    life.shown(true)
+    host_signal(mut life, .Hide)
+    repro_sample(mut life, 20.0)
+    assert !life.show_sent && !life.reveal && !life.modal_ready()
+    host_signal(mut life, .Focus(true))
+    assert life.reveal && !life.show_sent
+    life.shown(true)
+    repro_sample(mut life, 20.0)
+    assert life.modal_ready() && !life.show_sent && !life.reveal
 }

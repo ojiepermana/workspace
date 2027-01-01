@@ -80,7 +80,10 @@ fn Lifecycle.observe(mut life: Lifecycle, status: WindowStatus) -> Vec<ShellEffe
     let woke = !life.status.awake && status.awake
     life.status = status
     if !status.present() { life.candidate = .None }
-    if life.modal_ready() || life.interactive() { life.reveal = false }
+    if life.modal_ready() || life.interactive() {
+        life.reveal = false
+        life.show_sent = false
+    }
     else if woke && life.phase == .AwaitChoice { life.reopen() }
     let visual = life.visual()
     life.shell.update(.Visible(visual))

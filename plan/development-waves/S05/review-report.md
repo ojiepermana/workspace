@@ -1,3 +1,47 @@
+# Review, main, 2027-01-01 · S05-review02
+
+**Reviewed by**: gpt-6.2-sol high (penulis gpt-6.3-astra, verifikasi host oleh Leader)
+**Scope**: 17 berkas, main terhadap basis `de9057dbf7b28475a8620949d7616d3c5729d45b`, T1–T4 pada `078573bf47ac3f73fd3e47f8e1d2b92203cf4639`, tree app `c5d46d515ffcb37cdf144de9c05bd9ccecaa78b4`.
+**Verdict**: Changes requested
+
+## Ringkasan
+
+Perbaikan BUG-002 memulihkan modal setelah minimize dan gagal simpan pada urutan terkendali pertama. BUG-003 kini menguji Shift+Tab dini langsung pada Scene serta fokus awal Coba Lagi. RC1 masih tertahan ketika pengguna menyembunyikan modal yang sudah siap lalu mengaktifkan aplikasi kembali lewat perubahan fokus.
+
+## Major
+
+### 🟠 BUG-004 · Modal terkunci setelah aktivasi berikutnya, `app/core/window.blood:22`
+
+**Masalah.** Setelah permintaan tampil diterima, sampel fokus dan layar sah memulihkan modal. Di `app/core/lifecycle.blood:83`, konfirmasi menghapus `reveal` dan mempertahankan `show_sent=true`. Kirim Hide atau Minimize, lalu Focus(true) melalui adapter. Flag lama menahan panggilan reopen di baris 22. Sampel baru yang terfokus dengan geometri sah juga melewati Restored di baris 137 karena `reveal=false`. Akibatnya status tetap tersembunyi atau diminimalkan dan pemulihan di baris 166 tidak meminta tampil lagi.
+
+**Dampak.** Modal menunggu terus pada handle lama. Pengguna kehilangan akses ke kedua keputusan saat aktivasi ulang. Callback on_change di baris 56 memasok Focus. Pengujian di `app/tests/lifecycle_tests.blood:199` selalu mengirim Reopen secara eksplisit setelah Hide, sehingga melewati jalur aktivasi ini. RC1 pada spesifikasi 0005 mensyaratkan pengulangan pemulihan saat aktivasi atau wake. Urutan tersebut dapat diperiksa secara terkendali di G03.
+
+**Perbaikan yang disarankan.** Batasi umur pengakuan tampil pada permintaan yang sedang menunggu konfirmasi. Saat aktivasi baru menemukan modal tersembunyi atau diminimalkan, minta pemulihan lagi pada handle yang sama. Pertahankan konfirmasi terpisah untuk fokus dan layar. Ulangi urutan enam putaran dengan Hide dan Minimize, lalu Focus(true) sebagai satu-satunya sinyal aktivasi. Periksa penolakan input sebelum sampel sah, fokus terakhir setelah konfirmasi, sesi tetap dijeda dan satu pelepasan sesudah keputusan eksplisit. Pertahankan kasus Reopen tersendiri.
+
+## Kekuatan
+
+- Dua cabang keputusan diuji melalui keyboard Scene. Penjagaan fase menolak pemicu keluar berulang saat flush maupun saat menunggu keputusan.
+- Regresi G02 memeriksa penggantian kontrol di balik panel sampai fokus pulih, input lama tertolak dan kontrol baru menerima aksi.
+
+## Cakupan pengujian
+
+| Tahap | Penelusuran independen |
+| --- | --- |
+| T1 | Pemeriksaan handle tunggal, kegagalan bootstrap, pembukaan berulang dan konteks panel ada dalam tes. |
+| T2 | Adapter terkendali membedakan blur, hide, minimize, sleep dan wake. Tes mencakup penolakan input dan konfirmasi layar yang gagal. |
+| T3 | Dua sampel stabil, perpindahan tanpa resize, area di luar layar serta transisi dan fullscreen terkendali tercakup. Pendekatan ukuran layar dan pin sementara didokumentasikan. |
+| T4 | Tiga pemicu, permintaan sebelum attach, retry, keputusan kedua dan pelepasan sekali tercakup. BUG-004 menahan pemulihan lewat aktivasi berikutnya. |
+
+## Bukti pemeriksaan
+
+- Review statis tanpa layar melalui sesi Codex, mode branch, upstream-delegated check review. `git diff de9057dbf7b28475a8620949d7616d3c5729d45b..HEAD`, `git diff --check` pada rentang yang sama, `git status --short --branch`, `git ls-files --others --exclude-standard`, `git rev-parse HEAD:app` dan pemeriksaan jalur event dengan `rg -n` berhasil dengan exit 0. Checkout awal bersih. Rentang mencakup 7 berkas aplikasi, 5 artefak graf dan 5 catatan scope.
+- Pemeriksaan JSON dengan Python 3 dan pathlib keluar 0. Seluruh ujung 2966 sisi merujuk ke 724 simpul yang sah. BUG-002 dan BUG-003 tercantum pada manifest dan HTML.
+- Leader mengonfirmasi `sh app/check.sh` exit 0, 51/51 R dan U, kontrol serta smoke exit 0 pada tree di atas. [Laporan pengembangan](development-report.md) mencatat regresi native lokal dan batas notifikasi pin. Verifikasi fisik Dock, AX, sleep dan dua layar berlanjut di S16. Penilaian BUG-004 berasal dari penelusuran statis jalur terkendali.
+
+**Handoff**: S05-review02, FAIL. Kembalikan T4 kepada pengembang untuk BUG-004, ulangi regresi lokal dan review independen pada sumber perbaikan. Leader memiliki commit dan pengulangan gate.
+
+---
+
 # Review, main, 2027-01-01
 
 **Reviewed by**: gpt-6.2-sol high (penulis gpt-6.3-astra, verifikasi host oleh Leader)
