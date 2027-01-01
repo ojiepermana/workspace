@@ -67,7 +67,6 @@ test "A successful save exits once without showing choices or accepting stale in
     assert s.done && !s.retry && !s.failed && s.requests == 2 && cmds.is_empty()
 }
 
-
 test "Refocus reaches a newly drawn choice after Runner.send" {
     provide { ui.WindowHost } {
         let r = ui.app.Runner.open_headless<ui.app.Main, Msg>(.Scale1x)
@@ -91,5 +90,154 @@ test "Refocus reaches a newly drawn choice after Runner.send" {
             }
         }
         assert turns == 2
+    }
+}
+
+priv fn scene_update(mut s: Probe, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
+    on(mut s, move msg, mut cmds)
+    move cmds
+}
+
+priv fn key_on_probe(mut r: ui.app.Runner<ui.app.Main, Msg>, mut s: Probe, key: ui.Input) {
+    let .Some(ix) = r.find_slot(ui.app.MAIN) else { assert false; return }
+    let leased = r.take_slot(ix)
+    if move leased is .Some(lw) {
+        defer r.restore_slot(ix, move lw)
+        lw.session.scene.input_with(mut s, key, draw, scene_update)
+    } else { assert false }
+}
+
+priv fn headless_exit(retry: bool) needs { ui.WindowHost } {
+    let r = ui.app.Runner.open_headless<ui.app.Main, Msg>(.Scale1x)
+    defer r.close()
+    let s = Probe {}
+    let turns: i32 = 0
+    r.wake_now()
+    while r.next(mut s, |_state, mut sh| {
+        sh.window(ui.app.MAIN, "S01 choices", 520.0, 300.0)
+    }, |_id, state, mut view| draw(state, mut view), on) {
+        turns += 1
+        assert turns <= 3 && r.open_count() == 1u64 && r.is_open(ui.app.MAIN)
+        if turns == 1 {
+            key_on_probe(mut r, mut s, .Key { key: .Tab })
+            assert focused_control(mut r) == "select"
+            key_on_probe(mut r, mut s, .Key { key: .Enter })
+            assert s.actions == 1
+            assert r.send(mut s, ui.app.MAIN, .Quit, on)
+            assert r.send(mut s, ui.app.MAIN, .Tick, on)
+            assert r.send(mut s, ui.app.MAIN, .Close, on)
+            assert s.ticks == 11
+            while s.ticks > 0 { assert r.send(mut s, ui.app.MAIN, .Tick, on) }
+            assert r.send(mut s, ui.app.MAIN, .SaveFailed, on)
+            r.wake_now()
+        } else if turns == 2 {
+            assert focused_control(mut r) == "none"
+            assert r.send(mut s, ui.app.MAIN, .Refocus, on)
+            assert focused_control(mut r) == "retry"
+            key_on_probe(mut r, mut s, .Key { key: .Tab })
+            assert focused_control(mut r) == "skip"
+            key_on_probe(mut r, mut s, .Key { key: .Char { ch: 44 }, mods: ui.Mods { cmd: true } })
+            assert s.settings == 0 && !s.done && focused_control(mut r) == "skip"
+            assert r.send(mut s, ui.app.MAIN, .Quit, on)
+            assert r.send(mut s, ui.app.MAIN, .Tick, on)
+            assert s.requests == 3 && s.quit_callbacks == 2 && s.ticks == 0 && !s.done
+            r.wake_now()
+        } else {
+            assert focused_control(mut r) == "skip"
+            key_on_probe(mut r, mut s, .Key { key: .Tab, mods: ui.Mods { shift: true } })
+            assert focused_control(mut r) == "retry"
+            if retry {
+                key_on_probe(mut r, mut s, .Key { key: .Enter })
+            } else {
+                key_on_probe(mut r, mut s, .Key { key: .Tab })
+                key_on_probe(mut r, mut s, .Key { key: .Space })
+            }
+            assert s.done && s.retry == retry && s.actions == 1 && s.settings == 0
+            assert r.send(mut s, ui.app.MAIN, .Close, on)
+            assert s.requests == 3 && s.done && s.retry == retry
+            r.request_quit()
+        }
+    }
+    assert turns == 3 && s.done
+}
+
+test "Headless modal keeps Skip across another quit and routes Shift Tab then Enter to Retry" {
+    provide { ui.WindowHost } { headless_exit(true) }
+}
+
+test "Headless modal handles Space on Skip without triggering the previous selection" {
+    provide { ui.WindowHost } { headless_exit(false) }
+}
+
+test "An in memory target can fail twice, recover and persist exactly one byte" {
+    provide { std.sys.MemFs } {
+        let parent = "/missing"
+        let path = "/missing/state"
+        assert !save(path)
+        assert !save(path)
+        assert !(std.sys.Fs.exists(path)?)
+        std.sys.Fs.make_dir_all(parent)?
+        assert save(path)
+        let bytes = std.sys.Fs.read(path)?
+        assert bytes.len() == 1u64 && bytes[0] == 1u8
+    }
+}
+
+test "Runner normal path accepts one save after the hold and releases its slot" {
+    provide { ui.WindowHost } {
+        let r = ui.app.Runner.open_headless<ui.app.Main, Msg>(.Scale1x)
+        let s = Probe {}
+        r.wake_now()
+        let turns: i32 = 0
+        while r.next(mut s, |_state, mut sh| {
+            sh.window(ui.app.MAIN, "S01 success", 520.0, 300.0)
+        }, |_id, state, mut view| draw(state, mut view), on) {
+            turns += 1
+            assert turns == 1 && r.open_count() == 1u64
+            let h = r.window_handle(ui.app.MAIN)
+            assert h != 0
+            assert r.send(mut s, ui.app.MAIN, .Close, on)
+            assert r.send(mut s, ui.app.MAIN, .Tick, on)
+            assert r.send(mut s, ui.app.MAIN, .Quit, on)
+            assert r.send(mut s, ui.app.MAIN, .Saved, on)
+            assert !s.done && s.ticks == 11 && !s.failed
+            while s.ticks > 0 { assert r.send(mut s, ui.app.MAIN, .Tick, on) }
+            assert r.send(mut s, ui.app.MAIN, .Saved, on)
+            assert s.done && !s.failed && !s.retry
+            assert r.send(mut s, ui.app.MAIN, .Quit, on)
+            assert r.send(mut s, ui.app.MAIN, .Retry, on)
+            assert s.requests == 2 && s.quit_callbacks == 1 && !s.retry
+            assert r.window_handle(ui.app.MAIN) == h
+            r.request_quit()
+        }
+        assert turns == 1
+        r.close()
+        assert r.open_count() == 0u64 && r.window_handle(ui.app.MAIN) == 0
+    }
+}
+
+test "Closing twice while the target is unavailable can end in a deliberate skip after retry" {
+    provide { std.sys.MemFs } {
+        let s = Probe {}
+        let cmds = ui.Cmds.new<Msg>()
+        let path = "/missing/state"
+        on(mut s, .Quit, mut cmds)
+        on(mut s, .Close, mut cmds)
+        while s.ticks > 0 { on(mut s, .Tick, mut cmds) }
+        assert !save(path)
+        on(mut s, .SaveFailed, mut cmds)
+        on(mut s, .Retry, mut cmds)
+        assert s.done && s.retry && !save(path)
+        s.done = false
+        on(mut s, .Refocus, mut cmds)
+        assert cmds.pop() is .Some(.Focus { key }) && key == ui.Id.root().child("probe").child("retry")
+        on(mut s, .Select, mut cmds)
+        on(mut s, .Settings, mut cmds)
+        on(mut s, .Quit, mut cmds)
+        assert s.requests == 3 && s.quit_callbacks == 2 && s.ticks == 0 && !s.done
+        on(mut s, .Skip, mut cmds)
+        on(mut s, .Saved, mut cmds)
+        assert !(std.sys.Fs.exists(path)?)
+        assert s.done && !s.retry && s.actions == 0 && s.settings == 0 && cmds.is_empty()
     }
 }

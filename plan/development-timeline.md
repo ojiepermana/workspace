@@ -10,7 +10,7 @@
 
 Proyeksi ini mengandaikan dukungan host tersedia. Waktu tunggu layar kedua, operator dan perbaikan Blood UI belum terukur. Jam aktif per kategori belum dicatat dengan timer. Jeda alat saat mengakses Dock sekitar 6 jam 49 menit termasuk waktu pasif. Tidak ada konversi jeda menjadi jam kerja.
 
-[DEV02](../experiments/s01/README.md#protokol-operator-untuk-rc1) menguji keputusan keluar lewat pesan Runner. [DEV03](../experiments/s01/README.md#hasil-rc1-d) menguji kedua pilihan lewat keyboard dan pemulihan fokus. Pengamatan log berjalan bersamaan dengan input. Durasi kerja aktif belum terukur. Estimasi T2 tetap 7 jam sampai V2 dan V3 lengkap. [DEV04](../experiments/s01/README.md#v3-pada-target-tersedia) menemukan guard yang gagal pada penyimpanan normal. Pengukuran input aplikasi belum menutup V2 sehingga estimasi tetap bersyarat.
+[DEV02](../experiments/s01/README.md#protokol-operator-untuk-rc1) menguji keputusan keluar lewat pesan Runner. [DEV03](../experiments/s01/README.md#hasil-rc1-d) menguji kedua pilihan lewat keyboard dan pemulihan fokus. Pengamatan log berjalan bersamaan dengan input. Durasi kerja aktif belum terukur. Estimasi T2 tetap 7 jam sampai V2 dan V3 lengkap. [DEV04](../experiments/s01/README.md#v3-pada-target-tersedia) menemukan guard yang gagal pada penyimpanan normal. Pengukuran input aplikasi belum menutup V2 sehingga estimasi tetap bersyarat. [DEV05](../experiments/s01/README.md#t2-tanpa-layar) menambah satu perintah pengulangan saat layar terkunci. Waktu operator dan sleep belum diukur. Jam rencana T2 dan lintasan penerus tetap.
 
 ## Asumsi dan metode
 

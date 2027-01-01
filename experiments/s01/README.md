@@ -2,6 +2,8 @@
 
 **G00 tertahan.** V1 lulus pada satu Mac. V5 gagal memenuhi syarat menu. V2, V3, V4 dan V6 memiliki bukti parsial. Belum ada keputusan akhir tentang loop atau minimum produk. [Protokol](../../docs/specs/0001-technical-feasibility/verify.md) tetap berlaku.
 
+[Satu perintah tanpa layar](#t2-tanpa-layar) · [Protokol satu sesi native](native-session.md)
+
 ## Lingkungan
 
 Mac16,11, M4 Pro arm64, RAM 24 GiB. macOS 27.3.1 (26C91) adalah satu satunya versi yang diuji. Satu layar utama Uncord, 3420 × 2138 px, 1710 × 1069 pt, 60 Hz, skala 2. Area kerja (0, 0, 1710, 1039) pt. Tidak ada layar kedua yang terdeteksi.
@@ -265,4 +267,30 @@ Mode check membaca tiga log E dan enam log ⌘Q D. Kontrol negatif memakai log D
 
 Pin, perangkat, versi OS, skala dan konfigurasi build mengikuti lingkungan D. Pada peluncuran D guard dan E gagal, launcher memberi label kosong atau tersedia untuk profil induk. Keadaan subdirektori yang menentukan hasil ada di catatan ini. Induk target sudah tersedia untuk ketiga proses E normal dan kontrol D dengan `write=true`. Pada uji fokus E, direktori itu absen saat `write=false` dan baru dibuat setelah percobaan ulang gagal. CLI memeriksa berkas fisik di profil sementara terpisah.
 
-Saat menjalankan ulang, ambil identitas binary dari log build lokal. Perubahan tanda tangan atau lokasi dapat menghasilkan hash lain. Uji `BLOOD_NO_VERDICT_CACHE=1 blood test` menjalankan kelima kasus termasuk satu regresi headless pada Runner. Dalam kasus tersebut SaveFailed mengubah state, draw berikutnya mendaftarkan tombol dan Refocus memindahkan fokus ke retry. Tab, klik Dock dan jendela macOS memerlukan pembuktian host.
+## T2 tanpa layar
+
+Dari akar repo cukup jalankan satu perintah berikut. Hasil tersimpan untuk perbandingan ada di [rekaman headless](evidence/t2-headless.log). Sesi GUI memakai [satu panduan native](native-session.md).
+
+```sh
+sh experiments/s01/headless.sh
+```
+
+| Jalur | Pemeriksaan | Arti hasil |
+|---|---|---|
+| Logika keputusan | [Uji lifecycle](lifecycle_tests.blood) mencakup simpan sukses, tutup bertubi, penundaan tetap, pilihan terlalu awal, pembatalan aksi latar, dua percobaan gagal, simpan dan keluar tanpa berkas | Reducer menjalankan satu keputusan akhir. MemFs memeriksa kegagalan di direktori absen dan satu byte 01 di memori. |
+| Blood UI tanpa layar | Runner membuat slot headless. Scene asli menerima Tab, Shift+Tab, Enter dan Spasi. Setelah permintaan tambahan dan draw ulang, pilihan kedua tetap terjaga. Tombol di belakang dialog dan ⌘, tidak menerima aksi. | Aktivasi dan pelepasan slot terukur di Runner. AX, minimize, Dock dan tidur perangkat memerlukan host native. |
+| Replay | [Validator](trace.awk) membaca tiga jejak normal E dan enam jejak gagal D lewat `sh experiments/s01/rc1.sh check`. | Replay hanya membuktikan sifat rekaman pada binary asal. Satu sampel transisi aktivasi tanpa kontrol pada D dicetak terpisah. |
+| Kontrol negatif | [Skrip mutasi](trace_tests.sh) menyalin rekaman melalui stdin dan memeriksa SHA asli sesudah tiap kelompok. | Validator menolak log D dengan guard exit 4, 48 mutasi dan tiga header scope=collect yang dikirim ke RC1. |
+| Build CLI | Check, sepuluh test Blood tanpa verdict cache dan build frozen di luar proyek. | `--engine native` memilih backend kompilasi test. Runner tetap memakai permukaan headless. Binary CLI disimpan di direktori artifacts. |
+
+Agen dapat menjalankan `sh experiments/s01/rc1.sh trace normal experiments/s01/evidence/v3-e-red.log` dari akar. Ganti normal dengan retry atau skip dan berikan log pasangannya. Gunakan `-` untuk stdin. Peluncur membuka jendela saat menerima `normal`, `retry` atau `skip`, baik langsung maupun setelah `collect`. Mode headless tidak menargetkan PID uji atau menjalankan bundle.
+
+Validator membaca satu peluncuran manual per log. Ia menerima prefiks waktu arsip, header CLI lama dan header dengan mode. Bila mode hadir, nilai itu harus sama dengan jalur yang diminta. Untuk setiap sampel, jumlah jendela tepat satu dan handle wajib ada serta sama dengan sampel awal. Jumlah permintaan tidak berkurang. Hitungan tunggu tidak diulang. Hanya keputusan normal setelah `write=true`, keberhasilan retry sesudah gagal dan pemulihan, atau pilihan skip yang mengizinkan `decision_complete`. Setelah itu hanya ada satu pelepasan dan tepat satu `exit=0` di akhir.
+
+Ketiga perubahan temuan Parent, yaitu keputusan pada baris kedua sebelum simpan, exit tambahan setelah terminasi dan handle hilang di satu sampel, dulu diterima pada ketiga mode. Sekarang kesembilannya ditolak pada peristiwa pertama yang salah. Duplikat tulis, keputusan dan penutupan ditempatkan tepat di sebelah baris asli. Uji memeriksa alasan penolakan agar kegagalan header tidak menyamarkan masalah urutan. Format F diuji lewat header tanpa waktu dan badan replay. Hasil tersebut belum membuktikan interaksi keyboard pada F.
+
+### Urutan perintah pada pin F
+
+`blood check` dilanjutkan `BLOOD_NO_VERDICT_CACHE=1 blood test --frozen` berhasil dengan 10 dari 10 dijalankan dan lulus. Saat checkout belum diterima, gabungan opsi test frozen dan pemilihan engine native pernah keluar 2. Opsi test frozen standar di atas pulih setelah check. Pilihan engine native terpisah juga berhasil pada sepuluh kasus. Build `blood build --frozen` menghasilkan binary tanpa menjalankannya. Perintah tunggal headless memakai urutan standar dan memeriksa jumlah yang dipilih, dijalankan serta lulus. Bila ada cache, kasus ditolak atau hasil uji gagal, perintah berhenti.
+
+Mode `sh experiments/s01/rc1.sh inspect` membaca identitas satu PID lama tanpa meluncurkan ulang. Mode `collect-trace` membaca jejak V2 atau V3 depan dan mengeluarkan tanda `COLLECTED_NEEDS_NATIVE_REVIEW`. Kedua kontrol reopen dengan Pengaturan berubah dan tombol merah dari depan diterima sebagai bahan observasi. Mode ketat menolak keduanya. Gunakan [panduan sesi native](native-session.md#dua-jalur-peluncuran) untuk aksi langsung, pilihan profil serta pemilik tiap tahap. Semua aksi input berasal dari sesi native tersendiri.

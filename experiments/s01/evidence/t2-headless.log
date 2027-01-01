@@ -1,0 +1,43 @@
+command=sh experiments/s01/headless.sh
+artifacts=$OUT
+blood 0.0.23 (#d1b78d0b, store vintage #ce5d0f30)
+6d64c775894d3166baa8347ece9fbce0757e01801367459d4b907cd643880a75  package.lock
+ok: check
+ok listed=0 picked=10 executed=10 passed=10 failed=0 skipped=0 refused=0
+normal requests=1 handle=4294967297 reactivation_samples_without_control=0 exit=0
+normal requests=2 handle=4294967297 reactivation_samples_without_control=0 exit=0
+normal requests=2 handle=4294967297 reactivation_samples_without_control=0 exit=0
+retry requests=4 handle=4294967297 reactivation_samples_without_control=0 exit=0
+skip requests=4 handle=4294967297 reactivation_samples_without_control=1 exit=0
+retry requests=5 handle=4294967297 reactivation_samples_without_control=0 exit=0
+retry requests=3 handle=4294967297 reactivation_samples_without_control=0 exit=0
+skip requests=3 handle=4294967297 reactivation_samples_without_control=0 exit=0
+skip requests=3 handle=4294967297 reactivation_samples_without_control=0 exit=0
+normal: mutations rejected, original unchanged
+retry: mutations rejected, original unchanged
+skip: mutations rejected, original unchanged
+negative controls=48 plus historical guard and 3 collection scope checks
+COLLECTED_NEEDS_NATIVE_REVIEW skip requests=3 handle=4294967297 reactivation_samples_without_control=0 exit=0
+COLLECTED_NEEDS_NATIVE_REVIEW retry requests=2 handle=4294967297 reactivation_samples_without_control=0 exit=0
+ok: built feasibility.main -> $OUT/S01
+$OUT/S01: Mach-O 64-bit executable arm64
+b326a6f6b239beb9c7196aac224fbba19c1768cd1dcb6a7cacf83fb51429d7c7  $OUT/S01
+T2 headless checks completed. Native validation is a separate session.
+exit=0
+sha256 experiments/s01/direct.blood eec09862d465ccce0672a6bd60d994fc25710d9c5fc322b5661dd5c2b2c45b3d
+sha256 experiments/s01/headless.sh d4b2fbb8a94159e7406055fe3e88506ec80fa24f028afd47932bba5b93eb1a53
+sha256 experiments/s01/lifecycle_tests.blood 8e63e8bf7698d0b792cd501ed407e576046202e34ce5441dba28e830eab3641b
+sha256 experiments/s01/main.blood 4eb16c57c40bec3834ebda5f15d67c0bdf8f16118b90f058dcde96554179a1f0
+sha256 experiments/s01/package.blood c5cd66222dc309e11910d91e738f3faca773bf13f19aa72004db843c619cc99e
+sha256 experiments/s01/package.lock 6d64c775894d3166baa8347ece9fbce0757e01801367459d4b907cd643880a75
+sha256 experiments/s01/rc1.sh ca012e2ffac05e919fd4f56b0b788bea167c54ea04cf1298b2d739e00cf4e2c3
+sha256 experiments/s01/trace.awk e012ca8c6f074d781f4dae94d0b6481857fd81f5f0305352fded9967a6fd4fde
+sha256 experiments/s01/trace_tests.sh 98d5280836de68959318f6ea81fae0603c223b5c83b61fb34eae0e82b1741489
+
+Harness checks. GUI not run.
+blood check exit=0 followed by BLOOD_NO_VERDICT_CACHE=1 blood test --frozen exit=0
+previous test --frozen --engine native exit=2 recovered with the sequence above
+build --frozen exit=0 artefact only, no launch
+historical guard and mislabeled cases intentionally return 1
+baseline before fix: three mutations per mode, 9 invalid acceptance results (exit=0)
+old and new fixtures live apart from all native processes
