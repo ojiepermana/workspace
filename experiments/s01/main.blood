@@ -6,6 +6,7 @@ priv enum Msg { Close, Quit, Tick, Retry, Skip, Select, Settings }
 @derive(Show)
 priv struct Probe {
     requests: i32 = 0
+    quit_callbacks: i32 = 0
     ticks: i32 = 0
     actions: i32 = 0
     settings: i32 = 0
@@ -49,6 +50,7 @@ priv fn on(mut s: Probe, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
     match msg {
         .Close | .Quit => {
             s.requests += 1
+            if msg == .Quit { s.quit_callbacks += 1 }
             if s.requests == 1 { s.ticks = 12 }
         }
         .Tick => { if s.ticks > 0 { s.ticks -= 1 } }
@@ -70,14 +72,43 @@ priv fn save(path: str) -> bool needs { std.sys.Fs } {
     } catch { _ => false }
 }
 
+// Sample after next() and restore the leased slot before counting windows.
+priv fn focused_control(mut r: ui.app.Runner<ui.app.Main, Msg>) -> str {
+    if r.find_slot(ui.app.MAIN) is .Some(ix) {
+        let leased = r.take_slot(ix)
+        if move leased is .Some(lw) {
+            defer r.restore_slot(ix, move lw)
+            let focus = lw.session.scene.focused()
+            if focus.is_none() { return "none" }
+            let scope = ui.Id.root().child("probe")
+            if focus == scope.child("select") { return "select" }
+            if focus == scope.child("settings") { return "settings" }
+            if focus == scope.child("retry") { return "retry" }
+            if focus == scope.child("skip") { return "skip" }
+            return "other"
+        }
+    }
+    "unavailable"
+}
+
 pub fn main() -> u8 {
     provide { std.sys.Host, ui.WindowHost } {
         if std.sys.Env.var("S01_POLL") is .Some(_) { return direct() }
         let dir = std.sys.Env.var("S01_PROFILE") ?? ""
+        let decision = std.sys.Env.var("S01_DECISION") ?? ""
+        if decision != "" && (dir == "" || (decision != "retry" && decision != "skip")) {
+            return 5
+        }
         let attempted = false
+        let injected = false
         let s = Probe {}
         let r = ui.app.Runner.open<ui.app.Main, Msg>()
-        defer r.close()
+        defer {
+            r.close()
+            let remaining = r.open_count()
+            let after = r.window_handle(ui.app.MAIN)
+            std.sys.Stdio.eprintln("runner_closed remaining=$remaining handle=$after")
+        }
         r.set_quit_policy(.Ask)
         let caps = ui.WindowHost.capabilities()
         std.sys.Stdio.eprintln("runner caps=$caps")
@@ -109,7 +140,9 @@ pub fn main() -> u8 {
             let ay = area.y
             let aw = area.w
             let ah = area.h
-            let line = "handle=$h origin=$origin ($x,$y) display=$display area=($ax,$ay,$aw,$ah) info=$info state=$s"
+            let control = focused_control(mut r)
+            let windows = r.open_count()
+            let line = "control=$control windows=$windows handle=$h origin=$origin ($x,$y) display=$display area=($ax,$ay,$aw,$ah) info=$info state=$s"
             if line != previous { std.sys.Stdio.eprintln(line); previous = line }
             if s.requests > 0 && s.ticks == 0 && !attempted {
                 attempted = true
@@ -120,18 +153,38 @@ pub fn main() -> u8 {
                 }
                 let shown = ui.WindowHost.set_visible(h, 1)
                 std.sys.Stdio.eprintln("show=$shown")
+                continue
+            }
+            // Exercise the decision without claiming keyboard or Dock input.
+            if attempted && !s.done && !injected && decision != "" {
+                injected = true
+                if decision == "retry" {
+                    try {
+                        std.sys.Fs.make_dir_all("$dir/missing")?
+                    } catch {
+                        _ => return 7
+                    }
+                }
+                let choice: Msg = if decision == "retry" { .Retry } else { .Skip }
+                let sent = r.send(mut s, ui.app.MAIN, choice, on)
+                std.sys.Stdio.eprintln("injected=$decision sent=$sent")
+                if !sent { return 6 }
             }
             if s.done {
                 if s.retry && dir != "" {
-                    let ok = save("$dir/state")
+                    let ok = save("$dir/missing/state")
                     std.sys.Stdio.eprintln("retry_write=$ok")
-                    if !ok { s.done = false; continue }
+                    if !ok {
+                        if injected { return 8 }
+                        s.done = false
+                        continue
+                    }
                 }
                 break
             }
         }
         if s.done {
-            std.sys.Stdio.eprintln("release=1")
+            std.sys.Stdio.eprintln("decision_complete")
             return 0
         }
         std.sys.Stdio.eprintln("unexpected exit")

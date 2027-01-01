@@ -10,6 +10,8 @@
 
 Proyeksi ini mengandaikan dukungan host tersedia. Waktu tunggu layar kedua, operator dan perbaikan Blood UI belum terukur. Jam aktif per kategori belum dicatat dengan timer. Jeda alat saat mengakses Dock sekitar 6 jam 49 menit termasuk waktu pasif. Tidak ada konversi jeda menjadi jam kerja.
 
+[DEV02](../experiments/s01/README.md#protokol-operator-untuk-rc1) menguji keputusan keluar lewat pesan Runner. T2 masih memerlukan operator untuk fokus dan pemulihan melalui Dock. Batas rencana T2 tetap 7 jam. Empat proses uji belum memberi ukuran waktu kerja operator untuk mengubah proyeksi.
+
 ## Asumsi dan metode
 
 - Satu pengembang dibantu Codex, 5 hari per minggu, 6 jam efektif per hari, 30 jam per minggu. Day 1 mewakili awal S01. Kalender kerja belum tersedia. Hari kerja mencakup waktu review manusia dan koreksi hasil Codex. Tidak ada kapasitas pengembang kedua.

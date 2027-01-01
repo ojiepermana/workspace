@@ -1,0 +1,34 @@
+namespace feasibility
+
+test "Quit while closing preserves the hold and ignores early choices" {
+    let s = Probe {}
+    let cmds = ui.Cmds.new<Msg>()
+    on(mut s, .Close, mut cmds)
+    on(mut s, .Tick, mut cmds)
+    on(mut s, .Quit, mut cmds)
+    on(mut s, .Retry, mut cmds)
+    on(mut s, .Skip, mut cmds)
+    assert s.requests == 2 && s.quit_callbacks == 1
+    assert s.ticks == 11 && !s.done
+    while s.ticks > 0 { on(mut s, .Tick, mut cmds) }
+    on(mut s, .Retry, mut cmds)
+    on(mut s, .Skip, mut cmds)
+    assert s.done && s.retry
+}
+
+test "Skip after repeated quit stays final and blocks background actions" {
+    let s = Probe {}
+    let cmds = ui.Cmds.new<Msg>()
+    on(mut s, .Select, mut cmds)
+    on(mut s, .Quit, mut cmds)
+    on(mut s, .Select, mut cmds)
+    on(mut s, .Settings, mut cmds)
+    while s.ticks > 0 { on(mut s, .Tick, mut cmds) }
+    on(mut s, .Quit, mut cmds)
+    assert s.ticks == 0 && !s.done
+    assert s.actions == 1 && s.settings == 0
+    on(mut s, .Skip, mut cmds)
+    on(mut s, .Retry, mut cmds)
+    on(mut s, .Close, mut cmds)
+    assert s.done && !s.retry && s.requests == 2 && s.quit_callbacks == 2
+}
