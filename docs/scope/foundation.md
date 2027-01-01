@@ -17,7 +17,7 @@ SH-01, SH-09, SH-10, SH-12, SH-18 · AC-01, AC-03, AC-10, AC-20, AC-21, AC-22, A
 
 - [x] Design it (spec): `/architect Kelayakan teknis Blood Native UI`
 - [ ] Build it: `/develop Kelayakan teknis Blood Native UI`
-   - [ ] Jendela arm64 dan bundle mandiri (AC-01, AC-10)
+   - [x] Jendela arm64 dan bundle mandiri (AC-01, AC-10) · [Bukti V1](../../experiments/s01/README.md)
    - [ ] Siklus native, pemulihan modal dan geometri (AC-03, AC-20, AC-21, AC-22)
    - [ ] Aksesibilitas serta keputusan G00 (AC-01, AC-03, AC-10, AC-20, AC-21, AC-22, AC-26)
 - [ ] Verify it: `/check verify Kelayakan teknis Blood Native UI`

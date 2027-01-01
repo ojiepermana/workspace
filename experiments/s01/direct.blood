@@ -1,0 +1,26 @@
+namespace feasibility
+
+// Compare host geometry independently of Runner reconciliation.
+priv fn direct() -> u8 needs { ui.WindowHost, std.sys.Stdio } {
+    let w = ui.Window.open(520.0, 300.0, "S01 Poll", .Dark, .Standard {})
+    defer w.close()
+    if w.host_handle() == 0 { return 2 }
+    let ev = [ui.engine.HostEvent { kind: 0, mods: 0, a: 0, b: 0, t_ns: 0 }]
+    let before = w.panel_origin()
+    let moved = w.set_panel_origin(180.0, 240.0)
+    let n: i32 = 0
+    while n < 24 {
+        if w.poll(50, mut ev) > 0 {
+            let kind = ev[0].kind
+            std.sys.Stdio.eprintln("event=$kind")
+            if kind == ui.engine.EV_QUIT { break }
+        }
+        n += 1
+    }
+    let after = w.panel_origin()
+    let light = w.set_theme(.Light)
+    let dark = w.set_theme(.Dark)
+    let caps = ui.WindowHost.capabilities()
+    std.sys.Stdio.eprintln("poll caps=$caps before=$before moved=$moved after=$after light=$light dark=$dark")
+    0
+}

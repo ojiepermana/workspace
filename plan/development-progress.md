@@ -6,24 +6,24 @@
 
 | Indikator | Posisi terakhir |
 |---|---|
-| Planning | 17 dari 17 desain dicatat dan dikonfirmasi sebagai dasar perencanaan. 5 epic, 17 spesifikasi berstatus `Proposed`. Review dokumen tidak menggantikan review implementasi |
-| Current phase | Praimplementasi. Tahap berikutnya 00, Technical Feasibility |
-| Current scope | Tidak ada development aktif |
+| Planning | 17 dari 17 desain dicatat dan dikonfirmasi sebagai dasar perencanaan. 5 epic dan 17 spesifikasi. Saat validasi ulang, 0001 berstatus `In Progress` dan 16 lainnya `Proposed`. Review dokumen tidak menggantikan review implementasi |
+| Current phase | Tahap 00 · Technical Feasibility. G00 tertahan |
+| Current scope | S01 · [V1 lulus, V5 gagal, empat percobaan terhalang](../experiments/s01/README.md) |
 | Next recommended scope | [S01](../docs/scope/foundation.md#s01) · [0001](../docs/specs/0001-technical-feasibility/index.md) · [protokol G00](../docs/specs/0001-technical-feasibility/verify.md) |
 | Completed scope | 0 dari 17 |
 | Remaining scope | 17, S01 sampai S17 |
-| Blocked scope | 0 terkonfirmasi terhalang saat ini. S02 sampai S17 menunggu dependency normal. Ketidakmampuan memenuhi G00 akan menahan keputusan terkait |
+| Blocked scope | S01 tertahan pada G00. S02 belum boleh dimulai. S03 sampai S17 menunggu dependency |
 | Overall development progress | **0%** · 0 dari 17 scope selesai. Sesi perencanaan tidak menjalankan build, uji aplikasi, pengukuran atau verifikasi native |
-| Proyeksi | Realistic 558 jam aktif dan 24 jam cadangan, 97 hari kerja. Tinjau ulang setelah G00. Belum ada tanggal mulai |
+| Proyeksi | Realistic bersyarat 564 jam aktif dan 24 jam cadangan, 98 hari kerja. Waktu tunggu perangkat dan perbaikan host di luar estimasi |
 
 ## Tracking
 
-Planning Status mengikuti status scope dan spec. `in-progress` pada kolom desain menunjukkan kotak keputusan sudah dicentang. Seluruh milestone build dan tahap verifikasi masih kosong. Review Status di bawah menyatakan review perubahan implementasi.
+Planning Status mengikuti status scope dan spec. `in-progress` pada kolom desain menunjukkan kotak keputusan sudah dicentang. Milestone pertama S01 sudah dicentang. Tahap verifikasi Beta masih terbuka. Review Status di bawah menyatakan review perubahan implementasi.
 
 | Order | Scope ID | Scope Name | Spec Reference | Planning Status | Development Status | Review Status | Verification Status | Testing Status | Progress | Blocker | Last Updated | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 01 | [S01](../docs/scope/foundation.md#s01) | Kelayakan teknis Blood Native UI | [0001](../docs/specs/0001-technical-feasibility/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | Mulai V1. Belum ada hasil G00 · RC1 |
-| 02 | [S02](../docs/scope/foundation.md#s02) | Fondasi proyek dan bundle | [0002](../docs/specs/0002-project-foundation/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | Tetapkan ID permanen di S02 |
+| 01 | [S01](../docs/scope/foundation.md#s01) | Kelayakan teknis Blood Native UI | [0001](../docs/specs/0001-technical-feasibility/index.md) | in-progress · In Progress | Terhalang | Belum dimulai | Terhalang | Terhalang | 10% | G00, menu, Dock, dua layar dan VoiceOver | 2026-12-31 | [T1 dan hasil parsial](../experiments/s01/README.md) · 6 dari 60 jam rencana. Verify dan Test Beta tetap terbuka |
+| 02 | [S02](../docs/scope/foundation.md#s02) | Fondasi proyek dan bundle | [0002](../docs/specs/0002-project-foundation/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | G00 | 2026-12-31 | Tetapkan ID permanen di S02 |
 | 03 | [S03](../docs/scope/foundation.md#s03) | Standar kode dan pemeriksaan lokal | [0003](../docs/specs/0003-local-build-checks.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | /audit setelah S02 |
 | 04 | [S04](../docs/scope/foundation.md#s04) | Kontrak domain dan kepemilikan state | [0004](../docs/specs/0004-shell-domain-contracts/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G02 · kontrak tunggal stabil · RC2 |
 | 05 | [S05](../docs/scope/shell.md#s05) | Siklus jendela tunggal | [0005](../docs/specs/0005-window-lifecycle.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G03 · satu jendela dan satu keluar · RC1 |
@@ -57,12 +57,13 @@ Planning Status mengikuti status scope dan spec. `in-progress` pada kolom desain
 | D03 | Model 0004 dikonfirmasi. Nilai sesi hanya di memori, preferensi shell satu profil | AppId dibedakan dari SessionId, ViewId opsional dan lokal | [0004](../docs/specs/0004-shell-domain-contracts/index.md) |
 | D04 | R kosong lokal. U memakai sumber memori dan satu ViewProvider sinkron | AC-11 menguji ID yang dibuat sesudah build tanpa cabang bisnis | [0011](../docs/specs/0011-app-source-snapshots/index.md), [0012](../docs/specs/0012-generic-sessions/index.md) |
 | D05 | Enam rekomendasi review disetujui untuk perencanaan | Kontrak, milestone dan bukti RC1 sampai RC6 masuk ke scope yang ada. Tambahan Realistic 18 jam aktif | [Keputusan dan uji](#review-rc) · [Estimasi](development-timeline.md) |
+| D06 | S01 memakai pin percobaan Blood 0.0.23. Runner masih kandidat | Hanya macOS 27.3.1 teruji. Window.poll belum menutup celah V5 dan V6 | [Hasil G00](../experiments/s01/README.md) |
 
 ## Open decisions dan known issues
 
 | ID | Pemilik dan tenggat | Kondisi, rekomendasi dan bukti penutup |
 |---|---|---|
-| O01 | Pengembang · S01 | Runner dengan kebijakan eksplisit dahulu, evaluasi Window langsung jika posisi atau lifecycle tidak cukup. Konfirmasi menu Indonesia, tema, Reduce Motion, VoiceOver, move tanpa resize, reopen, sleep, fullscreen dan penundaan keluar. Rekam API, CLT, Blood, minimum macOS dan versi tertua teruji |
+| O01 | Pengembang · S01 | [Jejak dan langkah pengulangan](../experiments/s01/README.md). Lengkapi RC1, drag, perpindahan layar, sleep, menu, Edit, VoiceOver dan perubahan sistem sebelum mengunci loop serta batas OS |
 | O02 | Pemilik produk · S02 | Nilai final bundle ID sengaja ditunda sampai S02. Konfirmasi domain penerbit, gunakan pola `<domain-terbalik>.workspace` dan akhiran `.test` untuk U. Periksa identitas dan profil terhadap PoC sebelum mengunci |
 | O03 | Pengembang · S06, S09 dan S10 | Kalibrasi token, format preferensi, publikasi eksklusif backup, AtomicFile dan finalisasi SyncDir, argumen default sementara dan interval penggabungan perubahan. Gunakan hasil Retina, hash dan jejak commit |
 | O04 | Pengembang · S11 dan S15 | Tinjau aturan descriptor ambigu, timeout usulan 5 detik dan batas log usulan 5 MB serta 7 hari dengan data terkendali |
@@ -71,6 +72,8 @@ Planning Status mengikuti status scope dan spec. `in-progress` pada kolom desain
 | K02 | Referensi · ketika tersedia | Folder BloodMiniApps dan dua PNG belum ditemukan. Pemilik menyetujui PRD §3 serta §5 dan [API lokal](../docs/specs/0001-technical-feasibility/rationale.md) sebagai dasar. Bukti PoC tidak langsung. Periksa kelak jika tersedia |
 
 ## Pemeriksaan dokumen
+
+P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/specs/0001-technical-feasibility/index.md) sudah berubah di ruang kerja bersama dan terdapat berkas di `experiments/s01/`. Tabel mengikuti status spesifikasi yang ditemukan. Perubahan dari luar sesi ini belum menjadi bukti penyelesaian T1, kelulusan V1 atau persetujuan G00.
 
 - Baseline PRD v1.1 memiliki SHA256 `b6b31def63d19fb5ef744f47543c3417829fba45d66e1081f22a7a1978d163a5`. Pemeriksaan membandingkan isi dan hash tanpa menulis ke berkas ini.
 - Review struktur mencocokkan 17 feature dengan 17 spec, 65 tugas dan milestone terkait. Pemeriksaan juga membandingkan teks kriteria serta profil dengan PRD, target tautan, urutan dependency, jumlah jam dan kapasitas mingguan.
@@ -81,7 +84,7 @@ Planning Status mengikuti status scope dan spec. `in-progress` pada kolom desain
 | Pemeriksaan | Hasil |
 |---|---|
 | RC1 sampai RC6 | 6 keputusan terhubung ke 14 scope dan 14 spesifikasi. Setiap keputusan memiliki skenario dan bukti yang harus dikumpulkan |
-| Struktur dan tautan | 37 dokumen diperiksa. Seluruh 1.075 rujukan lokal beserta target bagian yang digunakan dapat ditemukan. Setiap scope terhubung dua arah dengan spesifikasinya |
+| Struktur dan tautan | 37 dokumen diperiksa. Seluruh 1.076 rujukan lokal beserta target bagian yang digunakan dapat ditemukan. Setiap scope terhubung dua arah dengan spesifikasinya |
 | PRD dan keterlacakan | Hash PRD tetap. Cakupan rencana 19/19 SH, 28/28 AC, 11 pemeriksaan untuk 4 kelompok §8.1 dan 5 sasaran §8.2. Seluruh 63 baris berstatus Belum diuji |
 | Urutan dan estimasi | 20 dependency wajib dan 5 opsional tanpa siklus. Jalur kritis, jam per tugas, kapasitas mingguan dan tiga proyeksi konsisten. Diagram dependency dan Gantt berhasil dirender. Gantt Realistic mencakup 93 hari aktif dan 4 hari cadangan |
 | Batas hasil | Kelulusan G00 hingga G10 memerlukan bukti aplikasi tersendiri. P02 tidak menandai satu pun milestone build, verifikasi atau pengujian selesai |
@@ -105,7 +108,8 @@ Planning Status mengikuti status scope dan spec. `in-progress` pada kolom desain
 | Sesi | Completed work | Pending work | Technical decisions | Known issues | Resume point | Next action |
 |---|---|---|---|---|---|---|
 | P01 · 2026-12-31 | Analisis v1.1, scope, DAG, spesifikasi, review konsistensi dan koordinasi. Tanpa implementasi | S01 sampai S17 dan semua hasil aplikasi | D01 sampai D04 | K01, K02 dan keputusan O01 sampai O05 | S01 T1 · V1 | Periksa Mac dan jalankan G00 di sesi development berikutnya |
-| P02 · 2026-12-31 | Penerapan RC1 sampai RC6 dan validasi ulang dokumen. Proyeksi Realistic direvisi dari 540 menjadi 558 jam aktif | Validasi perangkat dan seluruh bukti aplikasi | D05 | K01, K02 dan O01 sampai O05 | S01 T1 · V1 | Periksa Mac dan jalankan G00 di sesi development berikutnya |
+| P02 · 2026-12-31 | Penerapan RC1 sampai RC6 dan validasi ulang dokumen. Proyeksi Realistic direvisi dari 540 menjadi 558 jam aktif | Validasi perangkat dan seluruh bukti aplikasi | D05 | K01, K02 dan O01 sampai O05 | S01 T1 · V1 | Periksa pekerjaan S01 yang ada sebelum melanjutkan G00 pada sesi development terpisah |
+| DEV01 · 2026-12-31 | [S01 A dan B](../experiments/s01/README.md), V1 lulus, V2 sampai V6 parsial. Jam aktif tidak diukur, jeda Dock sekitar 6 jam 49 menit | G00 dan O01. R dan U belum dibangun | D06 · Realistic dari 558 ke 564 jam, S01 dari 54 ke 60 | Menu V5 gagal, RC1 belum lengkap | S01 T2 | Ulangi V2 dan RC1 dengan operator serta dua layar |
 
 ### Format catatan sesi berikut
 
@@ -119,8 +123,8 @@ Planning Status mengikuti status scope dan spec. `in-progress` pada kolom desain
 
 ## Resume point
 
-Mulai sesi Codex baru dari root. Baca [aturan proyek](../AGENTS.md), [0001](../docs/specs/0001-technical-feasibility/index.md) beserta [bukti statis](../docs/specs/0001-technical-feasibility/rationale.md), [V1 sampai V6](../docs/specs/0001-technical-feasibility/verify.md) dan PRD §3.1. Perintah untuk sesi berikutnya saja.
+Lanjutkan S01 T2 dari [bukti dan perintah reproduksi](../experiments/s01/README.md). T1 terverifikasi pada satu Mac. Pelaksanaan V1 sampai V6 belum mengubah status penerimaan R dan U. S02 tetap tertahan.
 
 ```text
-$develop Kelayakan teknis Blood Native UI (S01). Ikuti docs/specs/0001-technical-feasibility/index.md dan verify.md. Kerjakan hanya tahap 00 pada Mac arm64, catat bukti G00 dan perbarui plan/development-progress.md serta estimasi. Berhenti sebelum S02.
+$develop Kelayakan teknis Blood Native UI (S01). Ikuti docs/specs/0001-technical-feasibility/index.md dan verify.md. Periksa pekerjaan S01 yang sudah ada dan lanjutkan hanya tahap 00 pada Mac arm64, catat bukti G00 dan perbarui plan/development-progress.md serta estimasi. Berhenti sebelum S02.
 ```

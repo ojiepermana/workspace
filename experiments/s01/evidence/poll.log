@@ -1,0 +1,2 @@
+event=13
+poll caps=32767 before=Option.Some { value: (595.0, 554.0) } moved=true after=Option.Some { value: (180.0, 240.0) } light=true dark=true

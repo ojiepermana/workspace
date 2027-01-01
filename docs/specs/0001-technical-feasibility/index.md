@@ -1,7 +1,7 @@
 # 0001. Kelayakan teknis Blood Native UI
 
 **Date**: 2026-12-31  
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
