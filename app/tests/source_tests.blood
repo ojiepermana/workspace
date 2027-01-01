@@ -1,0 +1,106 @@
+namespace workspace
+
+priv fn source_result(revision: u64, move rows: Vec<SourceRow>) -> ReadResult {
+    .Snapshot { revision, complete: true, rows }
+}
+
+priv fn read_once(mut source: SourceState, result: ReadResult) -> ReadDecision {
+    let seq = source.request()
+    source.receive(seq, result)
+}
+
+test "AC-06 app IDs preserve exactly the allowed ASCII bytes" {
+    for id in ["", " a", "a ", "A", "aB", ".a", "-a", "a/b", "a_b", "å", "a\n"] {
+        assert app_id(id) is .None
+    }
+    for id in ["a", "0", "9.a-0", "z..-", "uji-17"] {
+        let .Some(valid) = app_id(id) else {
+            assert false
+            return
+        }
+        assert valid.value == id
+    }
+}
+
+test "AC-04 AC-11 a missing list differs from a trusted empty list and new IDs arrive as data" {
+    let source = SourceState {}
+    assert source.count() is .None && source.health == .Waiting
+    assert read_once(mut source, .Failed(.Timeout)) == .Rejected
+    assert source.count() is .None && source.health == .Failed(.Timeout)
+    assert read_once(mut source, source_result(0, [])) == .Applied
+    assert source.count() == .Some(0)
+    let first = SourceRow { id: "a", name: "A" }
+    assert read_once(mut source, source_result(1, [first.clone()])) == .Applied
+    assert source.count() == .Some(1)
+    assert read_once(mut source, source_result(5, [first, SourceRow { id: "uji-17", name: "A" }])) == .Applied
+    assert source.count() == .Some(2)
+}
+
+test "AC-06 canonical order uses the first valid descriptor and keeps same-name IDs distinct" {
+    let source = SourceState {}
+    let rows: Vec<SourceRow> = [
+        SourceRow { id: "a", name: " \t " },
+        SourceRow { id: "b", name: "  Nama ", icon: .Some("local_key-1") },
+        SourceRow { id: "a", name: "Nama", icon: .Some("https://example.invalid") },
+        SourceRow { id: "a", name: "Other" },
+        SourceRow { id: "c", name: "C", icon: .Some("/bin/tool") }
+    ]
+    assert read_once(mut source, source_result(1, move rows)) == .Applied
+    assert source.count() == .Some(3)
+    if source.trusted is .Some(snapshot) {
+        assert snapshot.entries[0].id.value == "b" && snapshot.entries[0].icon == .Some("local_key-1")
+        assert snapshot.entries[1].id.value == "a" && snapshot.entries[1].name == "Nama"
+        assert snapshot.entries[0].name == snapshot.entries[1].name
+        assert snapshot.entries[1].icon is .None && snapshot.entries[2].icon is .None
+    } else { assert false }
+}
+
+test "AC-14 incomplete or ambiguous membership cannot advance the revision" {
+    let source = SourceState {}
+    let a = SourceRow { id: "a", name: "A" }
+    assert read_once(mut source, source_result(3, [a.clone()])) == .Applied
+    let original = source.trusted.clone()
+    assert read_once(mut source, .Snapshot { revision: 4, complete: false, rows: [] }) == .Rejected
+    assert source.health == .Failed(.Partial) && source.trusted == original
+    for row in [SourceRow { id: ".bad", name: "X" }, SourceRow { id: "b", name: " " }] {
+        assert read_once(mut source, source_result(4, [a.clone(), row.clone()])) == .Rejected
+        assert source.health == .Failed(.Membership) && source.trusted == original
+    }
+    assert read_once(mut source, source_result(4, [SourceRow { id: "a", name: "" }])) == .Rejected
+    assert source.trusted == original
+    assert read_once(mut source, source_result(4, [])) == .Applied
+    assert source.health == .Healthy && source.count() == .Some(0)
+}
+
+test "AC-15 only identical canonical content at the same revision restores health" {
+    let source = SourceState {}
+    let a = SourceRow { id: "a", name: "A" }
+    let b = SourceRow { id: "b", name: "B" }
+    assert read_once(mut source, source_result(7, [a.clone(), b.clone()])) == .Applied
+    let original = source.trusted.clone()
+    assert read_once(mut source, source_result(7, [b.clone(), a.clone()])) == .Rejected
+    assert read_once(mut source, source_result(7, [SourceRow { id: "a", name: "New" }, b.clone()])) == .Rejected
+    assert read_once(mut source, source_result(7, [SourceRow { id: "a", name: "A", icon: .Some("mark") }, b.clone()])) == .Rejected
+    assert source.health == .Failed(.Conflict) && source.trusted == original
+    assert read_once(mut source, .Snapshot { revision: 6, complete: false, rows: [] }) == .Ignored
+    assert !source.pending && source.health == .Failed(.Conflict)
+    assert read_once(mut source, source_result(7, [SourceRow { id: "a", name: " A " }, b, a])) == .Confirmed
+    assert source.health == .Healthy && source.trusted == original
+}
+
+test "AC-15 superseded and closed requests cannot alter the latest result" {
+    let source = SourceState {}
+    let old = source.request()
+    let current = source.request()
+    assert current > old
+    assert source.receive(old, source_result(10, [])) == .Ignored && source.pending
+    assert source.receive(current, source_result(8, [])) == .Applied
+    let good = source.clone()
+    assert source.receive(old, .Failed(.Read)) == .Ignored
+    assert source.receive(current, .Failed(.Timeout)) == .Ignored
+    assert source == good
+    let late = source.request()
+    assert source.receive(late, .Failed(.Timeout)) == .Rejected
+    assert source.receive(late, source_result(9, [])) == .Ignored
+    assert source.health == .Failed(.Timeout) && source.trusted == good.trusted
+}

@@ -1,7 +1,7 @@
 # 0004. Kontrak domain dan kepemilikan state
 
 **Date**: 2026-12-31  
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

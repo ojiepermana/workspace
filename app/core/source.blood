@@ -1,0 +1,118 @@
+namespace workspace
+
+@derive(Eq)
+struct AppId { value: str }
+
+fn app_id(value: str) -> Option<AppId> {
+    if value.is_empty() { return .None }
+    for i in 0..value.len() {
+        let byte = value.byte(i)
+        let letter = byte >= 97u8 && byte <= 122u8
+        let digit = byte >= 48u8 && byte <= 57u8
+        let punctuation = i > 0 && (byte == 45u8 || byte == 46u8)
+        if !(letter || digit || punctuation) { return .None }
+    }
+    .Some(AppId { value: value.clone() })
+}
+
+// Masukan mentah tidak pernah menjadi identitas ikon atau sesi.
+struct SourceRow { id: str, name: str, icon: Option<str> = .None }
+
+@derive(Eq)
+struct AppDescriptor { id: AppId, name: str, icon: Option<str> }
+
+@derive(Eq)
+struct AppSnapshot { revision: u64, entries: Vec<AppDescriptor> }
+
+@derive(Copy, Eq)
+enum SourceFailure { Read, Timeout, Partial, Membership, Conflict }
+
+enum ReadResult {
+    Failed(SourceFailure)
+    Snapshot { revision: u64, complete: bool, rows: Vec<SourceRow> }
+}
+
+@derive(Copy, Eq)
+enum Health { Waiting, Healthy, Failed(SourceFailure) }
+
+@derive(Copy, Eq)
+enum ReadDecision { Ignored, Rejected, Confirmed, Applied }
+
+@derive(Eq)
+struct SourceState {
+    trusted: Option<AppSnapshot> = .None
+    health: Health = .Waiting
+    request_seq: u64 = 0
+    pending: bool = false
+}
+
+fn SourceState.count(source: SourceState) -> Option<u64> {
+    if source.trusted is .Some(snapshot) { return .Some(snapshot.entries.len()) }
+    .None
+}
+
+fn SourceState.request(mut source: SourceState) -> u64 {
+    source.request_seq = source.request_seq + 1
+    source.pending = true
+    if source.trusted is .None { source.health = .Waiting }
+    source.request_seq
+}
+
+// Hanya nama simbol aset lokal. Aset yang tidak dikenali memakai inisial di MiniDock.
+priv fn icon_key(icon: Option<str>) -> Option<str> {
+    let .Some(key) = icon else { return .None }
+    if key.is_empty() { return .None }
+    for c in key.chars() {
+        if c >= 65 && c <= 90 || c >= 97 && c <= 122 || c >= 48 && c <= 57 { continue }
+        if c != 45 && c != 95 { return .None }
+    }
+    .Some(key.clone())
+}
+
+priv fn canonical(rows: Vec<SourceRow>) -> Option<Vec<AppDescriptor>> {
+    let seen = Set.new<str>()
+    let entries = Vec.new<AppDescriptor>()
+    for row in rows {
+        let .Some(id) = app_id(row.id) else { return .None }
+        if seen.contains(row.id) { continue }
+        let name = row.name.trim()
+        if name.is_empty() { continue }
+        seen.insert(row.id.clone())
+        entries.push(AppDescriptor { id, name, icon: icon_key(row.icon) })
+    }
+    // Baris cacat aman dilewati hanya jika ada wakil sah untuk ID yang sama.
+    for row in rows {
+        if !seen.contains(row.id) { return .None }
+    }
+    .Some(move entries)
+}
+
+priv fn reject_read(mut source: SourceState, reason: SourceFailure) -> ReadDecision {
+    source.health = .Failed(reason)
+    .Rejected
+}
+
+fn SourceState.receive(mut source: SourceState, seq: u64, result: ReadResult) -> ReadDecision {
+    if !source.pending || seq != source.request_seq { return .Ignored }
+    source.pending = false
+    match result {
+        .Failed(reason) => reject_read(mut source, reason),
+        .Snapshot { revision, complete, rows } => {
+            if source.trusted is .Some(old) {
+                if revision < old.revision { return .Ignored }
+            }
+            if !complete { return reject_read(mut source, .Partial) }
+            let .Some(entries) = canonical(rows) else { return reject_read(mut source, .Membership) }
+            if source.trusted is .Some(old) {
+                if revision == old.revision {
+                    if entries != old.entries { return reject_read(mut source, .Conflict) }
+                    source.health = .Healthy
+                    return .Confirmed
+                }
+            }
+            source.trusted = .Some(AppSnapshot { revision, entries })
+            source.health = .Healthy
+            .Applied
+        },
+    }
+}
