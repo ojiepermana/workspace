@@ -78,8 +78,8 @@ SH-02, SH-03, SH-04, SH-05, SH-06, SH-07, SH-08, SH-09, SH-11, SH-13, SH-14, SH-
 
 - [x] Design it (spec): `/architect Kontrak domain dan kepemilikan state`
 - [ ] Build it: `/develop Kontrak domain dan kepemilikan state`
-   - [ ] Data dan identitas tervalidasi (AC-04, AC-06, AC-11, AC-14, AC-15)
-   - [ ] Tujuan dan komposisi konsisten (AC-05, AC-07, AC-17, AC-18, AC-28)
+   - [x] Data dan identitas tervalidasi (AC-04, AC-06, AC-11, AC-14, AC-15)
+   - [x] Tujuan dan komposisi konsisten (AC-05, AC-07, AC-17, AC-18, AC-28)
    - [ ] Sesi, masa berlaku aksi dan efek deterministik (AC-04, AC-09, AC-11, AC-12, AC-13, AC-14, AC-16, AC-19, AC-23, AC-24, AC-27)
 - [ ] Verify it: `/check verify Kontrak domain dan kepemilikan state`
 - [ ] Test it: `/test Kontrak domain dan kepemilikan state`

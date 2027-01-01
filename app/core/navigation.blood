@@ -1,0 +1,235 @@
+namespace workspace
+
+@derive(Eq)
+struct IconBinding { id: AppId, generation: u64 }
+
+@derive(Eq)
+struct Entry { binding: IconBinding }
+
+@derive(Eq)
+enum Primary { Home, App(AppId) }
+
+@derive(Copy, Eq)
+enum Panel { AddApps, Settings }
+
+@derive(Eq)
+enum FocusKey { Plus, Gear, HomeAdd, RetrySource, Back, ToggleStatus, Icon(IconBinding) }
+
+// primary selalu menjadi tujuan kembali selama panel ada, termasuk setelah penghapusan.
+@derive(Eq)
+struct Overlay { panel: Panel, origin: Option<FocusKey> }
+
+@derive(Eq)
+struct Navigator {
+    primary: Primary = .Home
+    overlay: Option<Overlay> = .None
+    selection_seq: u64 = 0
+    focus: FocusKey = .Plus
+}
+
+@derive(Copy, Eq)
+enum HomeState { Loading, Error, Empty, Ready }
+
+@derive(Eq)
+enum Destination { Home(HomeState), App(IconBinding), Panel(Panel) }
+
+@derive(Eq)
+struct Projection {
+    destination: Destination
+    title: str
+    focus: FocusKey
+    count: Option<u64>
+    health: Health
+    status_visible: bool
+}
+
+@derive(Eq)
+struct Shell {
+    source: SourceState = SourceState {}
+    entries: Vec<Entry> = []
+    generation: u64 = 0
+    nav: Navigator = Navigator {}
+    status_visible: bool = true
+}
+
+fn Shell.home_state(shell: Shell) -> HomeState {
+    if shell.source.count() is .Some(count) {
+        return if count == 0 { .Empty } else { .Ready }
+    }
+    if shell.source.health is .Failed(_) { .Error } else { .Loading }
+}
+
+fn Shell.index_of(shell: Shell, id: AppId) -> Option<u64> {
+    for i in 0..shell.entries.len() {
+        if shell.entries[i].binding.id == id { return .Some(i) }
+    }
+    .None
+}
+
+fn Shell.registered(shell: Shell, binding: IconBinding) -> bool {
+    let .Some(i) = shell.index_of(binding.id) else { return false }
+    shell.entries[i].binding == binding
+}
+
+fn Shell.selected(shell: Shell) -> Option<u64> {
+    if shell.nav.overlay is .Some(_) { return .None }
+    if shell.nav.primary is .App(id) { return shell.index_of(id) }
+    .None
+}
+
+fn Shell.can_focus(shell: Shell, key: FocusKey) -> bool {
+    match key {
+        .Plus | .Gear => true,
+        .Icon(binding) => shell.registered(binding),
+        .Back => shell.nav.overlay is .Some(_),
+        .ToggleStatus => shell.nav.overlay is .Some(panel) && panel.panel == .Settings,
+        .HomeAdd => shell.nav.overlay is .None && shell.nav.primary is .Home && shell.home_state() == .Empty,
+        .RetrySource => shell.nav.overlay is .None && shell.source.health is .Failed(_),
+    }
+}
+
+fn Shell.restore_focus(mut shell: Shell, origin: Option<FocusKey>) {
+    if origin is .Some(key) {
+        if shell.can_focus(key) {
+            shell.nav.focus = key.clone()
+            return
+        }
+    }
+    if shell.nav.overlay is .Some(panel) {
+        shell.nav.focus = if panel.panel == .Settings { .ToggleStatus } else { .Back }
+    } else if shell.selected() is .Some(i) {
+        shell.nav.focus = .Icon(shell.entries[i].binding.clone())
+    } else {
+        shell.nav.focus = match shell.home_state() {
+            .Empty => .HomeAdd,
+            .Error => .RetrySource,
+            _ => .Plus,
+        }
+    }
+}
+
+enum Navigation {
+    Home
+    Select(IconBinding)
+    Present { panel: Panel, trigger: Option<FocusKey> }
+    Dismiss
+}
+
+fn Shell.navigate(mut shell: Shell, intent: Navigation) -> bool {
+    let origin: Option<FocusKey> = .None
+    match intent {
+        .Home => {
+            if shell.nav.overlay is .None && shell.nav.primary is .Home { return false }
+            shell.nav.primary = .Home
+            shell.nav.overlay = .None
+        },
+        .Select(binding) => {
+            if !shell.registered(binding) { return false }
+            if shell.nav.overlay is .None && shell.nav.primary == .App(binding.id.clone()) { return false }
+            shell.nav.primary = .App(binding.id.clone())
+            shell.nav.overlay = .None
+        },
+        .Present { panel, trigger } => {
+            if shell.nav.overlay is .Some(previous) {
+                if previous.panel == panel { return false }
+                origin = previous.origin.clone()
+            } else if trigger is .Some(key) {
+                if !shell.can_focus(key) { return false }
+                origin = .Some(key.clone())
+            } else {
+                origin = .Some(shell.nav.focus.clone())
+            }
+            shell.nav.overlay = .Some(Overlay { panel, origin })
+            origin = .None
+        },
+        .Dismiss => {
+            let .Some(previous) = shell.nav.overlay else { return false }
+            origin = previous.origin.clone()
+            shell.nav.overlay = .None
+        },
+    }
+    shell.nav.selection_seq = shell.nav.selection_seq + 1
+    shell.restore_focus(origin)
+    true
+}
+
+// Ikon berfokus yang hilang mengikuti urutan lama tanpa mengaktifkan tetangga.
+priv fn successor(old: Vec<Entry>, removed: IconBinding, retained: Set<str>) -> FocusKey {
+    let preceding: FocusKey = .Plus
+    let past = false
+    for entry in old {
+        if entry.binding == removed { past = true }
+        if !retained.contains(entry.binding.id.value) { continue }
+        if past { return .Icon(entry.binding.clone()) }
+        preceding = .Icon(entry.binding.clone())
+    }
+    preceding
+}
+
+// Mengembalikan hanya entri yang benar-benar hilang, dalam urutan lama.
+fn Shell.reconcile(mut shell: Shell, seq: u64, result: ReadResult) -> Vec<Entry> {
+    if shell.source.receive(seq, result) != .Applied {
+        if !shell.can_focus(shell.nav.focus) { shell.restore_focus(.None) }
+        return []
+    }
+    let .Some(list) = shell.source.trusted else { return [] }
+    let retained = Set.new<str>()
+    for item in list.entries { retained.insert(item.id.value.clone()) }
+    let lost = false
+    if shell.nav.primary is .App(id) { lost = !retained.contains(id.value) }
+    if lost {
+        shell.nav.primary = .Home
+        shell.nav.selection_seq = shell.nav.selection_seq + 1
+        if shell.nav.overlay is .Some(panel) {
+            shell.nav.overlay = .Some(Overlay { panel: panel.panel, origin: .None })
+        }
+    }
+    if shell.nav.focus is .Icon(icon) {
+        if !retained.contains(icon.id.value) {
+            shell.nav.focus = successor(shell.entries, icon, retained)
+        }
+    }
+    let survivors = Map.new<str, Entry>()
+    let removed = Vec.new<Entry>()
+    for entry in move std.mem.take(mut shell.entries) {
+        if retained.contains(entry.binding.id.value) {
+            survivors.insert(entry.binding.id.value.clone(), move entry)
+        } else { removed.push(move entry) }
+    }
+    for item in list.entries {
+        if survivors.remove(item.id.value) is .Some(entry) {
+            shell.entries.push(move entry)
+        } else {
+            shell.generation = shell.generation + 1
+            shell.entries.push(Entry { binding: IconBinding { id: item.id.clone(), generation: shell.generation } })
+        }
+    }
+    if shell.nav.overlay is .Some(panel) {
+        if panel.origin is .Some(.Icon(icon)) {
+            if !shell.registered(icon) {
+                shell.nav.overlay = .Some(Overlay { panel: panel.panel, origin: .None })
+            }
+        }
+    }
+    if (lost && shell.nav.overlay is .None) || !shell.can_focus(shell.nav.focus) { shell.restore_focus(.None) }
+    move removed
+}
+
+fn Shell.project(shell: Shell) -> Projection {
+    let destination = Destination.Home(shell.home_state())
+    let title = "Workspace"
+    if shell.nav.overlay is .Some(overlay) {
+        destination = .Panel(overlay.panel)
+        title = if overlay.panel == .AddApps { "Tambah Aplikasi" } else { "Pengaturan" }
+    } else if shell.selected() is .Some(i) {
+        if shell.source.trusted is .Some(snapshot) {
+            destination = .App(shell.entries[i].binding.clone())
+            title = snapshot.entries[i].name.clone()
+        }
+    }
+    Projection {
+        destination, title, focus: shell.nav.focus.clone()
+        count: shell.source.count(), health: shell.source.health
+        status_visible: shell.status_visible
+    }
+}

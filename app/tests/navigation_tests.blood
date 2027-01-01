@@ -1,0 +1,110 @@
+namespace workspace
+
+priv fn replace_apps(mut shell: Shell, revision: u64, move rows: Vec<SourceRow>) -> Vec<Entry> {
+    let seq = shell.source.request()
+    shell.reconcile(seq, source_result(revision, move rows))
+}
+
+priv fn two_apps() -> Shell {
+    let shell = Shell {}
+    replace_apps(mut shell, 1, [SourceRow { id: "a", name: "A" }, SourceRow { id: "b", name: "B" }])
+    move shell
+}
+
+test "AC-04 AC-09 home projects the latest trusted count independently of health" {
+    let shell = Shell {}
+    assert shell.project().destination == .Home(.Loading)
+    let request = shell.source.request()
+    shell.reconcile(request, .Failed(.Read))
+    assert shell.project().destination == .Home(.Error) && shell.project().count is .None
+    replace_apps(mut shell, 0, [])
+    assert shell.project().destination == .Home(.Empty) && shell.project().count == .Some(0)
+    replace_apps(mut shell, 1, [SourceRow { id: "a", name: "A" }])
+    let retry = shell.source.request()
+    shell.reconcile(retry, .Failed(.Read))
+    let view = shell.project()
+    assert view.destination == .Home(.Ready) && view.count == .Some(1)
+    assert view.health == .Failed(.Read) && shell.nav.selection_seq == 0
+}
+
+test "AC-17 a replacement panel preserves the first trigger and one dismissal restores it" {
+    let shell = Shell {}
+    replace_apps(mut shell, 1, [])
+    for trigger in [FocusKey.HomeAdd, FocusKey.Plus] {
+        assert shell.navigate(.Present { panel: .AddApps, trigger: .Some(trigger.clone()) })
+        assert shell.project().focus == .Back
+        assert shell.navigate(.Present { panel: .Settings, trigger: .Some(.Gear) })
+        let before = shell.clone()
+        assert !shell.navigate(.Present { panel: .Settings, trigger: .None })
+        assert shell == before && shell.project().focus == .ToggleStatus
+        assert shell.navigate(.Dismiss) && shell.project().focus == trigger
+        assert !shell.navigate(.Dismiss)
+    }
+    assert shell.navigate(.Present { panel: .AddApps, trigger: .Some(.HomeAdd) })
+    replace_apps(mut shell, 2, [SourceRow { id: "x", name: "New" }])
+    assert shell.navigate(.Dismiss) && shell.project().focus == .Plus
+}
+
+test "AC-05 AC-17 selecting from a panel discards its origin and same selection is a no-op" {
+    let shell = two_apps()
+    let a = shell.entries[0].binding.clone()
+    let b = shell.entries[1].binding.clone()
+    assert shell.navigate(.Select(a.clone()))
+    assert shell.navigate(.Present { panel: .Settings, trigger: .None })
+    assert shell.navigate(.Select(b.clone()))
+    let chosen = shell.clone()
+    assert !shell.navigate(.Dismiss) && !shell.navigate(.Select(b.clone()))
+    assert chosen == shell && shell.project().destination == .App(b.clone())
+    assert shell.navigate(.Home) && shell.project().destination == .Home(.Ready)
+}
+
+test "AC-06 AC-28 rename and reorder keep the binding while the panel owns the projection" {
+    let shell = two_apps()
+    let a = shell.entries[0].binding.clone()
+    assert shell.navigate(.Select(a.clone()))
+    assert shell.navigate(.Present { panel: .Settings, trigger: .None })
+    shell.status_visible = false
+    let panel = shell.project()
+    assert panel.destination == .Panel(.Settings) && panel.title == "Pengaturan"
+    let gone = replace_apps(mut shell, 2, [SourceRow { id: "b", name: "B" }, SourceRow { id: "a", name: "Baru" }])
+    assert gone.is_empty() && shell.project() == panel
+    assert shell.entries[1].binding == a && shell.navigate(.Dismiss)
+    let view = shell.project()
+    assert view.title == "Baru" && view.destination == .App(a.clone())
+    assert view.focus == .Icon(a.clone()) && !view.status_visible
+}
+
+test "AC-07 AC-18 removing the primary never selects another app or resurrects a panel origin" {
+    for covered in [false, true] {
+        let shell = two_apps()
+        let a = shell.entries[0].binding.clone()
+        assert shell.navigate(.Select(a.clone()))
+        if covered { assert shell.navigate(.Present { panel: .Settings, trigger: .None }) }
+        let seq = shell.nav.selection_seq
+        let removed = replace_apps(mut shell, 2, [SourceRow { id: "b", name: "B" }])
+        assert removed.len() == 1 && removed[0].binding == a
+        assert shell.nav.selection_seq == seq + 1 && shell.nav.primary == .Home
+        if covered {
+            assert shell.project().destination == .Panel(.Settings) && shell.nav.focus == .ToggleStatus
+            replace_apps(mut shell, 3, [SourceRow { id: "a", name: "A" }])
+            assert shell.entries[0].binding.generation > a.generation
+            assert shell.navigate(.Dismiss)
+        }
+        assert shell.project().destination == .Home(.Ready) && shell.project().count == .Some(1)
+        replace_apps(mut shell, 4, [])
+        assert shell.project().destination == .Home(.Empty) && shell.project().count == .Some(0)
+    }
+}
+
+test "AC-06 focus on a removed icon uses surviving old neighbors without selecting them" {
+    let shell = two_apps()
+    let b = shell.entries[1].binding.clone()
+    shell.nav.focus = .Icon(shell.entries[0].binding.clone())
+    replace_apps(mut shell, 2, [SourceRow { id: "c", name: "C" }, SourceRow { id: "b", name: "B" }])
+    assert shell.nav.focus == .Icon(b.clone())
+    let c = shell.entries[0].binding.clone()
+    replace_apps(mut shell, 3, [SourceRow { id: "c", name: "C" }])
+    assert shell.nav.focus == .Icon(c.clone()) && shell.nav.selection_seq == 0
+    replace_apps(mut shell, 4, [])
+    assert shell.nav.focus == .Plus
+}

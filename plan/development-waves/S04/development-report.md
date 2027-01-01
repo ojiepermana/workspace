@@ -1,0 +1,11 @@
+# Pengembangan kontrak S04
+
+Pra kondisi main f144533, G01b. Leader Sol mengoordinasikan pelaksanaan dari keputusan 0004 dan menjaga Git. S04-dev01 Astra high memegang seluruh penulisan teknis pada tugas terkoordinasi tersendiri. Penempatan Codex delegated helper, mode session. Scope ini menjalankan simulasi domain tanpa jendela.
+
+## T1
+
+Pada commit `9e807fe`, [validator](../../../app/core/source.blood) memisahkan respons aktif, snapshot tepercaya dan kesehatan. [Enam uji sumber](../../../app/tests/source_tests.blood) membedakan data belum tersedia dan daftar sah kosong. Uji mencakup ID ASCII persis, karakter terlarang, nama serupa, entri cacat yang kemudian terwakili, sumber parsial, timeout, duplikasi dan request lama. Revisi sama dengan isi berbeda mempertahankan data sebelumnya. Worker memperbaiki anotasi Vec pada data tes saat pemeriksaan tipe pertama menolak literal. Leader menjalankan kembali `sh app/build.sh R --test` serta U dari staging baru tanpa layar. Masing masing keluar 0 dan menjalankan 11 dari 11 tes tanpa cache. Berkas yang dipakai cocok byte per byte dengan sumber tahap ini. `blood map --deps --frozen --limit 10000` dan `awk -f app/checks/graph.awk` serta perbandingan kedua map lulus. Peta masih 125 baris sesuai G01b. Aset dan fallback grafem yang digambar tetap milik lapisan host berikutnya.
+
+## T2
+
+[Navigator](../../../app/core/navigation.blood) memegang tujuan dan satu panel beserta asal pertama. Pergantian panel mempertahankan fokus asal yang masih sah. Penghapusan di belakang panel mengembalikan pengguna ke Beranda saat panel ditutup. Penghapusan ikon yang berfokus mengikuti urutan lama tanpa memilih tetangga. Proyeksi judul, tujuan, jumlah, status dan fokus dibaca dari keadaan yang sama. [Enam kasus berikutnya](../../../app/tests/navigation_tests.blood) meliputi pemicu konten dan MiniDock, Esc, ID yang dipertahankan, penutupan daftar dan kasus asal hilang. Worker memindahkan kepemilikan vektor lewat std.mem.take sesudah compiler menolak langkah langsung. Leader mengulang kedua perintah staging. R dan U lulus 17 dari 17 tes dan check, exit 0, inti Blood dan daftar input cocok. Peta staging lengkap tetap sama dengan G01b dan comparison exit 0. T3 mengikat kontrak ini ke sesi dan pemasangan aksi.
