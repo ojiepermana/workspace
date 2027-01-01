@@ -76,7 +76,7 @@ Pada A dan B, tiap proses memakai profil kosong baru. Untuk C, ikuti langkah T2 
 
 ## S01 T2 pada 1 Januari 2027
 
-**V2, V3 dan RC1 terhalang.** Percobaan C menguji pembukaan ulang dan dua keputusan setelah gagal tulis. Operator masih perlu menguji keyboard, Dock dan pemulihan dari minimize. Layar serta versi OS dan toolchain mengikuti [lingkungan di atas](#lingkungan). Binary C adalah Mach O arm64 dengan SHA256 `5398fa7b24bb4d340460908ba626c8a9809db00183255ac9c9e68646bd2724a7`.
+**Status saat C.** V2, V3 dan RC1 terhalang. Percobaan C menguji pembukaan ulang dan dua keputusan setelah gagal tulis. Operator masih perlu menguji keyboard, Dock dan pemulihan dari minimize. Layar serta versi OS dan toolchain mengikuti [lingkungan di atas](#lingkungan). Binary C adalah Mach O arm64 dengan SHA256 `5398fa7b24bb4d340460908ba626c8a9809db00183255ac9c9e68646bd2724a7`.
 
 Setiap proses membuka satu jendela. Handle `4294967297` tetap sama selama proses hidup. Dua permintaan keluar melalui `NSRunningApplication.terminate` menghasilkan `requests=2`, `quit_callbacks=0`. Runner mengirim dua pesan Close. Penghitung mengukur callback yang diterima probe. Untuk uji manual, operator mencatat tombol atau pintasan yang dipakai.
 
@@ -127,3 +127,110 @@ Catat PID setelah tiap open. Pada proses skip, periksa `test ! -e "$profile/miss
 2. Gunakan proses baru per pemicu dan keputusan. Coba tombol merah, Cmd+W dan Cmd+Q. Ulangi aksi saat hitungan masih positif dan saat keputusan tertunda. Untuk RC1, minimize dahulu, jalankan Cmd+Q tanpa mengangkat jendela lewat alat uji. Klik Dock saat keputusan tertunda. Catat kondisi minimize, PID, handle, jumlah jendela, fokus keyboard dan urutan tindakan dengan waktu.
 3. Setelah `write=false`, periksa kesalahan terlihat dan fokus kedua arah terbatas pada dua pilihan. Uji Coba Lagi sekali saat direktori masih absen. Sesudah `retry_write=false`, buat `mkdir "$profile/missing"` dari terminal pengamat. Kembalikan fokus lewat Dock dan ulangi dengan keyboard. Cocokkan byte `01`. Pada proses lain pilih Keluar Tanpa Menyimpan dan periksa berkas tetap absen.
 4. Cocokkan setiap pilihan dengan satu penutupan setelah keputusan dan exit 0. Rekam perubahan fokus yang disebabkan alat pengamat. Bila jendela sudah aktif sebelum Cmd+Q, ulangi RC1.
+
+## RC1 pada 1 Januari 2027
+
+[RC1](../../docs/specs/0005-window-lifecycle.md) meminta jendela yang sama kembali dari minimize dan fokus langsung di Coba Lagi setelah simpan gagal. [Protokol V3](../../docs/specs/0001-technical-feasibility/verify.md) menguji dua keputusan di proses terpisah.
+
+### Fokus awal dan permintaan berulang
+
+Computer menargetkan S01 lewat keyboard pada profil kosong berbeda per proses. Hanya `S01_PROFILE` yang diisi. Saat menguji dari kontrol Pengaturan, tekan Tab dua kali lalu ⌘M dan tunggu `focused: false`. Kirim ⌘Q dari kondisi itu. Ulangi ⌘Q selama Menunggu simpan dan saat kedua keputusan tampil. Periksa pohon aksesibilitas sebelum menekan Tab lagi. Catat handle dalam tiap proses karena angka dapat dipakai ulang antarproses.
+
+| Bukti | Hasil |
+|---|---|
+| [C sebelum perbaikan](evidence/rc1-c-focus.log) | Sesudah tiga permintaan, jendela aktif dengan `control=none`. Fokus aksesibilitas berada di jendela. Tab pertama baru mencapai Coba Lagi. |
+| [D, Coba Lagi](evidence/rc1-d-retry.log) | Empat permintaan, satu hitungan mundur. Kontrol pertama setelah `show=1` adalah `retry`. Tab dan Shift+Tab berputar pada dua pilihan. ⌘, tidak mengubah Pengaturan. Enter gagal saat target masih tertutup. Setelah pengamat membuat direktori, Spasi pada Coba Lagi menyimpan byte `01` di target semula. |
+
+Binary D memakai [lingkungan S01](#lingkungan) dan profil sementara per peluncuran. SHA256 ada di baris kedua log D. Untuk mengulang, jalankan `blood test` dari direktori eksperimen dan `sh experiments/s01/build.sh` dari akar repo. Jalankan executable dengan `S01_PROFILE` berisi direktori kosong baru. Pastikan `S01_DECISION` dan `S01_POLL` absen. Ikuti [langkah operator](#protokol-operator-untuk-rc1) dan catat kapan Dock diklik. Probe mencatat permintaan dari Runner. Pada pin ini, ⌘Q menghasilkan callback Close. Penghitung `quit_callbacks` menghitung callback Quit secara khusus. Catatan tindakan Computer melengkapi pemicu yang diterima host.
+
+[BUG-001](../../plan/development-waves/S01/bugs/BUG-001.md) menjelaskan pemulihan fokus saat pilihan pertama kali muncul. Cek `control` pada sampel aktif sesudah `show=1` sebelum Tab, lalu cocokkan dengan fokus aksesibilitas. Nilai `show=1` sendiri hanya mencatat penerimaan perintah oleh host.
+
+## Hasil RC1 D
+
+**RC1 lulus untuk keputusan keluar pada probe S01 di lingkungan tercatat.** Setelah gagal simpan, Coba Lagi mendapat fokus sebelum Tab pertama. Selama keputusan tertunda, permintaan keluar berulang mempertahankan jendela dan pilihan. Satu proses menyimpan ulang dan satu proses lain keluar tanpa berkas. Masing masing mencatat satu keputusan akhir, satu penutupan Runner, nol jendela sesudah tutup dan exit 0. V2, keseluruhan V3 dan G00 tetap terbuka.
+
+Operator mengonfirmasi bahwa dari keadaan minimize ia menekan ⌘Q dan mengklik ikon S01 di Dock ketika keputusan masih tertunda pada percobaan sebelumnya. Pada D dengan pilihan keluar, operator sekali lagi mengklik ikon S01 saat dialog menunggu dan mengamati jendela sama dengan Coba Lagi langsung berfokus. Computer mengendalikan keyboard dan membaca kontrol melalui aksesibilitas macOS (AX). Upaya membaca Dock otomatis lewat ID bundle, nama dan jalur Dock mengalami timeout. Catatan klik Dock bersumber dari operator. Tidak ada perubahan izin atau pengaturan sistem.
+
+| Proses baru | Masukan dan bukti | Hasil pengamatan |
+|---|---|---|
+| [D simpan ulang](evidence/rc1-d-retry.log) | ⌘M, ⌘Q dua kali selama simpan, dua lagi saat keputusan tertunda. Enter lalu Spasi setelah pemulihan | Kegagalan tulis pertama, kegagalan ulang dan pemulihan berurutan. Satu byte 01. Fokus tetap di modal. |
+| [D keluar tanpa menyimpan](evidence/rc1-d-skip.log) | ⌘M, empat ⌘Q total, klik Dock oleh operator saat keputusan tertunda, Tab, Shift+Tab, Tab dan Enter | Satu handle dan penghitung permintaan tetap empat saat Dock. Operator dan AX melihat Coba Lagi sebelum Tab. Tidak ada retry atau berkas. |
+| [D aktivasi ulang](evidence/rc1-d-wake.log) | ⌘M, dua ⌘Q saat menunggu simpan dan tiga setelah gagal. Minimize lagi, lalu dua siklus ⌘H dan pemulihan lewat ⌘Q sebelum keputusan | Fokus Coba Lagi kemudian pilihan kedua terjaga pada aktivasi terpisah. Spasi gagal, Enter menyimpan 01. Nama berkas wake di sini merujuk pada aktivasi aplikasi. Mac tetap menyala. |
+| [D retry langsung](evidence/rc1-d-live-retry.log) dan [D keluar langsung](evidence/rc1-d-live-skip.log) | Dua proses baru dari `rc1.sh`, profil kosong dan tanpa injeksi. Tombol minimize AX untuk retry dan ⌘M untuk keluar. Tiga ⌘Q per proses | Enter gagal lalu Spasi menulis 01. Di proses lain, Spasi pada pilihan keluar membiarkan target absen. |
+| [D minimize native](evidence/rc1-d-restore.log) | Computer menekan kontrol minimize native. Setelah animasi, ⌘Q dua kali saat menunggu lalu sekali saat keputusan tampil. Buka ulang bundle saat pilihan kedua aktif | Coba Lagi mendapat fokus awal. Reopen mempertahankan pilihan kedua dan tiga permintaan. Spasi menutup sekali tanpa membuat berkas. |
+| [D tombol merah](evidence/rc1-d-close.log) | Computer mengklik close button native saat peluncuran baru. Setelah gagal, ⌘W, Enter, lalu Spasi | Dua permintaan. Modal bertahan. Simpan ulang berhasil pada target yang sama. |
+| [D buka ulang dan ⌘W](evidence/rc1-d-reopen.log) | Pengaturan 1, buka ulang saat aktif, ⌘H lalu buka ulang, ⌘M lalu buka ulang. Spasi pada Pengaturan, dua ⌘W saat tahan, satu ⌘W saat keputusan menunggu, lalu buka ulang bundle | PID, handle, fokus Pengaturan dan nilai 1 bertahan selama buka ulang. Spasi membuat nilai 2. Modal tetap di Coba Lagi. Tab kemudian Spasi menutup tanpa menulis. |
+
+### Cara membaca pemulihan
+
+Pada proses Dock, satu sampel mencatat `control=none` saat jendela memperoleh fokus. Probe mengambil sampel ini **sebelum** mengirim `Refocus`. Pengamatan visual operator dan AX berikutnya sebelum Tab mencatat Coba Lagi. Tab pertama mencapai Keluar Tanpa Menyimpan, Shift+Tab kembali ke Coba Lagi. Sampel aksi berikutnya berjarak 12 ms dari sampel kosong. Selisih itu mengukur dua catatan log, bukan waktu pemulihan fokus. Log juga memuat peringatan perpindahan jendela dari macOS. Handle dan jumlah jendela tetap stabil.
+
+Pada dua proses terpisah, Computer membaca indeks AX untuk tombol minimize pada jendela baru lalu mengaktifkannya dan menunggu animasi sebelum ⌘Q. Dua log mencatat permintaan pertama saat `focused: false` dan `ticks: 12`. Tombol AX, urutan masukan dan jejak fokus adalah bukti tindakan. Probe belum membaca flag macOS `AXMinimized` secara pasif. Pembacaan layar pada jendela yang baru diminimalkan dapat mengangkatnya. Karena itu pengujian menghindari pembacaan itu antara minimize dan ⌘Q. Klik Dock, aksi buka ulang dari Launch Services dan pemulihan setelah ⌘H dicatat terpisah.
+
+Pada delapan proses D, satu handle bertahan per PID. Setiap proses menerima minimal dua permintaan. Dua proses minimisasi native dan empat proses ⌘Q lain menerima tiga sampai lima permintaan per proses. Hitungan simpan pertama selalu satu. Baris `runner_closed` muncul sesudah `r.close()` dan mencatat `remaining=0 handle=0`. Pelepasan sesi produk tetap menjadi pengukuran build berikutnya. Probe tidak memakai preferensi pengguna.
+
+### Otomasi agen
+
+1. Jalankan `sh experiments/s01/rc1.sh retry` atau `sh experiments/s01/rc1.sh skip` dari akar repo. Masing masing membangun dan menjalankan satu proses lalu menunggu input pada direktori uji baru. Salin lokasi log yang tercetak. Cocokkan PID dari baris pertama dengan satu satunya hasil `pgrep -x S01` dan periksa `ps -p "$pid" -o comm=` mengarah ke binary bundle yang baru dibuat. Hentikan input bila identitas berubah. Status saat berjalan ada di `runner.log` di samping log akhir. Pemeriksa bekerja pada log akhir setelah proses selesai.
+2. Di sesi Computer, gunakan bundle ID dari `build.sh`, jendela S01 Runner dan pemeriksaan fokus. Pakai hanya tindakan yang menargetkan bundle itu. Tombol merah atau kuning harus muncul sebagai close button atau minimize button di AX. Bila kontrol berganti ke Window sharing, hentikan tindakan itu dan ulangi pembacaan pada peluncuran baru. Jangan mengklik kontrol berbagi. Untuk klik Dock, pilih hanya entri aplikasi S01 yang sudah diperiksa. Bila Dock tidak dapat dibaca, gunakan bukti operator yang terpisah. Jangan menganggap reopen sebagai klik Dock.
+3. Kirim ⌘M atau klik minimize native, tunggu 800 ms. Periksa log proses tanpa memanggil pembacaan jendela. Kirim ⌘Q dua kali untuk S01 selama 12 tick, lalu tunggu sampai `show=1` dan amati Coba Lagi lewat AX sebelum Tab. Kirim ⌘Q lagi. Kelilingi kedua pilihan dalam dua arah. Gunakan Enter untuk retry pertama dan tunggu `retry_write=false`. Pengamat hanya membuat direktori dalam profil baru itu. Setelah direktori tersedia, pilih Spasi. Di proses skip, gunakan Tab sampai pilihan keluar mendapat fokus lalu tekan Spasi.
+4. Jalankan `sh experiments/s01/rc1.sh check` untuk membaca kembali enam log ⌘Q tersimpan. Mode ini memeriksa urutan permintaan, fokus awal, navigasi, jumlah penulisan, identitas jendela dan penutupan. Mode langsung juga memeriksa byte hasil atau ketiadaan target. Uji Dock, pembacaan AX, asal pintasan dan status minimize memerlukan catatan tindakan terpisah.
+
+Untuk V2, uji proses aktif dengan satu bundle dan `open` pada jalur bundle yang sama. Cocokkan PID, handle, jumlah jendela, penghitung aksi, kontrol berfokus dan respons keyboard. Ulangi setelah ⌘H serta minimize. Saat akses Dock tersedia, cocokkan pengamatan Dock dengan proses yang sedang menunggu. Sleep dan wake sistem menunggu kejadian alami. Build D hanya mencakup kegagalan paksa. Ketiga pemicu simpan normal memerlukan proses baru.
+
+#### Sesi Computer untuk peluncuran baru
+
+Jalankan ini dalam node_repl milik Computer setelah PID pada log cocok dengan executable uji. Cocokkan ID dengan `build.sh`. Pastikan hanya S01 Runner milik proses itu yang berjalan. Jangan mengirim pintasan global. Bila aplikasi target tidak aktif saat persiapan, hentikan input. Jangan meminta screenshot di antara minimize dan permintaan pertama.
+
+```js
+var { sky } = await import("@oai/sky")
+var app = "local.feasibility.s01"
+var pause = ms => new Promise(resolve => setTimeout(resolve, ms))
+var guard = async () => {
+  const matches = (await sky.list_apps()).filter(a => a.id === app && a.isRunning)
+  if (matches.length !== 1) throw Error("Periksa PID S01")
+}
+var readProbe = async () => {
+  await guard()
+  const state = await sky.get_app_state({app, disableDiff:true})
+  if (!state.text.includes("S01 Runner")) throw Error("Jendela berubah")
+  return state.text
+}
+var key = async key => {
+  await guard()
+  await sky.press_key({app, key})
+  await pause(140)
+}
+var expectFocus = async label => {
+  const line = (await readProbe()).trim().split("\n").at(-1)
+  if (!line.includes("button " + label)) throw Error(line)
+  nodeRepl.write(line)
+}
+var nativeButton = async role => {
+  const line = (await readProbe()).split("\n").find(l => l.trim().endsWith(" " + role + " button"))
+  if (!line || !/^\d+ /.test(line.trim())) throw Error("Kontrol native tidak tersedia")
+  await sky.click({app, element_index:parseInt(line.trim(), 10)})
+}
+```
+
+Untuk pengujian langsung, jalankan bagian kedua sesudah memeriksa PID dan log awal. Setelah minimize, cocokkan keadaan jendela dari probe sebelum pengiriman. Pada dua peluncuran baru, gunakan aksi akhir yang sesuai dengan profil.
+
+```js
+await nativeButton("minimize")
+await pause(850)
+await key("super+q")
+await key("super+q")
+if (!(await readProbe()).includes("Menunggu simpan")) throw Error("Periksa hold")
+await pause(3200)
+await expectFocus("Coba Lagi")
+await key("super+q")
+await expectFocus("Coba Lagi")
+await key("Tab")
+await expectFocus("Keluar Tanpa Menyimpan")
+await key("shift+Tab")
+await expectFocus("Coba Lagi")
+```
+
+Untuk retry, jalankan `await key("Return")`. Tunggu `retry_write=false` dan direktori profil terbentuk, lalu `await expectFocus("Coba Lagi")` dan `await key("space")`. Untuk skip, jalankan `await key("Tab")`, `await expectFocus("Keluar Tanpa Menyimpan")` dan `await key("space")`. Baca status proses dari shell. Hindari get_app_state sesudah keluar karena alat bisa meluncurkan ulang aplikasi.
+
+Untuk tombol merah, panggil `await nativeButton("close")` pada proses baru. Untuk ⌘W, panggil `await key("super+w")` pada proses lain. Keduanya memakai proses dengan gagal tulis terkontrol. Untuk Dock, telusuri aksesibilitas aplikasi Dock dan pastikan ada tepat satu entri aplikasi S01. Klik hanya entri itu jika tersedia, periksa AX jendela yang sama dan ambil bingkai fokus sebelum Tab. Tiga timeout Dock pada host ini membatasi otomatisasi bagian tersebut.

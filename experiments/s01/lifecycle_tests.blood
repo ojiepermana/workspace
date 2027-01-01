@@ -32,3 +32,16 @@ test "Skip after repeated quit stays final and blocks background actions" {
     on(mut s, .Close, mut cmds)
     assert s.done && !s.retry && s.requests == 2 && s.quit_callbacks == 2
 }
+
+test "The first error focuses Retry once, even after another exit request" {
+    let s = Probe {}
+    let cmds = ui.Cmds.new<Msg>()
+    on(mut s, .Quit, mut cmds)
+    while s.ticks > 1 { on(mut s, .Tick, mut cmds) }
+    assert cmds.is_empty()
+    on(mut s, .Tick, mut cmds)
+    assert cmds.pop() is .Some(.Focus { key }) && key == ui.Id.root().child("probe").child("retry")
+    on(mut s, .Quit, mut cmds)
+    on(mut s, .Tick, mut cmds)
+    assert cmds.is_empty() && !s.done
+}

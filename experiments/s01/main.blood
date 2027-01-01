@@ -1,7 +1,7 @@
 namespace feasibility
 
 @derive(Copy, Eq, Show)
-priv enum Msg { Close, Quit, Tick, Retry, Skip, Select, Settings }
+priv enum Msg { Close, Quit, Tick, Refocus, Retry, Skip, Select, Settings }
 
 @derive(Show)
 priv struct Probe {
@@ -53,7 +53,17 @@ priv fn on(mut s: Probe, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
             if msg == .Quit { s.quit_callbacks += 1 }
             if s.requests == 1 { s.ticks = 12 }
         }
-        .Tick => { if s.ticks > 0 { s.ticks -= 1 } }
+        .Tick => {
+            if s.ticks > 0 {
+                s.ticks -= 1
+                if s.ticks == 0 { cmds.focus(ui.Id.root().child("probe").child("retry")) }
+            }
+        }
+        .Refocus => {
+            if s.requests > 0 && s.ticks == 0 {
+                cmds.focus(ui.Id.root().child("probe").child("retry"))
+            }
+        }
         .Retry | .Skip => {
             if s.requests > 0 && s.ticks == 0 {
                 s.retry = msg == .Retry
@@ -112,6 +122,7 @@ pub fn main() -> u8 {
         r.set_quit_policy(.Ask)
         let caps = ui.WindowHost.capabilities()
         std.sys.Stdio.eprintln("runner caps=$caps")
+        let was_focused = false
         let previous = ""
         while r.next(mut s, |_state, mut shell| {
             shell.window_with(ui.app.MAIN, "S01 Runner", ui.app.WindowSpec {
@@ -140,6 +151,9 @@ pub fn main() -> u8 {
             let ay = area.y
             let aw = area.w
             let ah = area.h
+            let active = info is .Some(win) && win.focused
+            let activated = active && !was_focused
+            was_focused = active
             let control = focused_control(mut r)
             let windows = r.open_count()
             let line = "control=$control windows=$windows handle=$h origin=$origin ($x,$y) display=$display area=($ax,$ay,$aw,$ah) info=$info state=$s"
@@ -154,6 +168,9 @@ pub fn main() -> u8 {
                 let shown = ui.WindowHost.set_visible(h, 1)
                 std.sys.Stdio.eprintln("show=$shown")
                 continue
+            }
+            if attempted && !s.done && activated && control == "none" {
+                if !r.send(mut s, ui.app.MAIN, .Refocus, on) { return 9 }
             }
             // Exercise the decision without claiming keyboard or Dock input.
             if attempted && !s.done && !injected && decision != "" {
@@ -177,6 +194,7 @@ pub fn main() -> u8 {
                     if !ok {
                         if injected { return 8 }
                         s.done = false
+                        if !r.send(mut s, ui.app.MAIN, .Refocus, on) { return 9 }
                         continue
                     }
                 }
