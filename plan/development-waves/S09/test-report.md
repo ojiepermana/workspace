@@ -33,3 +33,30 @@ Pada 760 × 480 pt skala 2, kedua proses restore membuka Beranda tanpa bilah. U 
 ## Syarat pengujian ulang
 
 [Reviewer](review-report.md) menemukan tiga arsip identik setelah tiga peluncuran tanpa perubahan. Pada revisi ini pemuat membuat nama baru untuk setiap pembacaan target rusak. Sesudah perbaikan, ulangi pembukaan tanpa perubahan, verifikasi satu arsip identik saat penggantian pertama dan pastikan kegagalan arsip menjaga target asli. Ulangi regresi dan pemeriksaan bukti native pada revisi baru sebelum menutup G06a.
+
+## Pengujian ulang pada dd53d3de
+
+**Lulus untuk S09 pada G06a.** Hasil ini menggantikan status tertahan di bagian awal. Pada 2 Januari 2027 saya menguji `git archive dd53d3de43782af7832ada6dc525d7cb623c477d app` di direktori bersih pada Darwin arm64. Setiap skenario penyimpanan memakai HOME sementara.
+
+| Perintah | Exit | Hasil |
+| --- | --- | --- |
+| `sh app/check.sh` | 0 | R dan U masing-masing 75/75. Peta keduanya identik dengan 128 baris, 8 paket, 10 sisi dan 14 pustaka. Seluruh 13 kontrol negatif ditolak. Kontrol proses menghasilkan 0, 2, 7 dan 124 sesuai skenario. |
+| `sh app/tests/preferences.sh` | 0 | RC3, perlindungan arsip, versi asing, mode sementara dan isolasi profil lulus. |
+| `sh app/build.sh R` dan `sh app/build.sh U` | 0 tiap target | `cmp` sumber inti, titik masuk, manifest dan lock dengan staging Leader lulus. Kedua biner identik dengan bundle Leader dan hash masing-masing cocok dengan tiga log case6. |
+
+### Regresi BUG-001 dan BUG-002
+
+- **BUG-001, RC3 dan AC-20.** Kunci eksklusif menahan pembacaan normal. Kunci bersama menahan penyimpanan sampai dilepas. Finalisasi lama ditolak ketika penulis lain memasang penanda. Dua pemulihan mempertahankan SHA-256 penanda `80ea47dbe42ab4358d1d76c8237f33e961fd0d73bd8bbfd127135a11422c4004`. Skenario double, sync dan remove menghasilkan SHA-256 A yang sama dengan pengujian awal. Dua kegagalan SyncDir dengan peluncuran ulang di antaranya lulus dengan dan tanpa berkas awal. Setelah simpan sukses, penanda hilang dan proses baru memuat B. Kegagalan publikasi cadangan, penggantian dan FinalSync juga lulus.
+- **BUG-002, AC-09 dan AC-20.** Tiga pembukaan tanpa perubahan menghasilkan nol arsip dan target tetap identik. Penolakan tulis ke Recovery membuat sesi terlindung tanpa mengubah target atau membuat penanda. Setelah kegagalan penggantian, `cmp` membuktikan arsip identik dengan target asli. Saat isi arsip sengaja diubah, penulis menolak penggantian, mempertahankan target dan hash penanda serta membiarkan arsip berbeda itu utuh. Setelah byte dipulihkan, retry menyisakan tepat satu arsip identik dengan mode 600, membersihkan penanda dan memulihkan pilihan baru pada proses berikutnya. Probe mencetak `archive idle=0 retry=1 mismatch=protected`.
+- **AC-03, AC-09 dan AC-25.** R menyimpan pilihan tersembunyi, U memakai pilihan awal dan R memulihkan pilihan tersimpan. Uji tiga versi asing, penanda rusak dan mode sementara lulus. Hash versi 999 dan penanda identik dengan hasil awal.
+
+### Bukti native case6 dari Leader
+
+| Target | PID toggle, restore, temp | SHA-256 biner |
+| --- | --- | --- |
+| R | 41310, 41365, 41399 | `3bbb83afb18b56889d455f2124884bfcbc2109eba1f7aa7ad7b1f21a2d0e9195` |
+| U | 41522, 42378, 42502 | `731924bc92051462ea71edda3649d4b2f04fcc7dab446698293a85504c96b12f` |
+
+Kedua log restore menunjukkan Beranda tanpa bilah. Pada U langkah 3, “Perubahan belum tersimpan” dan “Coba Lagi” terlihat saat bilah tersembunyi. Keduanya hilang pada langkah 4. Kedua log temp menampilkan pemberitahuan default sementara. Pemeriksaan `shasum -a 256 -c R-sha` dan `shasum -a 256 -c U-sha` keluar 0 dengan hash preferensi yang sama seperti case5. Keenam log berakhir dengan nol upaya jaringan terukur.
+
+Saya memeriksa rekaman native Leader tanpa membuka sesi grafis tambahan. Pengujian memakai injeksi kesalahan operasi I/O dan pembatasan tulis pada proses probe. Geometri serta keputusan keluar tetap dalam cakupan S10.

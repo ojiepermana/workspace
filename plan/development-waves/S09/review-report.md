@@ -67,3 +67,24 @@ Kedua temuan Major pada BUG-001 sudah tertutup. Pembaca memegang kunci bersama s
 - Saya menjalankan ulang `sh app/tests/preferences.sh` pada HEAD `aa4f6eb3`. Exit 0. Hash cadangan sama pada double, sync dan remove. Kasus sync meluncurkan ulang proses di antara dua kegagalan. Skrip memeriksa pemulihan dengan dan tanpa dokumen awal, versi asing, mode sementara dan isolasi R serta U.
 - Probe tambahan memakai pemuat produk dari skrip yang sama pada HOME sementara. Tiga pemanggilan `check-on` keluar 0 dan menghasilkan tiga arsip. Perbandingan byte dengan target lulus.
 - AC-03 dan AC-25 mencakup persistensi pilihan, isolasi dan peluncuran ulang. AC-09 dan AC-20 mencakup default aman, pesan saat bilah tersembunyi, retry serta finalisasi. Bukti native dan `sh app/check.sh` berasal dari laporan pengembangan serta pengulangan Leader. Geometri dan keputusan saat keluar masuk S10.
+
+# Review, main, 2027-01-02 · S09-review03
+
+**Reviewed by**: gpt-6.2-sol (penulis gpt-6.3-astra)
+**Scope**: 16 berkas, main `2f3a47f4..dd53d3de`, di luar keluaran Graphify
+**Verdict**: Approve
+
+## Ringkasan
+
+BUG-002 tertutup. Saat membuka profil, pemuat hanya menandai dokumen rusak. Sebelum penggantian pertama, penulis memeriksa byte arsip dan target di bawah kunci eksklusif. Kedua koreksi RC3 pada BUG-001 tetap berlaku.
+
+## Kekuatan
+
+- `app/core/preference_store.blood:78` memakai kembali nama arsip dari inode dan waktu perubahan target. Penulis menyinkronkan direktori pemulihan lalu membandingkan kedua berkas dengan salinan awal. Jika salah satu berbeda atau operasi gagal, sesi beralih ke mode terlindung sebelum publikasi cadangan atau penggantian target.
+- Pembaca mengunci direktori sebelum membaca pasangan target dan penanda. Penulis memeriksa kembali ketiadaan penanda ketika mengulang sinkronisasi akhir. Uji konflik mencakup target yang kembali identik ketika proses lain masih menyimpan cadangan berbeda.
+
+## Cakupan pengujian
+
+- AC-09 dan AC-20 tercakup oleh tiga pembukaan tanpa perubahan, penolakan tulis arsip, ketidakcocokan byte arsip, pemakaian ulang satu salinan, dua kegagalan SyncDir dengan peluncuran ulang, uji finalisasi serta pesan saat bilah tersembunyi. Skrip membandingkan byte target dan arsip serta hash penanda selama pemulihan.
+- AC-03 dan AC-25 mencakup pemulihan pilihan di Beranda, pemisahan R dan U, serta jalur sementara yang melewati pembacaan dan penulisan preferensi. Bukti native terdahulu tercatat pada laporan pengembangan dan pengujian. Geometri dan pilihan saat keluar mengikuti S10.
+- Saya meninjau kode dan skenario uji secara statis. `git diff --check` di luar Graphify keluar 0. Leader melaporkan `sh app/check.sh` dan `sh app/tests/preferences.sh` lulus pada revisi ini. Tester memverifikasi ulang secara terpisah.

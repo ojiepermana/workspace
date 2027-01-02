@@ -1,7 +1,7 @@
 # 0009. Preferensi lokal dan perlindungan berkas
 
 **Date**: 2026-12-31  
-**Status**: Proposed
+**Status**: Accepted
 
 ## Summary
 

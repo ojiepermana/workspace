@@ -19,7 +19,7 @@ Satu jendela luring bagi pengguna macOS Apple Silicon. Rilis memulai dengan daft
 | 6 | [Token visual dan kontrol dasar](shell.md#s06) | Foundation · 04 | done |
 | 7 | [Beranda kosong dan Tambah Aplikasi](shell.md#s07) | Slice 1 · 04 | done |
 | 8 | [Navigasi, menu dan fokus](shell.md#s08) | Slice 2 · 05 | done |
-| 9 | [Preferensi lokal dan perlindungan berkas](preferences.md#s09) | Slice 3 · 06 | in-progress |
+| 9 | [Preferensi lokal dan perlindungan berkas](preferences.md#s09) | Slice 3 · 06 | done |
 | 10 | [Pemulihan jendela dan keluar aman](preferences.md#s10) | Slice 4 · 06 | in-progress |
 | 11 | [Snapshot AppSource dan MiniDock dinamis](integration.md#s11) | Slice 5 · 07 | in-progress |
 | 12 | [Sesi generik dan bukti AC-11](integration.md#s12) | Slice 6 · 08 | in-progress |
@@ -33,7 +33,7 @@ Satu jendela luring bagi pengguna macOS Apple Silicon. Rilis memulai dengan daft
 
 - [Fondasi teknis dan kontrak](foundation.md) · 4 done
 - [Jendela dan alur shell](shell.md) · 4 in-progress
-- [Preferensi dan pemulihan](preferences.md) · 2 in-progress
+- [Preferensi dan pemulihan](preferences.md) · 1 done, 1 in-progress
 - [Integrasi internal](integration.md) · 3 in-progress
 - [Ketahanan dan penerimaan](quality.md) · 4 in-progress
 

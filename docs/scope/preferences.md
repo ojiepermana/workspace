@@ -6,7 +6,7 @@
 
 <a id="s09"></a>
 
-### 9. Preferensi lokal dan perlindungan berkas · in-progress
+### 9. Preferensi lokal dan perlindungan berkas · done
 
 Simpan pilihan bilah status secara atomik dan sediakan pemulihan lokal. Jangan simpan panel, daftar atau sesi.
 
@@ -21,7 +21,7 @@ SH-09, SH-19 · AC-03, AC-09, AC-20, AC-25
    - [x] Commit dan perlindungan backup saat retry lintas proses (AC-03, AC-09, AC-20)
    - [x] Peluncuran default sementara (AC-09, AC-25)
 - [x] Verify it: `/check verify Preferensi lokal dan perlindungan berkas`
-- [ ] Test it: `/test Preferensi lokal dan perlindungan berkas`
+- [x] Test it: `/test Preferensi lokal dan perlindungan berkas`
 
 Spec [0009](../specs/0009-local-preferences/index.md)
 
