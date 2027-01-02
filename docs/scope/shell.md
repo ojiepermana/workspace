@@ -70,21 +70,21 @@ Spec [0007](../specs/0007-empty-home.md)
 
 <a id="s08"></a>
 
-### 8. Navigasi, menu dan fokus · in-progress
+### 8. Navigasi, menu dan fokus · done
 
 Lengkapi panel Pengaturan, menu lokal, prioritas input dan fokus. Perubahan bilah status berlaku langsung dalam sesi.
 
-**Done when:** Satu panel dapat diganti dan ditutup sekali. Menu dan pintasan menjalankan aksi yang sama. Kontrol tersembunyi tidak menerima input. Aktivasi yang berasal dari pendaftaran lama tidak dapat membuka kembali ID yang sama. Di G05, uji implementasi menu, routing kelima kelompok, Edit dan pintasan per aksi dengan event terkendali serta regresi host lokal yang tersedia. Pemasangan host terintegrasi V5 dan koreksi pin menjadi syarat S16 G00b.
+**Done when:** Satu panel dapat diganti dan ditutup sekali. Menu dan pintasan menjalankan aksi yang sama. Kontrol tersembunyi tidak menerima input. Aktivasi yang berasal dari pendaftaran lama tidak dapat membuka kembali ID yang sama. Di G05, uji implementasi menu, routing kelima kelompok, Edit dan pintasan per aksi dengan event terkendali serta regresi host lokal yang tersedia. Pemasangan host terintegrasi V5 dan koreksi pin menjadi syarat S16 G00b. [G05](../../plan/development-waves/S08/final-report.md)
 
 S08 · PRD §4.1, 4.2, 4.3, 4.4, 5.4, 7.1 · Wajib S07  
 SH-01, SH-05, SH-06, SH-10, SH-15, SH-16, SH-18 · AC-02, AC-03, AC-05, AC-07, AC-13, AC-17, AC-19, AC-22, AC-26, AC-28
 
 - [x] Design it (spec): `/architect Navigasi, menu dan fokus`
-- [ ] Build it: `/develop Navigasi, menu dan fokus`
-   - [ ] Panel, asal tunggal dan penolakan klik usang (AC-02, AC-03, AC-05, AC-07, AC-13, AC-17, AC-28)
-   - [ ] Menu native serta perute input (AC-02, AC-17, AC-19, AC-22, AC-26, AC-28)
-- [ ] Verify it: `/check verify Navigasi, menu dan fokus`
-- [ ] Test it: `/test Navigasi, menu dan fokus`
+- [x] Build it: `/develop Navigasi, menu dan fokus`
+   - [x] Panel, asal tunggal dan penolakan klik usang (AC-02, AC-03, AC-05, AC-07, AC-13, AC-17, AC-28)
+   - [x] Menu native serta perute input (AC-02, AC-17, AC-19, AC-22, AC-26, AC-28)
+- [x] Verify it: `/check verify Navigasi, menu dan fokus`
+- [x] Test it: `/test Navigasi, menu dan fokus`
 
 Spec [0008](../specs/0008-navigation-input/index.md)
 

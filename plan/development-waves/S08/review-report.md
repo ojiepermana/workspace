@@ -1,3 +1,29 @@
+# Review, main, 2027-01-02 · S08-review02
+
+**Reviewed by**: gpt-6.2-sol (penulis gpt-6.3-astra, identitas menurut verifikasi host oleh Leader)
+**Scope**: 17 berkas, main terhadap basis main `923987ef0c3685f14abedcbe82d1d64febdba6b5`
+**Verdict**: Approve
+
+HEAD `e976bc3fd59cf9489928a51f1331bac1548c78c3`, tree app `a61eb6bda2544004682eb7de83c1601f4281591d`.
+
+## Ringkasan
+
+[BUG-001](bugs/BUG-001.md) dari review01 selesai. Satu perintah Edit menghasilkan maksimal satu pengiriman ke field yang berfokus, termasuk ketika pemilik berubah saat pengiriman. Implementasi dan bukti lokal S08 memenuhi ruang lingkup G05. V5 masih gagal pada pin G00a dan wajib diselesaikan di S16 G00b.
+
+## Kekuatan
+
+- Sebelum perbaikan pada `56b311e9d5c1193ddd92311c13a8d381be9543e0`, `app/core/commands.blood:131` memberi sifat Copy pada CommandTarget. Baris 163–164 mengonsumsi event saat dispatch, tetapi baris 195–202 hanya membaca hasil. Pemanggil dapat memanggil edit_input dua kali dengan pemilik yang sama. Uji lama di `app/tests/edit_tests.blood:75` bahkan memakai kembali target setelah percobaan pada ID lain.
+- Kini `app/core/commands.blood:131–132` menghapus Copy. Baris 162–178 mengonsumsi event lalu memeriksa jendela, urutan pilihan serta izin dan pemilik saat penerbitan dan saat dispatch. Baris 196–203 mengganti target dengan Rejected **sebelum** memeriksa fokus. Pemilik sah menerima satu input. Salah fokus menghabiskan target, termasuk bila fokus kembali sebelum percobaan kedua.
+- Roda gigi dan Cmd+, memakai Navigator yang sama dengan menu. Pemicu pertama bertahan saat panel berganti. Binding panel dan generasi ikon mencegah aksi lama mencapai tujuan pengganti. Pemulihan fokus menunggu kontrol baru tampil dan berhenti setelah fokus sesuai, sehingga Tab berikutnya tetap berfungsi.
+
+## Cakupan pengujian
+
+Saya meninjau diff dan isi berkas secara statis terhadap aturan proyek, PRD §3, §4.1–4.4, §5.4, §7.1, spesifikasi 0008 dan G05. Pemeriksaan baca saja mencakup `git diff --check` di luar graf dan lima artefak Graphify. Seluruh 114 hash sumber dalam manifes cocok. JSON dan HTML memuat 928 ID simpul yang sama dan 3.764 sisi yang cocok pada graf tak berarah. Seluruh ujung sisi, referensi 21 hyperedge dan label 25 komunitas valid.
+
+- **AC-19, BUG-001.** `app/tests/edit_tests.blood:72–93` mencoba dispatch ulang lalu memakai hasil yang sama dua kali pada TextField melalui menu dan keyboard. Tempel harus menghasilkan tepat satu perubahan dan nilai `"b "`. Baris 108–117 menguji fokus keliru lalu kembali ke pemilik. Kedua percobaan harus kosong. [Catatan reproduksi](bugs/BUG-001.md) mencatat teks ganda dan hitungan 7 alih-alih 6 sebelum perbaikan. [Laporan pengembangan](development-report.md) mencatat 71/71 per profil dan empat peluncuran smoke setelah perbaikan. Hasil eksekusi berasal dari tim pengembangan.
+- **Navigasi dan fokus.** Tes Navigator dan sesi mencakup tujuh transisi §4.4 secara terkendali. Runner menguji kedua pemicu Tambah Aplikasi, penggantian panel, Cmd+, berulang, sakelar, Esc, Kembali, putaran Tab dua arah dan hilangnya node AX tersembunyi. RC2 menahan klik dan keyboard secara terpisah lalu menguji pendaftaran baru di atas B dan panel. Catatan AX native R dan U menunjukkan sakelar berfokus, status langsung tersembunyi dan fokus kembali ke roda gigi.
+- **Menu dan batas host.** Fixture menguji lima kelompok, 14 aksi, 11 pintasan, Edit pada TextField, modal, pemilik berubah dan target host. Saya memeriksa `ui/menu.blood:405–450` dan `ui/mac/shell_mac.m:2249–2298` pada pin G00a. Codec menyediakan snapshot dan pengambilan payload. Host memasang empat kelompok tetap. `app/core/window.blood:196–198` menyegarkan snapshot lokal. `app/core/home.blood:101–102` memasang Cmd+W dan Cmd+,. [S16 T5](../../../docs/specs/0001-technical-feasibility/verify.md#g00b) harus membuktikan pemasangan lima menu Indonesia, pembaruan enabled dan checked, satu pengiriman lintas menu dan keyboard fisik, Edit dengan papan klip sistem serta VoiceOver pada produk terintegrasi.
+
 # Review, main, 2027-01-02 · S08-review01
 
 **Reviewed by**: gpt-6.2-sol (penulis gpt-6.3-astra, identitas menurut verifikasi host oleh Leader)

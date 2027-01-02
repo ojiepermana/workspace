@@ -1,7 +1,7 @@
 # 0008. Navigasi, menu dan fokus
 
 **Date**: 2026-12-31  
-**Status**: Proposed
+**Status**: Accepted
 
 ## Summary
 

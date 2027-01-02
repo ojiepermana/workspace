@@ -6,14 +6,14 @@
 
 | Indikator | Posisi terakhir |
 |---|---|
-| Planning | 17 desain dikonfirmasi. Spesifikasi 0001 sampai 0007 Accepted dan 10 sisanya Proposed |
-| Current phase | Tahap 04 di Gelombang 03 |
-| Current scope | [S07 lulus G04b](development-waves/S07/final-report.md) di Gelombang 03 |
-| Next recommended scope | S08 melanjutkan navigasi, menu, input dan fokus |
-| Completed scope | 7 dari 17 |
-| Remaining scope | 10, S08 sampai S17 |
+| Planning | 17 desain dikonfirmasi. Spesifikasi 0001 sampai 0008 Accepted dan 9 sisanya Proposed |
+| Current phase | Tahap 05 di Gelombang 03 |
+| Current scope | [S08 lulus G05](development-waves/S08/final-report.md) di Gelombang 03 |
+| Next recommended scope | Parent memeriksa rentang commit lokal Gelombang 03 |
+| Completed scope | 8 dari 17 |
+| Remaining scope | 9, S09 sampai S17 |
 | Blocked scope | V5 gagal di probe. G00b pada S16 menahan G09c dan S17 |
-| Overall development progress | **41,18%** · 7 dari 17 scope selesai. G00b tetap pada S16 |
+| Overall development progress | **47,06%** · 8 dari 17 scope selesai. G00b tetap pada S16 |
 | Proyeksi | Realistic bersyarat 564 jam aktif dan 24 jam cadangan, 98 hari kerja. Waktu tunggu perangkat dan perbaikan host di luar estimasi |
 
 ## Tracking
@@ -29,7 +29,7 @@ Planning Status mengikuti status scope dan spec. Kotak desain menunjukkan keputu
 | 05 | [S05](../docs/scope/shell.md#s05) | Siklus jendela tunggal | [0005](../docs/specs/0005-window-lifecycle.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-01 | [G03](development-waves/S05/final-report.md) · [review](development-waves/S05/review-report.md) · [uji](development-waves/S05/test-report.md). AC-01, AC-03, AC-19 sampai AC-22 pada kontrak jendela dan RC1, 53/53 per profil |
 | 06 | [S06](../docs/scope/shell.md#s06) | Token visual dan kontrol dasar | [0006](../docs/specs/0006-visual-controls.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-01 | [G04a](development-waves/S06/final-report.md) · [review](development-waves/S06/review-report.md) · [uji](development-waves/S06/test-report.md). AC-02, AC-08, AC-26 dan AC-28 pada kontrol, dua tema, dua skala, dua ukuran dan 58/58 per profil |
 | 07 | [S07](../docs/scope/shell.md#s07) | Beranda kosong dan Tambah Aplikasi | [0007](../docs/specs/0007-empty-home.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-02 | [G04b](development-waves/S07/final-report.md) · [review](development-waves/S07/review-report.md) · [uji](development-waves/S07/test-report.md). AC-01 dan AC-02, 8/8 jejak RC5 terkalibrasi tanpa upaya jaringan, 63/63 per profil |
-| 08 | [S08](../docs/scope/shell.md#s08) | Navigasi, menu dan fokus | [0008](../docs/specs/0008-navigation-input/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G05 · shell dapat dioperasikan · RC2 |
+| 08 | [S08](../docs/scope/shell.md#s08) | Navigasi, menu dan fokus | [0008](../docs/specs/0008-navigation-input/index.md) | done · Accepted | Selesai | Selesai | Lulus | Lulus | 100% | ∅ | 2027-01-02 | [G05](development-waves/S08/final-report.md) · [review](development-waves/S08/review-report.md) · [uji](development-waves/S08/test-report.md). AC-17, AC-19 dan RC2, lima menu pada adapter, regresi native Pengaturan R/U dan 71/71 per profil. V5 tetap gagal pada pin |
 | 09 | [S09](../docs/scope/preferences.md#s09) | Preferensi lokal dan perlindungan berkas | [0009](../docs/specs/0009-local-preferences/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G06a · data lama terlindung · RC3 |
 | 10 | [S10](../docs/scope/preferences.md#s10) | Pemulihan jendela dan keluar aman | [0010](../docs/specs/0010-window-restoration.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G06b · pemulihan dua peluncuran · RC1 |
 | 11 | [S11](../docs/scope/integration.md#s11) | Snapshot AppSource dan MiniDock dinamis | [0011](../docs/specs/0011-app-source-snapshots/index.md) | in-progress · Proposed | Belum dimulai | Belum dimulai | Belum diuji | Belum diuji | 0% | Tidak ada | 2026-12-31 | G07 · daftar dinamis tepercaya · RC4 |
@@ -65,11 +65,11 @@ Keputusan pengguna DEV07 menyetujui build-first. G00a di S01 membuka S02 setelah
 
 | ID | Pemilik dan tenggat | Kondisi, rekomendasi dan bukti penutup |
 |---|---|---|
-| O01 | S16 · Gelombang 06 | [G00b](../docs/specs/0001-technical-feasibility/verify.md#g00b). V2 input tersembunyi dan sleep/wake parsial. V4 dua layar terhalang. V5 menu gagal. V6 keyboard parsial, VoiceOver, tema dan gerak belum lengkap. Ulangi V1 dan V3 dalam R dan U, putuskan API serta minimum macOS sebelum G09c |
+| O01 | S16 · Gelombang 06 | [G00b](../docs/specs/0001-technical-feasibility/verify.md#g00b). V2 input tersembunyi dan sleep/wake parsial. V4 dua layar terhalang. V5 menu gagal pada pin G00a, [lima deklarasi diuji lokal](development-waves/S08/final-report.md). V6 keyboard parsial, VoiceOver, tema dan gerak belum lengkap. Ulangi V1 dan V3 dalam R dan U, putuskan API serta minimum macOS sebelum G09c |
 | O02 | Pemilik produk · disetujui | O02 sudah diputuskan. R `io.github.ojiepermana.workspace` dan U `io.github.ojiepermana.workspace.test`. S02 memeriksa keunikan, metadata dan isolasi profil terhadap PoC dan satu sama lain. |
 | O03 | Pengembang · S06, S09 dan S10 | Kalibrasi token, format preferensi, publikasi eksklusif backup, AtomicFile dan finalisasi SyncDir, argumen default sementara dan interval penggabungan perubahan. Gunakan hasil Retina, hash dan jejak commit |
 | O04 | Pengembang · S11 dan S15 | Tinjau aturan descriptor ambigu, timeout usulan 5 detik dan batas log usulan 5 MB serta 7 hari dengan data terkendali |
-| O05 | Pengembang dan pemilik rilis · S07, S16 dan S17 | Buktikan atribusi jaringan per PID R dan U di S07. Kalibrasikan waktu, frame dan input sebelum G09c dan ulangi semua kontrol di G10. Nilai dampak penyimpangan §8.2 satu per satu |
+| O05 | Pengembang dan pemilik rilis · S07, S16 dan S17 | [Atribusi per PID R dan U](development-waves/S07/network-traces.md) lulus untuk delapan perjalanan S07. Kalibrasikan waktu, frame dan input sebelum G09c dan ulangi semua kontrol di G10. Nilai dampak penyimpangan §8.2 satu per satu |
 | K01 | Referensi · selama perencanaan | PRD asli ada sebagai `plan/workpaces.md` berformat RTF. Untuk membaca dari root gunakan `textutil -format rtf -convert txt -stdout plan/workpaces.md`. Jangan buat salinan atau ubah sumber |
 | K02 | Referensi · ketika tersedia | Folder BloodMiniApps dan dua PNG belum ditemukan. Pemilik menyetujui PRD §3 serta §5 dan [API lokal](../docs/specs/0001-technical-feasibility/rationale.md) sebagai dasar. Bukti PoC tidak langsung. Periksa kelak jika tersedia |
 
@@ -125,6 +125,7 @@ P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/s
 | DEV12 · 2027-01-01 | [G03 S05](development-waves/S05/final-report.md) · AC-01, AC-03, AC-19 sampai AC-22 pada kontrak jendela dan RC1, 53/53 per profil | G00b di S16 | Blood UI 0.0.23 sesuai G00a | [Review dan batas](development-waves/S05/review-report.md) | S06 melanjutkan token visual dan kontrol | sh app/check.sh |
 | DEV13 · 2027-01-01 | [G04a S06](development-waves/S06/final-report.md) · AC-02, AC-08, AC-26 dan AC-28 pada kontrol, dua tema, dua skala, dua ukuran dan 58/58 per profil | G00b di S16 | Blood UI 0.0.23 sesuai G00a | [Review dan batas](development-waves/S06/review-report.md) | S07 melanjutkan Beranda kosong dan delapan jejak AC-02 | sh app/check.sh |
 | DEV14 · 2027-01-02 | [G04b S07](development-waves/S07/final-report.md) · AC-01 dan AC-02, 8/8 jejak RC5 terkalibrasi tanpa upaya jaringan, 63/63 per profil | G00b di S16 | Blood UI 0.0.23 sesuai G00a | [Review dan batas](development-waves/S07/review-report.md) | S08 melanjutkan navigasi, menu, input dan fokus | sh app/check.sh |
+| DEV15 · 2027-01-02 | [G05 S08](development-waves/S08/final-report.md) · AC-17, AC-19 dan RC2, lima menu pada adapter, regresi native Pengaturan R/U dan 71/71 per profil. V5 tetap gagal pada pin | G00b di S16 | Blood UI 0.0.23 sesuai G00a | [Review dan batas](development-waves/S08/review-report.md) | Parent memeriksa rentang commit lokal Gelombang 03 | sh app/check.sh |
 
 ### Format catatan sesi berikut
 
@@ -138,7 +139,7 @@ P01 mencatat 17 spesifikasi Proposed. Saat validasi P02, status [0001](../docs/s
 
 ## Resume point
 
-[G04b](development-waves/S07/final-report.md) · AC-01 dan AC-02, 8/8 jejak RC5 terkalibrasi tanpa upaya jaringan, 63/63 per profil. S08 melanjutkan navigasi, menu, input dan fokus.
+[G05](development-waves/S08/final-report.md) · AC-17, AC-19 dan RC2, lima menu pada adapter, regresi native Pengaturan R/U dan 71/71 per profil. V5 tetap gagal pada pin. Parent memeriksa rentang commit lokal Gelombang 03.
 
 ```text
 sh app/check.sh
