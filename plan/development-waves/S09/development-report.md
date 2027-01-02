@@ -27,3 +27,7 @@ Pemeriksaan awal menolak nama helper choose yang sudah ada (1). Nama diganti. Pr
 Pengamat sementara di dalam proses membaca AX pada 760 × 480 pt. Satu percobaan kehilangan fokus dan dihentikan. Pengulangan `sh native` pada HOME baru dengan jaringan ditolak keluar 0. R 60839 dan U 62361 menyembunyikan bilah. U dengan WORKSPACE_FAIL_SAVE=replace menampilkan Perubahan belum tersimpan 440 × 16 pt dan Coba Lagi 216 × 44 pt. AX menekan tombol dan pesan hilang. R 61530 dan U 62772 membuka Beranda tanpa bilah. R 62103 dan U 62976 menampilkan default sementara, perubahan saat keluar tetap menjaga hash. Keenam proses mencatat nol upaya jaringan terukur.
 
 Batas injeksi berada di tahap operasi disk. Uji ini tidak memutus daya perangkat. V5 masih gagal pada pin. S10 memeriksa geometri dan pilihan saat keluar. S16 mengulang matriks fisik G00b. Jika regresi muncul, hentikan integrasi, pertahankan target, arsip dan penanda, lalu ulangi pada salinan profil uji dan bandingkan dengan G05.
+
+## Perbaikan setelah review
+
+[BUG-001](bugs/BUG-001.md) mencakup dua temuan Major. Lock sekarang memakai direktori profil. Penulis dan pembaca memeriksa pasangan target dan penanda pada bagian yang terlindung. Uji contention dan conflict masuk skrip lintas proses. Pada revisi awal, probe release terpisah 1.000 load berkas valid dari cache memakan 11.349.584 dan 11.500.708 ns, sekitar 11,4 µs per load. Ini pengukuran fungsi sebelum koreksi lock, bukan waktu startup produk.

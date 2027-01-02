@@ -10,8 +10,39 @@ cp core/*.blood package.blood package.lock "$work/src/"
 cat > "$work/src/main.blood" <<'BLOOD'
 namespace workspace
 
+// RC3. Dua deskriptor independen memakai inode direktori yang sama.
+priv fn contention(profile: Profile, mut p: Preferences) -> u8 needs { std.sys.Fs } fails { std.sys.IoError } {
+    let owner = std.sys.Fs.open(profile.root, .Read)?
+    defer std.sys.Fs.close(move owner)?
+    std.sys.Fs.lock(owner, .ExclusiveNonBlocking)?
+    if load_preferences(profile, false).mode != .Protected { return 20 }
+    if load_preferences(profile, true).mode != .Temporary { return 21 }
+    std.sys.Fs.lock(owner, .SharedNonBlocking)?
+    p.change(Document { showStatusBar: false, ..p.active })
+    if save_preferences(mut p, profile) || !p.dirty { return 22 }
+    std.sys.Fs.lock(owner, .Unlock)?
+    if !save_preferences(mut p, profile) { return 23 }
+    0
+}
+
 priv fn scenario(profile: Profile, action: str) -> u8 needs { std.sys.Fs, std.sys.Env } {
     let p = load_preferences(profile, temporary_defaults())
+    if action == "contention" {
+        return try { contention(profile, mut p)? } catch { _ => 24 }
+    }
+    if action == "conflict" {
+        let b = Document { showStatusBar: false, ..defaults() }
+        p.change(b)
+        if save_preferences(mut p, profile, .FinalSync) || p.step != .FinalSync { return 25 }
+        let other = load_preferences(profile, false)
+        other.change(defaults())
+        if !save_preferences(mut other, profile) { return 26 }
+        other.change(b)
+        if save_preferences(mut other, profile, .SyncDir) || other.step != .SyncDir { return 27 }
+        if save_preferences(mut p, profile) || !p.dirty || p.notice() != SAVE_ERROR { return 28 }
+        if p.active != b { return 29 }
+        return 0
+    }
     if action == "check-on" { return if p.active.showStatusBar && !p.dirty && p.mode == .Normal { 0 } else { 1 } }
     if action == "check-off" { return if !p.active.showStatusBar && !p.dirty && p.mode == .Normal { 0 } else { 2 } }
     if action == "recover" {
@@ -79,6 +110,16 @@ new_case() {
 }
 digest() { shasum -a 256 "$1" | cut -d' ' -f1; }
 printf ' { "showStatusBar":true, "schemaVersion":1 }\n' > "$work/A"
+new_case
+run_case contention
+run_case check-off
+new_case
+run_case conflict
+run_case recover
+before=$(digest "$marker")
+run_case recover
+test "$before" = "$(digest "$marker")"
+echo "RC3 interleaving backup=$before"
 for fault in backup replace double sync remove final newer; do
     new_case
     cp "$work/A" "$target"

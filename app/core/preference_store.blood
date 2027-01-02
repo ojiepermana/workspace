@@ -35,6 +35,9 @@ priv fn publish_once(path: str, data: Vec<u8>) -> bool needs { std.sys.Fs } fail
 }
 
 priv fn load_disk(profile: Profile) -> Preferences needs { std.sys.Fs } fails { std.sys.IoError } {
+    let lock = std.sys.Fs.open(profile.root, .Read)?
+    defer std.sys.Fs.close(move lock)?
+    std.sys.Fs.lock(lock, .SharedNonBlocking)?
     let protected = Preferences { mode: .Protected }
     let p = Preferences { disk: snapshot(profile.preferences)? }
     let corrupt = false
@@ -109,8 +112,7 @@ priv fn replace_target(path: str, data: Vec<u8>, stop: SaveStep) -> bool needs {
 priv fn commit_preferences(mut p: Preferences, profile: Profile, stop: SaveStep) -> bool needs { std.sys.Fs } fails { std.sys.IoError } {
     let path = marker(profile)
     // Satu penulis. Proses lain yang sudah mengubah target mengharuskan muat ulang.
-    let lock_path = std.path.OsPath.from_str(std.path.join(profile.root, "preferences.lock"))
-    let lock = std.sys.Fs.open_mode_os(lock_path, .ReadWriteCreateNoFollow, 384u32)?
+    let lock = std.sys.Fs.open(profile.root, .Read)?
     defer std.sys.Fs.close(move lock)?
     std.sys.Fs.lock(lock, .ExclusiveNonBlocking)?
     while p.dirty {
@@ -136,7 +138,7 @@ priv fn commit_preferences(mut p: Preferences, profile: Profile, stop: SaveStep)
             std.sys.Fs.remove(path)?
             p.step = .FinalSync
         }
-        if stop == .FinalSync { return false }
+        if stop == .FinalSync || snapshot(path)? != .None { return false }
         sync_directory(profile.root)?
         p.confirmed = p.written
         p.backup = bytes_of(std.json.encode(p.confirmed))

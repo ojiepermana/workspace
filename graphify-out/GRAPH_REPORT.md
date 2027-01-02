@@ -1,12 +1,12 @@
 # Graph Report - workspace  (2027-01-02)
 
 ## Corpus Check
-- 5 files · ~117,527 words
+- 4 files · ~118,596 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 996 nodes · 3807 edges · 44 communities (24 shown, 20 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 241 edges (avg confidence: 0.94)
+- 1007 nodes · 3846 edges · 43 communities (23 shown, 20 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 248 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
@@ -16,23 +16,22 @@
 - Siklus jendela tunggal
 - Kontrol Blood UI
 - Aturan Blood Workspace Shell · Commit lokal dengan Graphify
-- Keterlacakan persyaratan Blo · 28 skenario penerimaan
 - G00b · V1–V6 pada produk, ke · 0016. Stabilitas sesi dan ak
 - Alasan 0008. Navigasi, menu  · Satu Navigator dan satu peru
-- Jejak RC5 Beranda
+- Aturan Blood Workspace Shell · Commit lokal dengan Graphify
 - Keterlacakan persyaratan Blo · 28 skenario penerimaan
-- Aturan Blood Workspace Shell · Commit lokal dengan Graphify
 - Jejak RC5 Beranda
-- Jejak RC5 Beranda
-- Aturan Blood Workspace Shell · Commit lokal dengan Graphify
-- Siklus jendela tunggal
 - Alasan 0008. Navigasi, menu  · Satu Navigator dan satu peru
 - Siklus jendela tunggal
+- Jejak RC5 Beranda
+- Keterlacakan persyaratan Blo · 28 skenario penerimaan
+- Jejak RC5 Beranda
 - Kelulusan probe G00a dan serah terima S01
 - Aturan Blood Workspace Shell · Commit lokal dengan Graphify
-- Aturan Blood Workspace Shell · Commit lokal dengan Graphify
 - Siklus jendela tunggal
+- Aturan Blood Workspace Shell · Commit lokal dengan Graphify
 - Skrip pengujian tanpa layar
+- Siklus jendela tunggal
 - Siklus jendela tunggal
 - Skrip build
 - Kontrol Blood UI
@@ -101,21 +100,22 @@
 - **S06 · Verifikasi terpadu T1, T2 dan T3** — plan_development_waves_s06_development_report_t1, plan_development_waves_s06_development_report_t2, plan_development_waves_s06_development_report_t3 [EXTRACTED 1.00]
 - **R dan U · fokus sakelar, kembali ke roda gigi dan pembukaan ulang lewat Cmd+,** — plan_development_waves_s08_development_report_pengaturan_r, plan_development_waves_s08_development_report_pengaturan_u, plan_development_waves_s08_development_report_fokus_ax [EXTRACTED 1.00]
 - **Urutan lokal Gelombang 03 dari G03 hingga G05** — plan_development_waves_s05_final_report_document, plan_development_waves_s06_final_report_document, plan_development_waves_s07_final_report_document, plan_development_waves_s08_final_report_document [EXTRACTED 1.00]
+- **Verifikasi RC3 dengan interleaving dua proses** — plan_development_waves_s09_bugs_bug_001_shared_lock, plan_development_waves_s09_bugs_bug_001_finalsync, plan_development_waves_s09_bugs_bug_001_probe [EXTRACTED 1.00]
 - **Profil kinerja rilis** — docs_specs_0017_release_validation_verify_startup_r, docs_specs_0017_release_validation_verify_cpu_idle_r, docs_specs_0017_release_validation_verify_memori_idle_r [EXTRACTED 1.00]
 - **Batas atas waktu respons max(tVisible, tAccepted) − t0** — docs_specs_0017_release_validation_verify_t0, docs_specs_0017_release_validation_verify_tvisible, docs_specs_0017_release_validation_verify_taccepted [EXTRACTED 1.00]
 - **Identitas fokus kontrol sesi dan ikon** — docs_specs_0004_shell_domain_contracts_index_sessionid, docs_specs_0004_shell_domain_contracts_index_focuskey, docs_specs_0004_shell_domain_contracts_index_appid, docs_specs_0004_shell_domain_contracts_index_generation [EXTRACTED 1.00]
 - **Regresi BUG-003 · Klik Kembali dari panel lama menutup panel pengganti** — plan_development_waves_s04_bugs_bug_003_document, app_tests_sessions_tests_ac_17_ac_19_back_and_panel_focus_belong_to_one_presentation_even_across_a_reopen, app_tests_sessions_tests_ac_07_ac_17_ac_19_local_settings_actions_survive_loss_of_the_origin_but_require_the_visible_panel, app_core_navigation_shell_owns_panel [INFERRED 0.95]
 - **Regresi BUG-005 · Kehilangan tujuan aktif menimpa fokus rel** — plan_development_waves_s04_bugs_bug_005_document, app_tests_sessions_tests_ac_06_ac_07_ac_18_removal_of_the_active_app_preserves_dock_focus_or_its_old_neighbor, app_tests_sessions_tests_ac_07_ac_18_loss_of_content_uses_home_fallback_while_the_empty_dock_keeps_its_own_focus, app_core_navigation_shell_reconcile [INFERRED 0.95]
 
-## Communities (44 total, 20 thin omitted)
+## Communities (43 total, 20 thin omitted)
 
 ### Community 0 - "Profil dan bootstrap native"
 Cohesion: 0.06
-Nodes (171): activate_icon, Activation, IconEvent, READY_DETAIL, Destination, Entry, FocusKey, HomeState (+163 more)
+Nodes (173): activate_icon, Activation, IconEvent, READY_DETAIL, Destination, Entry, FocusKey, HomeState (+165 more)
 
 ### Community 1 - "Bukti kelayakan S01 dan RC1"
-Cohesion: 0.06
-Nodes (123): Catatan bukti per tindakan dan versi, S01 · Satu sesi validasi native, Dua jalur peluncuran untuk observasi dan RC1 ketat, Penutupan host · Input aman saat tersembunyi dan siklus daya alami, Pemeriksaan awal satu probe S01, Serah terima bukti per PID dan konfigurasi, Titik henti S16 · Bukti kurang menahan G00b, G09c dan S17, S16 T5 V2 · Jendela dan konteks (+115 more)
+Cohesion: 0.05
+Nodes (135): S01 Kelayakan teknis Blood Native UI, Catatan bukti per tindakan dan versi, S01 · Satu sesi validasi native, Dua jalur peluncuran untuk observasi dan RC1 ketat, Penutupan host · Input aman saat tersembunyi dan siklus daya alami, Pemeriksaan awal satu probe S01, Serah terima bukti per PID dan konfigurasi, Titik henti S16 · Bukti kurang menahan G00b, G09c dan S17 (+127 more)
 
 ### Community 2 - "Pengujian profil aplikasi"
 Cohesion: 0.05
@@ -123,107 +123,103 @@ Nodes (105): Bundle Workspace, Konvensi Blood dan urutan check, test, build, Pem
 
 ### Community 3 - "Siklus jendela tunggal"
 Cohesion: 0.09
-Nodes (81): build.sh script, EMPTY_DETAIL, home_target, navigate_home, read_local, ExitSource, FrameMode, Lifecycle (+73 more)
+Nodes (84): build.sh script, ADD_DETAIL, EMPTY_DETAIL, SM, STATUS_H, home_target, navigate_home, read_local (+76 more)
 
 ### Community 4 - "Kontrol Blood UI"
 Cohesion: 0.06
-Nodes (68): Appearance, Appearance.colors, Appearance.motion, button_style, count_label, effective_min, ICON, initial (+60 more)
+Nodes (67): Appearance, Appearance.colors, Appearance.motion, button_style, count_label, effective_min, ICON, initial (+59 more)
 
 ### Community 5 - "Aturan Blood Workspace Shell · Commit lokal dengan Graphify"
 Cohesion: 0.07
-Nodes (44): commit_preferences, ensure_backup, load_disk, load_preferences, marker, publish_once, replace_target, save_preferences (+36 more)
+Nodes (56): commit_preferences, ensure_backup, load_disk, load_preferences, marker, publish_once, replace_target, save_preferences (+48 more)
 
-### Community 6 - "Keterlacakan persyaratan Blo · 28 skenario penerimaan"
-Cohesion: 0.11
-Nodes (41): Integrasi internal, S11 Snapshot AppSource dan MiniDock dinamis, S12 Sesi generik dan bukti AC-11, S13 Komposisi tampilan kontekstual, S14 Pemulihan sumber dan sesi, S15 Diagnostik lokal dan kegagalan simpan, SourceState, 0011. Snapshot AppSource dan MiniDock dinamis (+33 more)
-
-### Community 7 - "G00b · V1–V6 pada produk, ke · 0016. Stabilitas sesi dan ak"
-Cohesion: 0.12
-Nodes (38): Ketahanan dan penerimaan, S16 Stabilitas sesi dan aksesibilitas, S17 Validasi rilis mandiri, G00b · Matriks host terintegrasi S16, AC-28 Pemulihan slot kontekstual, AC-23 Stabilitas dua sesi, AC-24 Pelepasan seluruh sesi, AC-26 Aksesibilitas (+30 more)
-
-### Community 8 - "Alasan 0008. Navigasi, menu  · Satu Navigator dan satu peru"
-Cohesion: 0.14
-Nodes (37): Fondasi teknis dan kontrak, S04 Kontrak domain dan kepemilikan state · done, Delapan scope selesai, Jendela dan alur shell, S05 · Siklus jendela tunggal · done, S06 · Token visual dan kontrol dasar · done, S07 Beranda kosong dan Tambah Aplikasi, S08 · Navigasi, menu dan fokus · done (+29 more)
-
-### Community 9 - "Jejak RC5 Beranda"
-Cohesion: 0.12
-Nodes (33): ADD_DETAIL, Home → AddApps → Home, Delapan jejak Tambah Aplikasi, Isolasi bundle, RC5 · Observasi jaringan AC-02, BUG-001 · Pemeriksa bundle menolak kalimat wajib Beranda, Pengembangan S07 · Beranda kosong dan Tambah Aplikasi, Pemulihan fokus dua pemicu Tambah Aplikasi (+25 more)
-
-### Community 10 - "Keterlacakan persyaratan Blo · 28 skenario penerimaan"
+### Community 6 - "G00b · V1–V6 pada produk, ke · 0016. Stabilitas sesi dan ak"
 Cohesion: 0.09
-Nodes (30): 0002. Fondasi proyek dan bundle, Dua titik masuk yang memilih penyedia saat build, Alasan 0002. Fondasi proyek dan bundle, Dua titik masuk yang memilih penyedia saat build, Satu titik masuk dengan pemilihan sumber saat kompilasi, Snapshot kosong R, Satu Navigator dan satu perute input, Alasan 0008. Navigasi, menu dan fokus (+22 more)
+Nodes (43): Ketahanan dan penerimaan, S15 Diagnostik lokal dan kegagalan simpan, S16 Stabilitas sesi dan aksesibilitas, S17 Validasi rilis mandiri, Home → AddApps → Home, AC-23 Stabilitas dua sesi, AC-24 Pelepasan seluruh sesi, AC-26 Aksesibilitas (+35 more)
 
-### Community 11 - "Aturan Blood Workspace Shell · Commit lokal dengan Graphify"
-Cohesion: 0.14
-Nodes (26): S01 Kelayakan teknis Blood Native UI, S10 Pemulihan jendela dan keluar aman, 0001. Kelayakan teknis Blood Native UI, Runner dengan kebijakan eksplisit, Alasan 0001. Kelayakan teknis Blood Native UI, Loop langsung melalui ui.Window, Runner dengan kebijakan eksplisit, Verifikasi 0001 (+18 more)
+### Community 7 - "Alasan 0008. Navigasi, menu  · Satu Navigator dan satu peru"
+Cohesion: 0.10
+Nodes (35): Blood UI untuk seluruh tampilan native, Bloodlang, Aturan Blood Workspace Shell, File graph portabel dalam commit yang sama, Pembaruan Graphify sebelum commit, Komponen khusus dari primitif Blood UI, Scope: Blood Workspace Shell, Shell luring macOS Apple Silicon (+27 more)
 
-### Community 12 - "Jejak RC5 Beranda"
+### Community 8 - "Aturan Blood Workspace Shell · Commit lokal dengan Graphify"
+Cohesion: 0.13
+Nodes (35): Fondasi teknis dan kontrak, S10 Pemulihan jendela dan keluar aman, 0001. Kelayakan teknis Blood Native UI, Runner dengan kebijakan eksplisit, Alasan 0001. Kelayakan teknis Blood Native UI, Loop langsung melalui ui.Window, Runner dengan kebijakan eksplisit, Verifikasi 0001 (+27 more)
+
+### Community 9 - "Keterlacakan persyaratan Blo · 28 skenario penerimaan"
+Cohesion: 0.13
+Nodes (35): Integrasi internal, S11 Snapshot AppSource dan MiniDock dinamis, S12 Sesi generik dan bukti AC-11, S13 Komposisi tampilan kontekstual, S14 Pemulihan sumber dan sesi, 0011. Snapshot AppSource dan MiniDock dinamis, Keputusan satu respons, RC4 · Pemicu pembacaan dalam proses (+27 more)
+
+### Community 10 - "Jejak RC5 Beranda"
+Cohesion: 0.15
+Nodes (27): DEV14 · G04b lulus, 8/8 jejak RC5 dan 63/63 tes per profil, BUG-001 · Pemeriksa bundle menolak kalimat wajib Beranda, Pengembangan S07 · Beranda kosong dan Tambah Aplikasi, Pengulangan RC5 · cakupan lokal G04b, Validasi identitas, waktu, hash dan tiga sampel AX per PID, Serah terima S07 · Beranda kosong dan Tambah Aplikasi, G04b lulus · Beranda lokal dan delapan perjalanan tanpa upaya jaringan terukur, S07 · Jejak native RC5 untuk AC-02 (+19 more)
+
+### Community 11 - "Alasan 0008. Navigasi, menu  · Satu Navigator dan satu peru"
 Cohesion: 0.16
-Nodes (22): edit_input, DEV15 · G05 lulus lokal, V5 gagal pada pin G00a, Progres berdasarkan scope terverifikasi, BUG-001 · Satu hasil Edit dapat dikirim dua kali, Regresi Tempel · satu perubahan dan penolakan setelah fokus salah lalu pulih, Tempel ganda lewat menu dan keyboard serta penggunaan ulang setelah fokus pulih, CommandTarget tanpa Copy diganti Rejected sebelum validasi fokus, Perbaikan AC-19 setelah review01 · target Edit sekali pakai (+14 more)
+Nodes (25): Delapan scope selesai, Jendela dan alur shell, S05 · Siklus jendela tunggal · done, S06 · Token visual dan kontrol dasar · done, S07 Beranda kosong dan Tambah Aplikasi, S08 · Navigasi, menu dan fokus · done, V2 Identitas jendela, V5 Perutean menu (+17 more)
+
+### Community 12 - "Siklus jendela tunggal"
+Cohesion: 0.23
+Nodes (23): CommandEvent, CommandSource, dispatch_command, EditAccess, keyboard_event, menu_context, menu_event, MenuAdapter (+15 more)
 
 ### Community 13 - "Jejak RC5 Beranda"
+Cohesion: 0.13
+Nodes (20): AC-02 AC-03 AC-17 AC-26 AC-28 gear menu and Cmd comma preserve first focus and one Escape, Fokus asal panel, Pencabutan input tersembunyi, V5 gagal · empat menu tetap macOS dan snapshot lokal, Pengembangan S08 · Navigasi, menu dan fokus, Lima aksi Edit pada ui.TextField dengan ui.FakeShell, Enam sampel AX per profil · sakelar tetap mati dan fokus kembali ke roda gigi, Pengaturan · lima perjalanan dan pemulihan fokus pemicu awal (+12 more)
+
+### Community 14 - "Keterlacakan persyaratan Blo · 28 skenario penerimaan"
 Cohesion: 0.14
-Nodes (18): AC-02 AC-03 AC-17 AC-26 AC-28 gear menu and Cmd comma preserve first focus and one Escape, Fokus asal panel, Pencabutan input tersembunyi, V5 gagal · empat menu tetap macOS dan snapshot lokal, Pengembangan S08 · Navigasi, menu dan fokus, Lima aksi Edit pada ui.TextField dengan ui.FakeShell, Enam sampel AX per profil · sakelar tetap mati dan fokus kembali ke roda gigi, Pengaturan · lima perjalanan dan pemulihan fokus pemicu awal (+10 more)
+Nodes (20): SourceState, Snapshot kosong R, preferences.json, Satu penyedia generik dan referensi sesi buram., Alternatif Pohon tampilan terpisah yang disimpan per sesi, Pertimbangan 0012. Sesi generik dan bukti AC-11, Satu penyedia generik dan referensi sesi buram, AppDescriptor (+12 more)
 
-### Community 14 - "Aturan Blood Workspace Shell · Commit lokal dengan Graphify"
-Cohesion: 0.20
-Nodes (16): Blood UI untuk seluruh tampilan native, Bloodlang, Aturan Blood Workspace Shell, File graph portabel dalam commit yang sama, Pembaruan Graphify sebelum commit, Komponen khusus dari primitif Blood UI, Blood Native UI pada Mac arm64, Leader gelombang · state scope, worker dan commit lokal (+8 more)
+### Community 15 - "Jejak RC5 Beranda"
+Cohesion: 0.18
+Nodes (20): G05 · Bukti lokal S08, DEV15 · G05 lulus lokal, V5 gagal pada pin G00a, Progres berdasarkan scope terverifikasi, BUG-001 · Satu hasil Edit dapat dikirim dua kali, Regresi Tempel · satu perubahan dan penolakan setelah fokus salah lalu pulih, Tempel ganda lewat menu dan keyboard serta penggunaan ulang setelah fokus pulih, CommandTarget tanpa Copy diganti Rejected sebelum validasi fokus, Perbaikan AC-19 setelah review01 · target Edit sekali pakai (+12 more)
 
-### Community 15 - "Siklus jendela tunggal"
-Cohesion: 0.30
-Nodes (16): CommandTarget, dispatch_command, EditAccess, menu_context, menu_event, collect_toggle, decision_focus, window_event (+8 more)
-
-### Community 16 - "Alasan 0008. Navigasi, menu  · Satu Navigator dan satu peru"
-Cohesion: 0.25
-Nodes (16): Scope: Blood Workspace Shell, Shell luring macOS Apple Silicon, Tracer Bullet, Workflow Beta dan GA, Preferensi dan pemulihan, S09 Preferensi lokal dan perlindungan berkas, 0009. Preferensi lokal dan perlindungan berkas, G06a · Pilihan pulih dan data lama terlindung (+8 more)
-
-### Community 17 - "Siklus jendela tunggal"
-Cohesion: 0.19
-Nodes (14): CommandEvent, CommandSource, keyboard_event, MenuAdapter, MenuAdapter.refresh, MenuContext, workspace_menu, EDIT_MENU (+6 more)
-
-### Community 18 - "Kelulusan probe G00a dan serah terima S01"
+### Community 16 - "Kelulusan probe G00a dan serah terima S01"
 Cohesion: 0.15
 Nodes (14): S01 selesai untuk bagian teknis AC-01, AC-10, AC-20 dan AC-22, Spesifikasi 0001 diterima untuk jalur host sementara, Serah terima S01 · Gelombang 01, G00a lulus untuk probe arm64 dengan Blood UI Runner sementara, Klik Dock menurut operator, S16 T5 wajib mengulang V1–V6 dan RC1 pada produk sebelum G09c dan S17, V5 gagal pada susunan menu, V6 parsial pada keyboard dan AX (+6 more)
 
+### Community 17 - "Aturan Blood Workspace Shell · Commit lokal dengan Graphify"
+Cohesion: 0.38
+Nodes (14): Jalur kritis teknis, Cadangan lingkungan dan bukti, Conservative · 794 jam aktif, batas hari 139, Dampak enam keputusan review pada estimasi Realistic, Timeline development Blood Workspace Shell, G00a · Dasar build sementara pada hari ke-5 Realistic, G08a · Bukti modularitas AC-11, Jalur kritis S01 hingga S17 · 456 jam pada Realistic (+6 more)
+
+### Community 18 - "Siklus jendela tunggal"
+Cohesion: 0.27
+Nodes (11): CommandTarget, declare_item, edit_code, edit_input, EditAccess.permits, EditOp, shortcut, WorkspaceCommand (+3 more)
+
 ### Community 19 - "Aturan Blood Workspace Shell · Commit lokal dengan Graphify"
-Cohesion: 0.37
-Nodes (14): Jalur kritis teknis, Cadangan lingkungan dan bukti, Conservative · 794 jam aktif, batas hari 139, Dampak enam keputusan review pada estimasi Realistic, Timeline development Blood Workspace Shell, G00a · Dasar build sementara pada hari ke-5 Realistic, Jalur kritis S01 hingga S17 · 456 jam pada Realistic, Satu pengembang, 30 jam per minggu (+6 more)
+Cohesion: 0.38
+Nodes (11): RC3 · Perlindungan backup saat SyncDir gagal lintas proses, RC5 · Kalibrasi pengamatan jaringan AC-02 per PID, AC-11 dan modularitas G08a, Cakupan rencana dan bukti eksekusi, Keterlacakan persyaratan Blood Workspace Shell, Prasyarat regresi G10, 19 persyaratan fungsional, Profil R kosong dan U dengan simulasi (+3 more)
 
-### Community 20 - "Aturan Blood Workspace Shell · Commit lokal dengan Graphify"
-Cohesion: 0.39
-Nodes (12): AC-20 · Gagal simpan, retry dan keputusan keluar, AC-22 · Satu jendela dan pelepasan sesi sekali per jalur keluar, Bukti host bertahap · Probe, uji lokal dan produk terintegrasi, Bukti G00a pada probe, seluruh penerimaan produk R dan U masih terbuka, Cakupan rencana dan bukti eksekusi, Keterlacakan persyaratan Blood Workspace Shell, Prasyarat regresi G10, 19 persyaratan fungsional (+4 more)
-
-### Community 21 - "Siklus jendela tunggal"
-Cohesion: 0.29
-Nodes (11): declare_item, edit_code, EditAccess.permits, EditOp, shortcut, WorkspaceCommand, command_label, HELP_DETAIL (+3 more)
-
-### Community 22 - "Skrip pengujian tanpa layar"
+### Community 20 - "Skrip pengujian tanpa layar"
 Cohesion: 0.24
 Nodes (7): BLOOD_NO_VERDICT_CACHE, headless.sh script, check_trace(), S01_PROFILE, rc1.sh script, challenge(), trace_tests.sh script
 
-### Community 23 - "Siklus jendela tunggal"
+### Community 21 - "Siklus jendela tunggal"
+Cohesion: 0.25
+Nodes (8): workspace_menu, EDIT_MENU, HELP_MENU, HOME_TITLE, VIEW_MENU, WINDOW_MENU, Intent bersama, Menu lokal · 5 kelompok, 14 aksi dan 11 pintasan
+
+### Community 22 - "Siklus jendela tunggal"
 Cohesion: 0.48
 Nodes (7): field_access, AC-19 AC-26 Edit on focused TextField uses one menu or keyboard delivery, field_draw, field_input, field_on, FieldMsg, FieldState
 
 ## Knowledge Gaps
-- **98 isolated node(s):** `ViewId`, `QuitRequested`, `AC-26 Aksesibilitas`, `t0`, `tVisible` (+93 more)
+- **98 isolated node(s):** `ViewId`, `Shell`, `Shell mandiri`, `AC-21 Geometri setelah perubahan layar`, `Tinjauan statis · 112 hash manifes dan 917 ID graf sebelum perbaikan` (+93 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `0004. Kontrak domain dan kepemilikan state · Accepted` connect `Profil dan bootstrap native` to `Pengujian profil aplikasi`, `Siklus jendela tunggal`, `Keterlacakan persyaratan Blo · 28 skenario penerimaan`, `Alasan 0008. Navigasi, menu  · Satu Navigator dan satu peru`, `Keterlacakan persyaratan Blo · 28 skenario penerimaan`, `Aturan Blood Workspace Shell · Commit lokal dengan Graphify`, `Alasan 0008. Navigasi, menu  · Satu Navigator dan satu peru`, `Aturan Blood Workspace Shell · Commit lokal dengan Graphify`, `Aturan Blood Workspace Shell · Commit lokal dengan Graphify`?**
-  _High betweenness centrality (0.115) - this node is a cross-community bridge._
+- **Why does `0004. Kontrak domain dan kepemilikan state · Accepted` connect `Profil dan bootstrap native` to `Pengujian profil aplikasi`, `Alasan 0008. Navigasi, menu  · Satu Navigator dan satu peru`, `Aturan Blood Workspace Shell · Commit lokal dengan Graphify`, `Keterlacakan persyaratan Blo · 28 skenario penerimaan`, `Alasan 0008. Navigasi, menu  · Satu Navigator dan satu peru`, `Keterlacakan persyaratan Blo · 28 skenario penerimaan`, `Aturan Blood Workspace Shell · Commit lokal dengan Graphify`, `Aturan Blood Workspace Shell · Commit lokal dengan Graphify`?**
+  _High betweenness centrality (0.130) - this node is a cross-community bridge._
+- **Why does `S01 · Bukti kelayakan native` connect `Bukti kelayakan S01 dan RC1` to `Aturan Blood Workspace Shell · Commit lokal dengan Graphify`, `Aturan Blood Workspace Shell · Commit lokal dengan Graphify`, `Aturan Blood Workspace Shell · Commit lokal dengan Graphify`, `Alasan 0008. Navigasi, menu  · Satu Navigator dan satu peru`?**
+  _High betweenness centrality (0.091) - this node is a cross-community bridge._
 - **Why does `Daftar izin masukan Blood dan lock` connect `Pengujian profil aplikasi` to `Profil dan bootstrap native`, `Siklus jendela tunggal`, `Kontrol Blood UI`, `Aturan Blood Workspace Shell · Commit lokal dengan Graphify`, `Siklus jendela tunggal`, `Siklus jendela tunggal`?**
-  _High betweenness centrality (0.098) - this node is a cross-community bridge._
-- **Why does `Progres Blood Workspace Shell` connect `Alasan 0008. Navigasi, menu  · Satu Navigator dan satu peru` to `Profil dan bootstrap native`, `Bukti kelayakan S01 dan RC1`, `Pengujian profil aplikasi`, `Siklus jendela tunggal`, `Kontrol Blood UI`, `Keterlacakan persyaratan Blo · 28 skenario penerimaan`, `G00b · V1–V6 pada produk, ke · 0016. Stabilitas sesi dan ak`, `Jejak RC5 Beranda`, `Keterlacakan persyaratan Blo · 28 skenario penerimaan`, `Aturan Blood Workspace Shell · Commit lokal dengan Graphify`, `Jejak RC5 Beranda`, `Aturan Blood Workspace Shell · Commit lokal dengan Graphify`, `Alasan 0008. Navigasi, menu  · Satu Navigator dan satu peru`, `Aturan Blood Workspace Shell · Commit lokal dengan Graphify`, `Aturan Blood Workspace Shell · Commit lokal dengan Graphify`?**
-  _High betweenness centrality (0.094) - this node is a cross-community bridge._
-- **What connects `ViewId`, `QuitRequested`, `AC-26 Aksesibilitas` to the rest of the system?**
+  _High betweenness centrality (0.089) - this node is a cross-community bridge._
+- **What connects `ViewId`, `Shell`, `Shell mandiri` to the rest of the system?**
   _98 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Profil dan bootstrap native` be split into smaller, more focused modules?**
-  _Cohesion score 0.05999312005503956 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0595510149213604 - nodes in this community are weakly interconnected._
 - **Should `Bukti kelayakan S01 dan RC1` be split into smaller, more focused modules?**
-  _Cohesion score 0.0585099293615887 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05306799336650083 - nodes in this community are weakly interconnected._
 - **Should `Pengujian profil aplikasi` be split into smaller, more focused modules?**
-  _Cohesion score 0.052088452088452086 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05176085176085176 - nodes in this community are weakly interconnected._
