@@ -3,7 +3,7 @@ namespace workspace
 @derive(Copy, Eq)
 enum WindowMsg { Home(HomeAction), RouteFocus, Style(Appearance), Close, Quit,
     Shortcut(ui.KeyChord), Status { binding: PanelBinding, visible: bool },
-    Focused(HomeAction), ToggleFocus(PanelBinding), Host(HostSignal), Saved, Failed, RetrySave, Refocus, Retry, Skip }
+    Focused(HomeAction), ToggleFocus(PanelBinding), Host(HostSignal), Saved, Failed, RetrySave, GeometryDue, Refocus, Retry, Skip }
 
 @derive(Copy, Eq)
 enum HostSignal { Hide, Minimize, Sleep, Wake, Reopen, Focus(bool), Restored }
@@ -45,6 +45,7 @@ fn host_signal(mut life: Lifecycle, signal: HostSignal) -> Vec<ShellEffect> {
 struct WorkspaceWindow {
     title: str
     profile: Profile
+    restore: Restoration = Restoration {}
     prefs: Preferences = Preferences {}
     retry_save: bool = false
     fault: SaveStep = .Idle
@@ -60,9 +61,19 @@ struct WorkspaceWindow {
 }
 
 fn declare_window(state: WorkspaceWindow, mut host: ui.app.Shell<ui.app.Main, WindowMsg>) {
+    let size = ui.app.Size.new(START_W, START_H)
+    let origin: Option<ui.app.Point> = .None
+    if state.prefs.active.normalFrame is .Some(saved) {
+        size = ui.app.Size.new(std.f32.min(saved.width, START_W), std.f32.min(saved.height, START_H))
+        origin = .Some(ui.app.Point.new(saved.x, saved.y))
+    }
+    if state.life.phase == .Running && state.restore.due is .Some(deadline) {
+        host.at("save-frame", deadline, .GeometryDue)
+    }
     host.window_with(ui.app.MAIN, state.title, ui.app.WindowSpec {
         kind: .Standard {
-            initial_size: ui.app.Size.new(START_W, START_H)
+            initial_size: size
+            initial_origin: origin
             min: .Some(state.minimum)
             close: .Ask
         }
@@ -125,7 +136,14 @@ fn window_event(mut state: WorkspaceWindow, move msg: WindowMsg, mut cmds: ui.Cm
             if !state.route_focus { let _ = state.life.input(.Focus(.Panel { binding, key: .ToggleStatus })) }
         }
         .Quit => { let _ = state.life.request_exit(.Quit) }
-        .Host(signal) => { let _ = host_signal(mut state.life, signal) }
+        .Host(signal) => {
+            if signal == .Wake { state.restore.recheck = true }
+            if signal == .Sleep || signal == .Minimize || signal == .Hide {
+                suspend_frame(mut state)
+            }
+            let _ = host_signal(mut state.life, signal)
+        }
+        .GeometryDue => {}
         .RetrySave => {
             if state.life.interactive() && state.prefs.dirty { state.retry_save = true }
         }
@@ -175,23 +193,120 @@ fn sample_window(mut life: Lifecycle, info: ui.WindowInfo, frame: WindowFrame, a
     }
     let status = WindowStatus { focused: info.focused, screen_valid: valid, ..life.status }
     life.observe(status)
-    let mode: FrameMode = if info.w >= screen.w && info.h >= screen.h { .Fullscreen }
+    let outer = SavedFrame { x: frame.x, y: frame.y, width: info.w, height: info.h }
+    let mode: FrameMode = if matches_fullscreen(outer, screen) { .Fullscreen }
         else if !valid || info.w > area.w || info.h > area.h { .Transition }
         else { .Normal }
     life.measure(mode, frame)
 }
 
-priv fn read_host(mut life: Lifecycle, mut minimum: ui.app.Size, info: ui.WindowInfo) needs { ui.WindowHost } {
+priv fn viewport_message(mut state: WorkspaceWindow, move msg: WindowMsg, move cmds: ui.Cmds<WindowMsg>) -> ui.Cmds<WindowMsg> {
+    window_event(mut state, move msg, mut cmds)
+    move cmds
+}
+
+// Standard tidak mengirim Resize ketika set_logical_size dipanggil program.
+priv fn place_frame(mut runner: ui.app.Runner<ui.app.Main, WindowMsg>, mut state: WorkspaceWindow,
+    current: SavedFrame, target: SavedFrame) -> bool needs { ui.WindowHost } {
+    let handle = state.life.handle
+    if current.width != target.width || current.height != target.height {
+        let w = std.f32.floor(target.width).to_u32_sat()
+        let h = std.f32.floor(target.height).to_u32_sat()
+        if w < 16 || h < 16 || w > 16384 || h > 16384 { return false }
+        let .Some(ix) = runner.find_slot(ui.app.MAIN) else { return false }
+        let leased = runner.take_slot(ix)
+        if move leased is .Some(slot) {
+            defer runner.restore_slot(ix, move slot)
+            if ui.WindowHost.set_min_size(handle, state.minimum.w, state.minimum.h) != 1 { return false }
+            ui.WindowHost.set_logical_size(handle, w, h)
+            slot.session.scene.input_with(mut state, .Resize { width: w.to_f32(), height: h.to_f32() }, draw_window, viewport_message)
+        } else { return false }
+    }
+    if ui.WindowHost.set_panel_origin(handle, target.x, target.y) != 1 { return false }
+    runner.invalidate(ui.app.MAIN)
+    runner.wake_now()
+    true
+}
+
+priv fn suspend_frame(mut state: WorkspaceWindow) {
+    if state.life.mode == .Normal && state.restore.candidate.is_some() {
+        let due = state.restore.due
+        state.restore.collect(mut state.prefs)
+        state.restore.due = due
+    }
+    state.restore.candidate = .None
+}
+
+priv fn missing_display(mut state: WorkspaceWindow) {
+    state.restore.recheck = true
+    suspend_frame(mut state)
+    let status = WindowStatus { focused: false, screen_valid: false, ..state.life.status }
+    let _ = state.life.observe(status)
+}
+
+priv fn read_host(mut runner: ui.app.Runner<ui.app.Main, WindowMsg>, mut state: WorkspaceWindow,
+    info: ui.WindowInfo, now: u64) needs { ui.WindowHost } {
     let xy: [f32; 2] = [0.0, 0.0]
     let display = [ui.DisplayMetrics.zero()]
-    if ui.WindowHost.panel_origin(life.handle, mut xy) != 1 ||
-        ui.WindowHost.window_display(life.handle, mut display) != 1 {
-        life.observe(WindowStatus { focused: false, screen_valid: false, ..life.status })
+    let handle = state.life.handle
+    if ui.WindowHost.panel_origin(handle, mut xy) != 1 ||
+        ui.WindowHost.window_display(handle, mut display) != 1 {
+        missing_display(mut state)
         return
     }
+    let screen = work_area(display[0])
+    let a = screen.area
+    let current = SavedFrame { x: xy[0], y: xy[1], width: info.w, height: info.h }
+    if !screen.usable() || !current.valid() || !std.f32.is_finite(info.scale) || info.scale <= 0.0 {
+        missing_display(mut state)
+        return
+    }
+    let area = ui.Rect.new(a.x, a.y, a.width, a.height)
+    let full = display[0].frame_rect()
     let frame = WindowFrame { x: xy[0], y: xy[1], w: info.w, h: info.h, scale: info.scale }
-    minimum = effective_min(display[0].visible_rect())
-    sample_window(mut life, info, frame, display[0].visible_rect(), display[0].frame_rect())
+    if state.life.phase == .AwaitChoice {
+        sample_window(mut state.life, info, frame, area, full)
+        return
+    }
+    let status = state.life.status
+    if state.restore.frozen { return }
+    if !status.visible || status.minimized || !status.awake {
+        sample_window(mut state.life, info, frame, area, full)
+        return
+    }
+    let opening = state.restore.screen is .None
+    if !opening && matches_fullscreen(current, full) {
+        suspend_frame(mut state)
+        sample_window(mut state.life, info, frame, area, full)
+        state.restore.sample(.Fullscreen, current, now)
+        state.restore.recheck = true
+        return
+    }
+    if state.restore.recheck || state.restore.screen != .Some(screen) {
+        let desired = state.restore.desired(state.prefs.active, current)
+        let screens = [screen, screen]
+        let pointer = [ui.DisplayMetrics.zero()]
+        if ui.WindowHost.display_at_pointer(handle, mut pointer) == 1 { screens[1] = work_area(pointer[0]) }
+        let .Some(target) = restored_frame(desired, screens) else { missing_display(mut state); return }
+        let .Some(chosen) = select_area(desired, screens) else { return }
+        let usable = chosen.area
+        state.minimum = effective_min(ui.Rect.new(usable.x, usable.y, usable.width, usable.height))
+        if target != current && state.life.phase == .Running {
+            if !place_frame(mut runner, mut state, current, target) {
+                missing_display(mut state)
+                return
+            }
+            state.restore.screen = .Some(screen)
+            state.restore.recheck = false
+            state.restore.sample(.Normal, target, now)
+            return
+        }
+        state.restore.screen = .Some(screen)
+        state.restore.recheck = false
+    }
+    sample_window(mut state.life, info, frame, area, full)
+    let normal = current.width <= a.width && current.height <= a.height && overlap(current, a) > 0.0
+    state.restore.sample(if normal { .Normal } else { .Transition }, current, now)
 }
 
 priv fn decision_focus(skip: bool) -> ui.Id {
@@ -234,10 +349,22 @@ fn restore_window(mut runner: ui.app.Runner<ui.app.Main, WindowMsg>, mut state: 
 }
 
 fn save_window(mut state: WorkspaceWindow) -> bool needs { std.sys.Fs } {
+    state.restore.collect(mut state.prefs)
     let fault = state.fault
     state.fault = .Idle
     state.retry_save = false
     save_preferences(mut state.prefs, state.profile, fault)
+}
+
+fn flush_exit(mut state: WorkspaceWindow, fail_first: bool) -> WindowMsg needs { std.sys.Fs } {
+    state.restore.collect(mut state.prefs)
+    state.restore.freeze()
+    if state.prefs.mode != .Normal { return .Saved }
+    if fail_first {
+        if !state.prefs.dirty { return .Failed }
+        state.fault = .Replace
+    }
+    if save_window(mut state) { .Saved } else { .Failed }
 }
 
 fn collect_toggle(mut state: WorkspaceWindow) -> bool {
@@ -245,6 +372,15 @@ fn collect_toggle(mut state: WorkspaceWindow) -> bool {
     if visible == state.prefs.active.showStatusBar { return false }
     state.prefs.change(Document { showStatusBar: visible, ..state.prefs.active })
     state.prefs.dirty
+}
+
+fn save_if_due(mut state: WorkspaceWindow, now: u64) -> bool needs { std.sys.Fs } {
+    if state.life.phase != .Running { return false }
+    let changed = collect_toggle(mut state)
+    let retry = state.retry_save
+    if !changed && !retry && !state.restore.ready(now) { return false }
+    if save_window(mut state) && retry { state.route_focus = true }
+    true
 }
 
 fn show_window(title: str, move profile: Profile, fail_first_flush: bool, temporary: bool, fault: SaveStep) -> u8 needs { ui.WindowHost, std.sys.Stdio, std.sys.Fs } {
@@ -256,6 +392,9 @@ fn show_window(title: str, move profile: Profile, fail_first_flush: bool, tempor
     let runner = ui.app.Runner.open<ui.app.Main, WindowMsg>()
     defer runner.close()
     runner.set_quit_policy(.Ask)
+    // Pin G00a tidak mengirim event move tanpa resize. Batasi tidur loop
+    // yang sama, tanpa membuat timer berulang atau event loop tambahan.
+    runner.set_idle_wait_ms(ORIGIN_WAIT_MS)
     runner.wake_now()
     let should_fail = fail_first_flush
     while runner.next(mut state, declare_window, |_id, s, mut v| draw_window(s, mut v), window_event) {
@@ -264,21 +403,22 @@ fn show_window(title: str, move profile: Profile, fail_first_flush: bool, tempor
             std.sys.Stdio.eprintln("Jendela Workspace tidak tersedia")
             return 2
         }
+        let now = runner.now_ns()
         if runner.window(ui.app.MAIN) is .Some(info) {
             let old = state.minimum
-            read_host(mut state.life, mut state.minimum, info)
+            read_host(mut runner, mut state, info, now)
             if old.w != state.minimum.w || old.h != state.minimum.h { runner.wake_now() }
         }
-        else { state.life.observe(WindowStatus { focused: false, screen_valid: false, ..state.life.status }) }
-        let changed = collect_toggle(mut state)
-        if state.life.phase == .Running && (changed || state.retry_save) {
-            let retry = state.retry_save
-            if save_window(mut state) && retry { state.route_focus = true }
+        else { missing_display(mut state) }
+        if state.life.phase == .QuitRequested && !state.restore.frozen {
+            let _ = collect_toggle(mut state)
+        }
+        if save_if_due(mut state, now) {
             runner.invalidate(ui.app.MAIN)
             runner.wake_now()
         }
         if state.life.begin_flush() {
-            let outcome: WindowMsg = if should_fail || !save_window(mut state) { .Failed } else { .Saved }
+            let outcome = flush_exit(mut state, should_fail)
             should_fail = false
             if !runner.send(mut state, ui.app.MAIN, outcome, window_event) { return 3 }
             if state.life.phase == .AwaitChoice { runner.wake_now() }

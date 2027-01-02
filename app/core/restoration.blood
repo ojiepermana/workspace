@@ -1,0 +1,127 @@
+namespace workspace
+
+priv const QUIET_NS: u64 = 300_000_000
+priv const ORIGIN_WAIT_MS: u64 = 300
+
+@derive(Copy, Eq)
+struct WorkArea {
+    area: SavedFrame
+    scale: f32
+    primary: bool
+}
+
+fn WorkArea.usable(screen: WorkArea) -> bool {
+    let a = screen.area
+    a.valid() && std.f32.is_finite(a.x + a.width) && std.f32.is_finite(a.y + a.height) &&
+        std.f32.is_finite(screen.scale) && screen.scale > 0.0
+}
+
+// visible dan safe adalah dua batas pada layar yang sama, bukan dua
+// pengurangan berurutan. macOS memakai origin di kiri bawah.
+fn work_area(display: ui.DisplayMetrics) -> WorkArea {
+    let frame = display.frame_rect()
+    let visible = display.visible_rect()
+    let safe = std.simd.f32x4.to_array(display.safe_insets)
+    let bottom = if display.top_left_origin() { safe[1] } else { safe[3] }
+    let top = if display.top_left_origin() { safe[3] } else { safe[1] }
+    let x = std.f32.max(frame.x + safe[0], visible.x)
+    let y = std.f32.max(frame.y + bottom, visible.y)
+    let right = std.f32.min(frame.x + frame.w - safe[2], visible.x + visible.w)
+    let end = std.f32.min(frame.y + frame.h - top, visible.y + visible.h)
+    let area = SavedFrame { x, y, width: right - x, height: end - y }
+    WorkArea { area, scale: display.scale, primary: display.is_primary() }
+}
+
+// Pin 0.0.23 tidak memberi flag fullscreen. Ukuran lebih besar dari
+// layar baru bisa berasal dari monitor yang baru saja dilepas.
+fn matches_fullscreen(f: SavedFrame, screen: ui.Rect) -> bool {
+    std.f32.abs(f.x - screen.x) <= 0.5 && std.f32.abs(f.y - screen.y) <= 0.5 &&
+        std.f32.abs(f.width - screen.w) <= 0.5 && std.f32.abs(f.height - screen.h) <= 0.5
+}
+
+priv fn overlap(a: SavedFrame, b: SavedFrame) -> f32 {
+    let w = std.f32.min(a.x + a.width, b.x + b.width) - std.f32.max(a.x, b.x)
+    let h = std.f32.min(a.y + a.height, b.y + b.height) - std.f32.max(a.y, b.y)
+    if w > 0.0 && h > 0.0 { w * h } else { 0.0 }
+}
+
+fn select_area(saved: SavedFrame, screens: [WorkArea]) -> Option<WorkArea> {
+    if !saved.valid() { return .None }
+    let best: Option<WorkArea> = .None
+    let score: f32 = 0.0
+    for screen in screens {
+        if !screen.usable() { continue }
+        let hit = overlap(saved, screen.area)
+        if best is .None || hit > score || (hit == score && screen.primary) {
+            best = .Some(screen)
+            score = hit
+        }
+    }
+    best
+}
+
+fn restored_frame(saved: SavedFrame, screens: [WorkArea]) -> Option<SavedFrame> {
+    let .Some(selected) = select_area(saved, screens) else { return .None }
+    let a = selected.area
+    let score = overlap(saved, a)
+    let width = std.f32.clamp(saved.width, std.f32.min(MIN_W, a.width), a.width)
+    let height = std.f32.clamp(saved.height, std.f32.min(MIN_H, a.height), a.height)
+    let dx = a.width - width
+    let dy = a.height - height
+    let x = if score == 0.0 { a.x + dx * 0.5 } else { std.f32.clamp(saved.x, a.x, a.x + dx) }
+    let y = if score == 0.0 { a.y + dy * 0.5 } else { std.f32.clamp(saved.y, a.y, a.y + dy) }
+    .Some(SavedFrame { x, y, width, height })
+}
+
+struct Restoration {
+    screen: Option<WorkArea> = .None
+    last: Option<SavedFrame> = .None
+    candidate: Option<SavedFrame> = .None
+    due: Option<u64> = .None
+    recheck: bool = true
+    frozen: bool = false
+}
+
+fn Restoration.desired(r: Restoration, prefs: Document, current: SavedFrame) -> SavedFrame {
+    if r.screen is .None { return prefs.normalFrame ?? current }
+    if r.recheck { return r.last ?? current }
+    current
+}
+
+// Sampel baru hanya menjadi kandidat. Frame transisi yang belum stabil tidak
+// boleh ikut tersimpan bila fullscreen, sleep, atau metrik hilang menyela.
+fn Restoration.sample(mut r: Restoration, mode: FrameMode, frame: SavedFrame, now: u64) {
+    if r.frozen { return }
+    if mode != .Normal || !frame.valid() {
+        r.candidate = .None
+        return
+    }
+    if r.candidate == .Some(frame) { return }
+    r.candidate = .Some(frame)
+    if r.last is .None {
+        r.last = .Some(frame)
+    } else if r.last != r.candidate {
+        r.due = .Some(std.u64.saturating_add(now, QUIET_NS))
+    }
+}
+
+// Satu snapshot yang sama untuk toggle, deadline dan flush.
+fn Restoration.collect(mut r: Restoration, mut p: Preferences) {
+    if r.frozen { return }
+    r.due = .None
+    let .Some(frame) = r.candidate else { return }
+    if r.last == .Some(frame) { return }
+    r.last = .Some(frame)
+    p.change(Document { normalFrame: r.last, ..p.active })
+}
+
+fn Restoration.ready(r: Restoration, now: u64) -> bool {
+    if r.due is .Some(deadline) { return !r.frozen && now >= deadline }
+    false
+}
+
+fn Restoration.freeze(mut r: Restoration) {
+    r.frozen = true
+    r.candidate = .None
+    r.due = .None
+}

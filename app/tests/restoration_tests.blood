@@ -1,0 +1,145 @@
+namespace workspace
+
+priv fn monitor(x: f32, y: f32, w: f32, h: f32, scale: f32, primary: bool) -> WorkArea {
+    WorkArea { area: SavedFrame { x, y, width: w, height: h }, scale, primary }
+}
+
+test "AC-21 work area uses safe boundaries once and never multiplies logical points by scale" {
+    let display = ui.DisplayMetrics {
+        frame: std.simd.f32x4.from_array([0.0, 0.0, 1440.0, 900.0])
+        visible: std.simd.f32x4.from_array([0.0, 48.0, 1440.0, 828.0])
+        safe_insets: std.simd.f32x4.from_array([12.0, 32.0, 8.0, 0.0])
+        scale: 2.0, flags: ui.DISPLAY_IS_PRIMARY
+        ..ui.DisplayMetrics.zero()
+    }
+    assert work_area(display) == monitor(12.0, 48.0, 1420.0, 820.0, 2.0, true)
+    let left = monitor(-1200.0, 0.0, 1200.0, 860.0, 1.0, false)
+    let main = work_area(display)
+    let old = SavedFrame { x: -700.0, y: -80.0, width: 820.0, height: 500.0 }
+    let expected = SavedFrame { x: -820.0, y: 0.0, ..old }
+    assert restored_frame(old, [main, left]) == .Some(expected)
+    assert restored_frame(old, [left, main]) == .Some(expected)
+    let removed = SavedFrame { x: -1050.0, ..old }
+    assert restored_frame(removed, [main]) == .Some(SavedFrame { x: 312.0, y: 208.0, ..old })
+    assert restored_frame(old, []) is .None
+    assert restored_frame(old, [WorkArea { scale: 0.0, ..main }]) is .None
+    let tiny = monitor(20.0, 30.0, 620.0, 360.0, 1.0, true)
+    assert restored_frame(removed, [tiny]) == .Some(tiny.area)
+}
+
+test "AC-03 AC-21 one deadline per drag and no change for idle, transition or fullscreen" {
+    let r = Restoration {}
+    let p = Preferences {}
+    let base = SavedFrame { x: 20.0, y: 50.0, width: 900.0, height: 560.0 }
+    r.sample(.Normal, base, 0)
+    assert !p.dirty && r.due is .None
+    for n in 1u64..101u64 {
+        let moved = SavedFrame { x: n.to_f32() + base.x, ..base }
+        r.sample(.Normal, moved, n * 1_000_000)
+        assert !r.ready(n * 1_000_000) && !p.dirty
+    }
+    assert !r.ready(399_999_999) && r.ready(400_000_000)
+    r.collect(mut p)
+    let last = SavedFrame { x: 120.0, ..base }
+    assert p.dirty && p.active.normalFrame == .Some(last)
+    r.sample(.Normal, last, 500_000_000)
+    assert r.due is .None
+    for mode in [FrameMode.Transition, .Fullscreen] {
+        r.sample(mode, SavedFrame { width: 1440.0, height: 900.0, ..base }, 600_000_000)
+        r.collect(mut p)
+        assert p.active.normalFrame == .Some(last)
+    }
+    r.freeze()
+    r.sample(.Normal, base, 700_000_000)
+    assert r.last == .Some(last) && r.due is .None
+}
+
+test "AC-21 missing display and wake revalidate last normal frame on surviving screen" {
+    let s = active_home()
+    let left = monitor(-1440.0, 0.0, 1440.0, 860.0, 1.0, false)
+    let main = monitor(0.0, 44.0, 1280.0, 800.0, 2.0, true)
+    let f = SavedFrame { x: -1300.0, y: 80.0, width: 900.0, height: 500.0 }
+    s.prefs.active.normalFrame = .Some(f)
+    assert s.restore.desired(s.prefs.active, main.area) == f
+    s.restore.screen = .Some(left)
+    s.restore.last = .Some(f)
+    s.restore.recheck = false
+    let _ = host_signal(mut s.life, .Sleep)
+    missing_display(mut s)
+    assert !s.life.status.screen_valid && !s.prefs.dirty && s.prefs.active.normalFrame == .Some(f)
+    let _ = host_signal(mut s.life, .Wake)
+    let wanted = s.restore.desired(s.prefs.active, main.area)
+    assert restored_frame(wanted, [main]) == .Some(SavedFrame { x: 190.0, y: 194.0, ..f })
+    assert restored_frame(wanted, [main, left]) == .Some(f)
+}
+
+test "AC-20 AC-22 AC-24 three quit routes freeze once, fail twice, release only after choice" {
+    provide { std.sys.MemFs } {
+        for source in [ExitSource.Close, .CloseShortcut, .Quit] {
+            for retry in [true, false] {
+                let s = active_home()
+                let _ = host_signal(mut s.life, .Minimize)
+                s.prefs.change(Document { showStatusBar: false, ..defaults() })
+                s.restore.due = .Some(9)
+                let _ = s.life.request_exit(source)
+                let _ = s.life.request_exit(.Quit)
+                for attempt in 0u64..2u64 {
+                    assert s.life.begin_flush()
+                    assert !s.life.begin_flush()
+                    assert flush_exit(mut s, true) == .Failed
+                    assert s.restore.frozen && s.restore.due is .None
+                    s.life.flushed(false)
+                    assert s.life.handle == 44 && !s.life.shell.host.stopped && s.life.release().is_empty()
+                    let _ = host_signal(mut s.life, .Reopen)
+                    s.life.shown(true)
+                    repro_sample(mut s.life, 20.0)
+                    assert s.life.modal_ready()
+                    s.life.decide(attempt == 0 || retry)
+                    s.life.decide(false)
+                }
+                if retry {
+                    assert s.life.begin_flush()
+                    // Data tetap kotor hingga sukses terkonfirmasi di uji proses.
+                    s.life.flushed(true)
+                }
+                assert s.life.phase == .Releasing
+                assert s.life.release().is_empty() && s.life.phase == .Ended
+                assert s.life.handle == 0 && s.life.shell.host.stopped && s.life.shell.host.mount is .None
+                assert s.life.shell.host.session_seq == 0 && s.life.shell.entries.is_empty()
+                assert s.life.release().is_empty() && !s.life.begin_flush()
+            }
+        }
+    }
+}
+
+test "AC-21 oversized window after detach is not fullscreen and a final move survives minimize" {
+    let display = ui.Rect.new(0.0, 0.0, 1280.0, 800.0)
+    let work = monitor(0.0, 48.0, 1280.0, 724.0, 2.0, true)
+    let old = SavedFrame { x: -1800.0, y: 0.0, width: 1600.0, height: 1000.0 }
+    assert !matches_fullscreen(old, display)
+    assert restored_frame(old, [work]) == .Some(work.area)
+    let full = SavedFrame { x: 0.0, y: 0.0, width: 1280.0, height: 800.0 }
+    assert matches_fullscreen(full, display)
+    assert !matches_fullscreen(SavedFrame { x: -1280.0, ..full }, display)
+    let s = active_home()
+    let prior = SavedFrame { x: 0.0, y: 60.0, width: 800.0, height: 500.0 }
+    let moved = SavedFrame { x: 80.0, ..prior }
+    s.restore.sample(.Normal, prior, 0)
+    s.restore.sample(.Normal, moved, 10)
+    suspend_frame(mut s)
+    s.restore.sample(.Fullscreen, full, 20)
+    assert s.prefs.active.normalFrame == .Some(moved) && s.restore.last == .Some(moved)
+    assert s.restore.ready(300_000_010)
+}
+
+test "AC-20 AC-22 temporary defaults ignore injected quit failures and discard the timer" {
+    provide { std.sys.MemFs } {
+        let s = active_home()
+        s.prefs = load_preferences(s.profile, true)
+        s.restore.due = .Some(10)
+        let _ = s.life.request_exit(.Quit)
+        assert s.life.begin_flush() && flush_exit(mut s, true) == .Saved
+        assert s.restore.due is .None && s.restore.frozen
+        assert !std.sys.Fs.exists(s.profile.preferences)?
+    }
+}

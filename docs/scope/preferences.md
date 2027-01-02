@@ -39,10 +39,10 @@ S10 · PRD §4.2, 4.3, 7.5 · Wajib S09, S05
 SH-01, SH-09, SH-14, SH-19 · AC-03, AC-20, AC-21, AC-22, AC-24
 
 - [x] Design it (spec): `/architect Pemulihan jendela dan keluar aman`
-- [ ] Build it: `/develop Pemulihan jendela dan keluar aman`
-   - [ ] Frame normal pulih lintas layar (AC-03, AC-21)
-   - [ ] Flush dan keputusan keluar pada jendela yang dipulihkan (AC-20, AC-22, AC-24)
-- [ ] Verify it: `/check verify Pemulihan jendela dan keluar aman`
+- [x] Build it: `/develop Pemulihan jendela dan keluar aman`
+   - [x] Frame normal pulih lintas layar (AC-03, AC-21)
+   - [x] Flush dan keputusan keluar pada jendela yang dipulihkan (AC-20, AC-22, AC-24)
+- [x] Verify it: `/check verify Pemulihan jendela dan keluar aman`
 - [ ] Test it: `/test Pemulihan jendela dan keluar aman`
 
 Spec [0010](../specs/0010-window-restoration.md)
