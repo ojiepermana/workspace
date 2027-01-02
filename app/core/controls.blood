@@ -118,8 +118,8 @@ fn text_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, p: Palette, disab
 }
 
 // ui.kit.icon_button berhenti pada 40 pt. Lapisan dekoratif berbagi satu sasaran AX.
-fn rail_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, symbol: Option<str>,
-    a: Appearance, selected: bool, disabled: bool, move msg: Msg) {
+fn rail_button<Msg: std.Copy>(mut v: ui.View<Msg>, key: str, label: str, symbol: Option<str>,
+    a: Appearance, selected: bool, disabled: bool, move msg: Msg, move focus: Option<Msg> = .None) {
     let p = a.colors()
     v.stack(key, ui.Box { w: .Fixed { pt: TARGET }, h: .Fixed { pt: TARGET } }) { mut v =>
         let id = v.scope_id().child("action")
@@ -131,6 +131,7 @@ fn rail_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, symbol: Option<st
         v.button_box("action", label, .Fill, .Fill, st, move msg)
         let flags = if selected { ui.SELECTABLE | ui.SELECTED } else { ui.SELECTABLE }
         v.describe(if disabled { flags | ui.DISABLED } else { flags }, "")
+        if move focus is .Some(signal) { on_focus(mut v, signal) }
         let ink = if disabled { p.subtle } else if selected { p.accent } else { p.text }
         v.col("overlay", ui.Box { h: .Fill }.with_pad_all((TARGET - ICON) * 0.5)) { mut v =>
             v.decorative()
@@ -169,6 +170,10 @@ priv const REFRESH_ERROR: str = "Pembaruan daftar aplikasi gagal."
 priv const ADD_DETAIL: str = "Pemasangan aplikasi belum tersedia di versi ini."
 priv const BACK_LABEL: str = "Kembali"
 
+priv fn on_focus<Msg: std.Copy>(mut v: ui.View<Msg>, signal: Msg) {
+    v.on_input(|move event| if event.kind is .Focus { .Send(signal) } else { .Pass })
+}
+
 fn primary_button(mut v: ui.View<WindowMsg>, key: str, label: str, p: Palette, msg: WindowMsg) {
     let style = button_style(p, v.scope_id().child(key), p.accent, false)
     style.color = .Some(p.background)
@@ -177,4 +182,53 @@ fn primary_button(mut v: ui.View<WindowMsg>, key: str, label: str, p: Palette, m
     style.pressed_border = .Some(p.text)
     let st = v.style(style)
     v.button_box(key, label, .Fixed { pt: 216.0 }, .Fixed { pt: TARGET }, st, msg)
+    if msg is .Home(action) { on_focus(mut v, .Focused(action)) }
+}
+
+priv const EDIT_MENU: str = "Edit"
+priv const VIEW_MENU: str = "Tampilan"
+priv const WINDOW_MENU: str = "Jendela"
+priv const HELP_MENU: str = "Bantuan"
+priv const STATUS_LABEL: str = "Tampilkan bilah status"
+priv const HELP_DETAIL: str = "Pilih aplikasi di MiniDock atau buka Pengaturan untuk mengatur tampilan. Pemasangan aplikasi belum tersedia di versi ini."
+
+fn command_label(action: WorkspaceCommand) -> str {
+    match action {
+        .Settings => panel_title(.Settings)
+        .Hide => "Sembunyikan Workspace"
+        .Quit => "Keluar dari Workspace"
+        .Edit(op) => match op {
+            .Cut => "Potong", .CopyText => "Salin", .Paste => "Tempel", .Undo => "Urung", .SelectAll => "Pilih Semua"
+        }
+        .Home => HOME_LABEL
+        .Status => STATUS_LABEL
+        .Minimize => "Perkecil"
+        .Fullscreen => "Layar Penuh"
+        .Close => "Tutup Jendela"
+        .Help => "Bantuan Workspace"
+    }
+}
+
+// Tinggi ui.kit.switch pada pin ini 42 pt. Gunakan geometri track kit pada sasaran 44 pt.
+fn status_switch(mut v: ui.View<WindowMsg>, p: Palette, binding: PanelBinding, on: bool) {
+    let size = ui.kit.REGULAR_SWITCH
+    v.stack("status", ui.Box { w: .Fixed { pt: 336.0 }, h: .Fixed { pt: TARGET } }) { mut v =>
+        let style = button_style(p, v.scope_id().child("toggle"), p.surface, false)
+        style.pad = ui.Insets { left: LG, right: size.w + LG + LG }
+        let st = v.style(style)
+        v.button_box("toggle", STATUS_LABEL, .Fill, .Fill, st, .Status { binding, visible: !on })
+        v.describe_switch(on)
+        on_focus(mut v, .ToggleFocus(binding))
+        v.row("indicator", ui.Box { h: .Fill, align: .Center, justify: .End }.with_pad_xy(LG, 0.0)) { mut v =>
+            v.decorative()
+            let track = v.style(ui.Style { corners: .Capsule, bg: .Some(if on { p.accent } else { p.subtle }) })
+            v.row("track", ui.Box {
+                w: .Fixed { pt: size.w }, h: .Fixed { pt: size.h }, style: track
+                align: .Center, justify: if on { .End } else { .Start }
+            }.with_pad_all(RING)) { mut v =>
+                let thumb = v.style(ui.Style { corners: .Capsule, bg: .Some(p.surface) })
+                v.rect("thumb", ui.Box { w: .Fixed { pt: size.thumb_w }, h: .Fill, style: thumb })
+            }
+        }
+    }
 }

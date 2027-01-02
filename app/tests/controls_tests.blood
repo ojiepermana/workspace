@@ -166,7 +166,7 @@ test "AC-26 AC-28 Runner redraws the same Retina dialog after appearance changes
                 assert slot.session.scene.focus_visible()
                 assert slot.session.scene.a11y.speak(ui.key("decision").child("retry")) == "Coba Lagi, button"
                 assert slot.session.scene.a11y.node(ui.key("decision").child("error")) is .Some(_)
-                assert slot.session.scene.a11y.node(ui.key("home").child("heading")) is .None
+                assert slot.session.scene.a11y.node(ui.key("workspace").child("body").child("content").child("detail")) is .None
                 r.restore_slot(ix, move slot)
                 r.request_quit()
             }

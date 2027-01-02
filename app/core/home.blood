@@ -17,7 +17,12 @@ fn navigate_home(mut state: WorkspaceWindow, action: HomeAction) {
     if !state.life.interactive() { return }
     let previous = state.life.shell.nav.selection_seq
     match action {
-        .Gear => return
+        .Gear => {
+            let edit = EditAccess {}
+            let event = CommandEvent { source: .Gear, action: .Settings, issued: menu_context(state, edit) }
+            let _ = dispatch_command(mut state, mut event, edit)
+            return
+        }
         .Plus | .Content => {
             let origin: FocusKey = if action == .Plus { .Plus } else { .HomeAdd }
             let _ = state.life.input(.Navigate(.Present { panel: .AddApps, trigger: .Some(move origin) }))
@@ -31,7 +36,10 @@ fn navigate_home(mut state: WorkspaceWindow, action: HomeAction) {
             state.route_focus = true
         }
     }
-    if previous != state.life.shell.nav.selection_seq { state.route_focus = true }
+    if previous != state.life.shell.nav.selection_seq {
+        state.route_focus = true
+        state.help_visible = false
+    }
 }
 
 priv fn home_message(mut v: ui.View<WindowMsg>, label: str, color: ui.Color, role: TypeRole) {
@@ -66,15 +74,17 @@ priv fn home_content(mut v: ui.View<WindowMsg>, view: Projection, p: Palette, se
                 home_message(mut v, READ_ERROR, p.error, .Body)
                 primary_button(mut v, "retry", RETRY_LABEL, p, .Home(.RetryList(seq)))
             }
-            .Panel(.AddApps) => {
+            .Panel(panel) => {
                 if view.panel_binding is .Some(binding) {
                     let back = WindowMsg.Home(.Back(binding))
                     v.key(.Escape, ui.Mods {}, back)
-                    home_message(mut v, ADD_DETAIL, p.text, .Body)
+                    if panel == .Settings {
+                        status_switch(mut v, p, binding, view.status_visible)
+                    } else { home_message(mut v, ADD_DETAIL, p.text, .Body) }
                     primary_button(mut v, "back", BACK_LABEL, p, back)
                 }
             }
-            .Panel(.Settings) | .App(_) => {}
+            .App(_) => {}
         }
     }
 }
@@ -88,15 +98,16 @@ fn draw_shell(state: WorkspaceWindow, mut v: ui.View<WindowMsg>) {
     let surface = v.style(ui.Style { bg: .Some(p.surface) })
     let rail = v.style(ui.Style { bg: .Some(p.rail) })
     v.row("workspace", ui.Box { h: .Fill, style: bg }) { mut v =>
-        v.key(.Char { ch: 119 }, ui.Mods { cmd: true }, .CloseShortcut)
+        v.key(.Char { ch: 'w' }, ui.Mods { cmd: true }, .Shortcut(ui.cmd("w")))
+        v.key(.Char { ch: ',' }, ui.Mods { cmd: true }, .Shortcut(ui.cmd(",")))
         v.col("dock", ui.Box {
             w: .Fixed { pt: RAIL_W }, h: .Fill, align: .Center, style: rail
         }.with_pad_xy(0.0, SM)) { mut v =>
             let plus = view.destination is .Panel(.AddApps)
-            rail_button(mut v, "plus", panel_title(.AddApps), .Some("plus"), a, plus, false, WindowMsg.Home(.Plus))
+            rail_button(mut v, "plus", panel_title(.AddApps), .Some("plus"), a, plus, false, WindowMsg.Home(.Plus), .Some(.Focused(.Plus)))
             v.spacer("space", .Fill, .Fill)
-            // S08 memasang aksi Pengaturan.
-            rail_button(mut v, "gear", panel_title(.Settings), .Some("gearshape"), a, false, true, WindowMsg.Home(.Gear))
+            let settings = view.destination is .Panel(.Settings)
+            rail_button(mut v, "gear", panel_title(.Settings), .Some("gearshape"), a, settings, false, WindowMsg.Home(.Gear), .Some(.Focused(.Gear)))
         }
         v.col("body", ui.Box { h: .Fill }) { mut v =>
             v.row("toolbar", ui.Box { h: .Fixed { pt: TOOLBAR_H }, align: .Center, style: surface }.with_pad_xy(LG, 0.0)) { mut v =>
@@ -112,6 +123,10 @@ fn draw_shell(state: WorkspaceWindow, mut v: ui.View<WindowMsg>) {
                         primary_button(mut v, "retry", RETRY_LABEL, p, .Home(.RetryList(seq)))
                     }
                 }
+            }
+            if state.help_visible {
+                let st = v.style(ui.Style { font: typeface(.Caption), color: .Some(p.text) })
+                v.text_box("help", HELP_DETAIL, .Fill, .Hug, st)
             }
             home_content(mut v, view, p, seq)
             if view.status_visible {
@@ -133,6 +148,7 @@ fn home_target(shell: Shell) -> ui.Id {
     match shell.nav.focus {
         .HomeAdd => content.child("add")
         .RetrySource => if shell.source.trusted is .Some(_) { body.child("warning").child("retry") } else { content.child("retry") }
+        .ToggleStatus => content.child("status").child("toggle")
         .Back => content.child("back")
         .Gear => root.child("dock").child("gear").child("action")
         _ => root.child("dock").child("plus").child("action")

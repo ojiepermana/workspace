@@ -38,7 +38,7 @@ priv fn empty_geometry(width: f32, height: f32, dark: bool) {
     assert button.y > frame.y && button.y + button.h <= height - STATUS_H
     assert scene.a11y.speak(content.child("add")) == "Tambah Aplikasi, button"
     assert scene.a11y.speak(dock.child("plus").child("action")) == "Tambah Aplikasi, button"
-    assert scene.a11y.speak(dock.child("gear").child("action")) == "Pengaturan, button, dimmed"
+    assert scene.a11y.speak(dock.child("gear").child("action")) == "Pengaturan, button"
     assert scene.a11y.node(content.child("back")) is .None
 }
 
@@ -73,7 +73,11 @@ priv fn home_trip(from_content: bool, escape: bool) needs { ui.WindowHost } {
         if turn == 1 {
             press(mut runner, mut state, .Key { key: .Tab })
             assert current_focus(mut runner) == plus
-            if from_content { press(mut runner, mut state, .Key { key: .Tab }) }
+            if from_content {
+                press(mut runner, mut state, .Key { key: .Tab })
+                assert current_focus(mut runner) == dock.child("gear").child("action")
+                press(mut runner, mut state, .Key { key: .Tab })
+            }
             assert current_focus(mut runner) == target
             press(mut runner, mut state, .Key { key: .Enter })
             assert state.life.shell.nav.focus == .Back && state.route_focus

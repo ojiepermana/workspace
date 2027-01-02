@@ -1,4 +1,5 @@
 ./core/bootstrap.blood
+./core/commands.blood
 ./core/controls.blood
 ./core/home.blood
 ./core/lifecycle.blood
@@ -11,7 +12,9 @@
 ./package.lock
 ./release/main.blood
 ./test/main.blood
+./tests/commands_tests.blood
 ./tests/controls_tests.blood
+./tests/edit_tests.blood
 ./tests/home_tests.blood
 ./tests/lifecycle_tests.blood
 ./tests/navigation_tests.blood

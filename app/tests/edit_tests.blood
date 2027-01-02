@@ -1,0 +1,102 @@
+namespace workspace
+
+priv struct FieldState {
+    field: ui.TextField = ui.TextField {}
+    modal: bool = false
+    changes: u64 = 0
+    leaks: u64 = 0
+    globals: u64 = 0
+}
+priv enum FieldMsg { Changed { change: ui.FieldChange }, Leak, Global }
+
+priv fn field_draw(s: FieldState, mut v: ui.View<FieldMsg>) {
+    v.col("root", ui.Box { h: .Fill }) { mut v =>
+        if s.modal {
+            v.rect("modal", ui.Box { h: .Fill })
+        } else {
+            v.key(.Char { ch: ',' }, ui.Mods { cmd: true }, .Global)
+            v.key(.Space, ui.Mods {}, .Leak)
+            v.key(.Char { ch: 'a' }, ui.Mods { cmd: true }, .Leak)
+            v.text_field("field", "Teks", s.field, ui.FieldSpec { w: .Fill, h: .Fixed(30.0) }) { move change =>
+                .Changed { change: move change }
+            }
+        }
+    }
+}
+
+priv fn field_on(mut s: FieldState, move msg: FieldMsg, move cmds: ui.Cmds<FieldMsg>) -> ui.Cmds<FieldMsg> {
+    match move msg {
+        .Changed { change } => {
+            if !s.modal {
+                s.changes += 1
+                let _ = s.field.apply_change(change)
+            }
+        }
+        .Global => { if !s.modal { s.globals += 1 } }
+        .Leak => s.leaks += 1
+    }
+    cmds
+}
+
+priv fn field_input(mut w: ui.Scene<FieldMsg>, mut s: FieldState, mut sh: ui.FakeShell, ev: ui.Input) {
+    w.input_with(mut s, ev, field_draw, field_on)
+    let _ = w.step_with(s, mut sh, ui.OutlineText {}, field_draw)
+}
+
+test "AC-19 AC-26 Edit on focused TextField uses one menu or keyboard delivery" {
+    for via_menu in [false, true] {
+        let state = active_home()
+        let s = FieldState {}
+        let w = ui.Scene.open<FieldMsg>(96, 400.0, 300.0)
+        defer w.close()
+        let sh = ui.FakeShell {}
+        w.prefer(.Instant)
+        let _ = w.step_with(s, mut sh, ui.OutlineText {}, field_draw)
+        let id = ui.key("root").child("field")
+        field_input(mut w, mut s, mut sh, .Focus { id })
+        assert w.focused() == id
+        field_input(mut w, mut s, mut sh, .Key { key: .Char { ch: 'b' } })
+        field_input(mut w, mut s, mut sh, .Key { key: .Space })
+        assert s.field.value == "b " && s.changes == 2 && s.leaks == 0
+        assert !s.field.undo_stack.entries.is_empty()
+        field_input(mut w, mut s, mut sh, .Key { key: .Char { ch: ',' }, mods: ui.Mods { cmd: true } })
+        assert s.globals == 1 && s.changes == 2 && s.field.value == "b "
+        let codes: Vec<u32> = ['a','c','x','v','z']
+        for code in codes {
+            let cmd = ui.Mods { cmd: true }
+            let key = ui.KeyIn.Char { ch: code }
+            let edit = field_access(w.focused(), s.field, !w.clipboard.is_empty())
+            let context = menu_context(state, edit)
+            let item = match code { 'a' => 8u32, 'c' => 6u32, 'x' => 5u32, 'v' => 7u32, _ => 4u32 }
+            let action = if via_menu { menu_event(context, item) } else { keyboard_event(context, ui.keys(key, cmd)) }
+            let .Some(event) = move action else { assert false; return }
+            let target = dispatch_command(mut state, mut event, edit)
+            assert dispatch_command(mut state, mut event, edit) == .Rejected
+            assert edit_input(target, ui.key("other")) is .None
+            let .Some(input) = edit_input(target, w.focused()) else { assert false; return }
+            field_input(mut w, mut s, mut sh, input)
+            if code == 'a' { assert s.field.selected() == "b " }
+            if code == 'c' {
+                assert w.clipboard == "b "
+                s.field.read_only = true
+                let locked = field_access(id, s.field, true)
+                assert locked.permits(.CopyText) && locked.permits(.SelectAll)
+                assert !locked.permits(.Cut) && !locked.permits(.Paste) && !locked.permits(.Undo)
+                s.field.read_only = false
+            }
+            if code == 'x' || code == 'z' { assert s.field.value == "" }
+            if code == 'v' { assert s.field.value == "b " }
+            assert s.leaks == 0
+        }
+        let count = s.changes
+        s.modal = true
+        w.invalidate()
+        let _ = w.step_with(s, mut sh, ui.OutlineText {}, field_draw)
+        assert w.focused() != id && w.a11y.node(id) is .None
+        field_input(mut w, mut s, mut sh, .Key { key: .Space })
+        field_input(mut w, mut s, mut sh, .Key { key: .Char { ch: 'v' }, mods: ui.Mods { cmd: true } })
+        field_input(mut w, mut s, mut sh, .Key { key: .Char { ch: ',' }, mods: ui.Mods { cmd: true } })
+        assert s.globals == 1
+        assert count == s.changes && s.field.value == "" && s.leaks == 0
+    }
+}

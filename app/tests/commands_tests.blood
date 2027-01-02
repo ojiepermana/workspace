@@ -1,0 +1,276 @@
+namespace workspace
+
+priv fn active_home() -> WorkspaceWindow {
+    let state = controlled_window()
+    read_local(mut state.life.shell)
+    assert state.life.attach(44)
+    let _ = state.life.observe(foreground())
+    move state
+}
+
+priv fn issue(mut state: WorkspaceWindow, id: u32) -> CommandTarget {
+    let edit = EditAccess {}
+    let .Some(event) = menu_event(menu_context(state, edit), id) else { return .Rejected }
+    let result = dispatch_command(mut state, mut event, edit)
+    assert event.consumed && dispatch_command(mut state, mut event, edit) == .Rejected
+    result
+}
+
+test "AC-19 AC-26 five encoded menus map labels chords availability and checks to one action each" {
+    let state = active_home()
+    let labels = ["Workspace", "Edit", "Tampilan", "Jendela", "Bantuan"]
+    let actions = [
+        WorkspaceCommand.Settings, .Hide, .Quit, .Edit(.Undo), .Edit(.Cut), .Edit(.CopyText),
+        .Edit(.Paste), .Edit(.SelectAll), .Home, .Status, .Minimize, .Fullscreen, .Close, .Help
+    ]
+    for on in [true, false] {
+        let c = menu_context(state, EditAccess {})
+        state.menu.refresh(c)
+        let snapshot = ui.decode_menu(state.menu.wire.view_of())?
+        let groups = 0u64
+        let n = 0u64
+        for node in snapshot {
+            if node is .SubmenuStart { label } {
+                assert label == labels[groups]
+                groups += 1
+            }
+            if node is .Item { id, label, enabled, checked, chord } {
+                let action = actions[n]
+                n += 1
+                assert id.to_u64() == n && label == command_label(action)
+                assert enabled == !(action is .Edit(_))
+                assert checked == (action == .Status && on)
+                let chosen = menu_event(c, id)
+                assert chosen.is_some() == enabled
+                if chosen is .Some(input) { assert input.action == action }
+                assert chord == shortcut(action)
+                if chord is .Some(key) {
+                    let from_key = keyboard_event(c, key)
+                    assert from_key.is_some() == enabled
+                    if from_key is .Some(input) { assert input.action == action }
+                }
+            }
+        }
+        assert groups == 5 && n == 14 && menu_event(c, 0) is .None && menu_event(c, 15) is .None
+        assert issue(mut state, 10) == .Shell && state.life.shell.status_visible != on
+    }
+    assert issue(mut state, 2) == .Native(.Hide)
+    assert issue(mut state, 11) == .Native(.Minimize)
+    assert issue(mut state, 12) == .Fullscreen
+    assert issue(mut state, 14) == .Shell && state.help_visible
+    let scene = ui.Scene.open<WindowMsg>(192, MIN_W, MIN_H)
+    defer scene.close()
+    let sh = ui.FakeShell {}
+    let _ = scene.step_with(state, mut sh, ui.OutlineText {}, draw_window)
+    assert screen_text(scene, ui.key("workspace").child("body").child("help")) == HELP_DETAIL
+    assert issue(mut state, 14) == .Shell && !state.help_visible
+    assert issue(mut state, 1) == .Shell && state.life.shell.project().destination == .Panel(.Settings)
+    assert issue(mut state, 9) == .Shell && state.life.shell.project().destination == .Home(.Empty)
+}
+
+test "AC-17 AC-19 AC-22 stale owner modal visibility and quit close do not leak commands" {
+    for id in [3u32, 13u32] {
+        let state = active_home()
+        let edit = EditAccess { owner: ui.key("a"), paste: true }
+        let c = menu_context(state, edit)
+        let .Some(first) = menu_event(c, 7) else { assert false; return }
+        let .Some(second) = keyboard_event(c, ui.cmd("v")) else { assert false; return }
+        assert dispatch_command(mut state, mut first, EditAccess { owner: ui.key("b"), paste: true }) == .Rejected
+        assert dispatch_command(mut state, mut second, EditAccess { owner: edit.owner }) == .Rejected
+        let .Some(stale) = menu_event(c, 7) else { assert false; return }
+        navigate_home(mut state, .Plus)
+        assert dispatch_command(mut state, mut stale, edit) == .Rejected
+        assert menu_event(menu_context(state, edit), 7) is .None
+        let _ = host_signal(mut state.life, .Hide)
+        assert issue(mut state, 1) == .Rejected
+        let _ = state.life.observe(foreground())
+        let .Some(held) = menu_event(menu_context(state, edit), 10) else { assert false; return }
+        assert issue(mut state, id) == .Shell && state.life.begin_flush()
+        state.life.flushed(false)
+        assert state.life.phase == .AwaitChoice
+        let before = state.life.shell.clone()
+        assert dispatch_command(mut state, mut held, edit) == .Rejected
+        assert keyboard_event(menu_context(state, edit), ui.cmd(",")) is .None
+        for item in 1u32..15u32 { assert issue(mut state, item) == .Rejected }
+        navigate_home(mut state, .Gear)
+        assert state.life.shell == before
+    }
+}
+
+test "AC-05 AC-07 AC-13 AC-19 RC2 queued click and key never reach reinstalled A over B or panel" {
+    for source in [Activation.Click, Activation.Key] {
+        for panel in [false, true] {
+            let state = active_home()
+            state.life.shell = two_apps()
+            let owner = start_session(mut state.life.shell, 0)
+            let old = state.life.shell.entries[0].binding.clone()
+            let stale = IconEvent { source, binding: old.clone() }
+            if panel { navigate_home(mut state, .Gear) }
+            else { let _ = start_session(mut state.life.shell, 1) }
+            let b = SourceRow { id: "b", name: "B" }
+            let freed = update_list(mut state.life.shell, 2, [b.clone()])
+            assert freed.contains(.Release(owner.session))
+            replace_apps(mut state.life.shell, 3, [SourceRow { id: "a", name: "A" }, move b])
+            let before = state.life.shell.clone()
+            if panel { assert before.project().destination == .Panel(.Settings) && before.nav.primary is .Home }
+            else { assert before.selected() == .Some(1) }
+            assert activate_icon(mut state.life, mut stale).is_empty() && stale.consumed
+            assert state.life.input(.Deliver(.Control { mount: owner, key: "field" })).is_empty()
+            assert state.life.shell == before
+            let registered = before.entries[0].binding.clone()
+            assert old.generation != registered.generation
+            let fresh = IconEvent { source, binding: move registered }
+            let opened = activate_icon(mut state.life, mut fresh)
+            assert fresh.consumed && opened.contains(.Open(state.life.shell.ticket(0)))
+            assert activate_icon(mut state.life, mut fresh).is_empty()
+            let ticket = state.life.shell.ticket(0)
+            let next = complete_open(mut state.life.shell, ticket)
+            assert next.session != owner.session && state.life.shell.nav.selection_seq == before.nav.selection_seq + 1
+            assert state.life.shell.nav.overlay is .None && state.life.input(.Navigate(.Escape)).is_empty()
+            assert state.life.shell.project().mount == .Some(next)
+        }
+    }
+}
+
+priv fn settings_trip(origin: u32, replace: bool) needs { ui.WindowHost } {
+    let state = controlled_window()
+    read_local(mut state.life.shell)
+    let runner = ui.app.Runner.open_headless<ui.app.Main, WindowMsg>(.Scale1x)
+    defer runner.close()
+    let root = ui.key("workspace")
+    let dock = root.child("dock")
+    let plus = dock.child("plus").child("action")
+    let gear = dock.child("gear").child("action")
+    let body = root.child("body")
+    let content = body.child("content")
+    let add = content.child("add")
+    let back = content.child("back")
+    let toggle = content.child("status").child("toggle")
+    let target = if origin == 1 { plus } else if origin == 2 { gear } else { add }
+    let shortcut = ui.Input.Key { key: .Char { ch: ',' }, mods: ui.Mods { cmd: true } }
+    let turn: i32 = 0
+    runner.wake_now()
+    while runner.next(mut state, declare_window, |_id, s, mut v| draw_window(s, mut v), window_event) {
+        turn += 1
+        assert turn <= 5 && runner.open_count() == 1
+        assert state.life.attach(runner.window_handle(ui.app.MAIN))
+        repro_sample(mut state.life, 30.0)
+        assert restore_window(mut runner, mut state)
+        if turn == 1 {
+            for i in 0u32..origin { press(mut runner, mut state, .Key { key: .Tab }) }
+            assert current_focus(mut runner) == target && home_target(state.life.shell) == target
+            if replace || origin == 2 { press(mut runner, mut state, .Key { key: .Enter }) }
+            else if origin == 1 { assert issue(mut state, 1) == .Shell }
+            else { press(mut runner, mut state, shortcut) }
+            assert state.route_focus
+        } else if turn == 2 && replace {
+            assert current_focus(mut runner) == back
+            press(mut runner, mut state, shortcut)
+            assert state.route_focus
+        } else if turn == (if replace { 3 } else { 2 }) {
+            assert current_focus(mut runner) == toggle && !state.route_focus
+            let .Some(ix) = runner.find_slot(ui.app.MAIN) else { assert false; return }
+            let .Some(slot) = runner.take_slot(ix) else { assert false; return }
+            assert screen_text(slot.session.scene, body.child("toolbar").child("title")) == "Pengaturan"
+            assert slot.session.scene.a11y.speak(gear) == "Pengaturan, button, selected"
+            assert slot.session.scene.a11y.speak(plus) == "Tambah Aplikasi, button"
+            assert slot.session.scene.a11y.node(add) is .None
+            let .Some(node) = slot.session.scene.a11y.node(toggle) else { assert false; return }
+            assert node.role is .Switch && (node.flags & ui.CHECKED) != 0u8 && node.bounds.h == TARGET
+            assert screen_text(slot.session.scene, toggle) == STATUS_LABEL
+            runner.restore_slot(ix, move slot)
+            let before = state.life.shell.clone()
+            press(mut runner, mut state, shortcut)
+            navigate_home(mut state, .Gear)
+            assert issue(mut state, 1) == .Shell && state.life.shell == before && !state.route_focus
+            for goal in [back, plus, gear, toggle] {
+                press(mut runner, mut state, .Key { key: .Tab })
+                assert current_focus(mut runner) == goal && home_target(state.life.shell) == goal
+            }
+            for goal in [gear, plus, back, toggle] {
+                press(mut runner, mut state, .Key { key: .Tab, mods: ui.Mods { shift: true } })
+                assert current_focus(mut runner) == goal && home_target(state.life.shell) == goal
+            }
+            press(mut runner, mut state, .Key { key: .Space })
+            assert !state.life.shell.status_visible
+        } else if turn == (if replace { 4 } else { 3 }) {
+            let .Some(ix) = runner.find_slot(ui.app.MAIN) else { assert false; return }
+            let .Some(slot) = runner.take_slot(ix) else { assert false; return }
+            let .Some(node) = slot.session.scene.a11y.node(toggle) else { assert false; return }
+            assert (node.flags & ui.CHECKED) == 0u8 && slot.session.scene.rect_of(body.child("status")) is .None
+            runner.restore_slot(ix, move slot)
+            assert current_focus(mut runner) == toggle
+            press(mut runner, mut state, .Key { key: .Escape })
+            assert state.life.shell.nav.overlay is .None
+        } else {
+            assert current_focus(mut runner) == target && home_target(state.life.shell) == target
+            let .Some(ix) = runner.find_slot(ui.app.MAIN) else { assert false; return }
+            let .Some(slot) = runner.take_slot(ix) else { assert false; return }
+            assert slot.session.scene.a11y.node(toggle) is .None && slot.session.scene.a11y.node(back) is .None
+            assert slot.session.scene.a11y.node(add) is .Some(_)
+            runner.restore_slot(ix, move slot)
+            assert !state.life.shell.status_visible && state.life.shell.project().destination == .Home(.Empty)
+            assert issue(mut state, 10) == .Shell && state.life.shell.status_visible
+            runner.request_quit()
+        }
+        runner.invalidate(ui.app.MAIN)
+        runner.wake_now()
+    }
+    assert turn == (if replace { 5 } else { 4 })
+}
+
+test "AC-02 AC-03 AC-17 AC-26 AC-28 gear menu and Cmd comma preserve first focus and one Escape" {
+    provide { ui.WindowHost } {
+        for trigger in [1u32, 2u32, 3u32] {
+            settings_trip(trigger, false)
+            if trigger != 2 { settings_trip(trigger, true) }
+        }
+    }
+}
+
+test "AC-05 AC-17 AC-19 AC-28 Home from menu preserves suspended session and stale switch cannot write" {
+    let state = active_home()
+    state.life.shell = two_apps()
+    let a = start_session(mut state.life.shell, 0)
+    assert issue(mut state, 1) == .Shell
+    let binding = current_panel(state.life.shell)
+    navigate_home(mut state, .Plus)
+    assert state.life.shell.nav.focus == .Back
+    assert issue(mut state, 1) == .Shell && current_panel(state.life.shell) != binding
+    let _ = state.life.input(.PanelStatus { binding, visible: false })
+    assert state.life.shell.status_visible
+    let _ = state.life.input(.Navigate(.Escape))
+    let .Some(restored) = state.life.shell.project().mount else { assert false; return }
+    assert restored.session == a.session && restored.mount_seq != a.mount_seq
+    assert issue(mut state, 9) == .Shell && state.life.shell.project().destination == .Home(.Ready)
+    assert state.life.shell.entries[0].session is .Some(_)
+    assert state.life.input(.Deliver(.Control { mount: restored, key: "field" })).is_empty()
+    let event = IconEvent { source: .Key, binding: state.life.shell.entries[0].binding.clone() }
+    assert activate_icon(mut state.life, mut event).contains(.Activate(a.session))
+}
+
+test "AC-19 AC-22 one dispatch for each shell shortcut matches its item and rejects unbound keys" {
+    let ids = [1u32, 2u32, 3u32, 11u32, 12u32, 13u32]
+    let chords = [
+        ui.cmd(","), ui.cmd("h"), ui.cmd("q"), ui.cmd("m"),
+        ui.keys(.Char { ch: 'f' }, ui.Mods { cmd: true, ctrl: true }), ui.cmd("w")
+    ]
+    for i in 0u64..ids.len() {
+        let via_item = active_home()
+        let via_key = active_home()
+        let edit = EditAccess {}
+        let c = menu_context(via_key, edit)
+        assert keyboard_event(c, ui.cmd("f")) is .None
+        assert keyboard_event(c, ui.keys(.Space, ui.Mods {})) is .None
+        assert keyboard_event(c, ui.keys(.Escape, ui.Mods {})) is .None
+        let .Some(event) = keyboard_event(c, chords[i]) else { assert false; return }
+        let target = dispatch_command(mut via_key, mut event, edit)
+        assert event.consumed && target != .Rejected
+        assert dispatch_command(mut via_key, mut event, edit) == .Rejected
+        assert target == issue(mut via_item, ids[i])
+        assert via_key.life.shell == via_item.life.shell && via_key.life.phase == via_item.life.phase
+        assert via_key.route_focus == via_item.route_focus
+        if ids[i] == 1 { assert via_key.life.shell.nav.selection_seq == 1 }
+        if ids[i] == 3 || ids[i] == 13 { assert via_key.life.phase == .QuitRequested }
+    }
+}

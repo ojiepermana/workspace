@@ -1,0 +1,217 @@
+namespace workspace
+
+@derive(Copy, Eq)
+enum EditOp { Cut, CopyText, Paste, Undo, SelectAll }
+
+@derive(Copy, Eq)
+enum WorkspaceCommand { Settings, Hide, Quit, Edit(EditOp), Home, Status, Minimize, Fullscreen, Close, Help }
+
+@derive(Copy, Eq)
+enum CommandSource { Gear, Menu, Keyboard }
+
+@derive(Copy, Eq)
+struct EditAccess {
+    owner: ui.Id = ui.Id.none()
+    cut: bool = false
+    copy: bool = false
+    paste: bool = false
+    undo: bool = false
+    select_all: bool = false
+}
+
+fn field_access(id: ui.Id, field: ui.TextField, pasteable: bool) -> EditAccess {
+    let selected = !field.selection.empty()
+    EditAccess {
+        owner: id, cut: selected && !field.read_only, copy: selected
+        paste: pasteable && !field.read_only
+        undo: !field.read_only && !field.undo_stack.entries.is_empty()
+        select_all: !field.value.is_empty()
+    }
+}
+
+fn EditAccess.permits(access: EditAccess, op: EditOp) -> bool {
+    if access.owner.is_none() { return false }
+    match op {
+        .Cut => access.cut
+        .CopyText => access.copy
+        .Paste => access.paste
+        .Undo => access.undo
+        .SelectAll => access.select_all
+    }
+}
+
+@derive(Copy, Eq)
+struct MenuContext {
+    enabled: bool
+    status: bool
+    help: bool
+    selection: u64
+    edit: EditAccess
+}
+
+fn menu_context(state: WorkspaceWindow, edit: EditAccess) -> MenuContext {
+    let shell = state.life.shell
+    MenuContext {
+        enabled: state.life.interactive(), status: shell.status_visible
+        help: state.help_visible, selection: shell.nav.selection_seq
+        edit: if shell.nav.overlay is .None { edit } else { EditAccess {} }
+    }
+}
+
+fn edit_code(op: EditOp) -> u32 {
+    match op { .Cut => 'x', .CopyText => 'c', .Paste => 'v', .Undo => 'z', .SelectAll => 'a' }
+}
+
+fn shortcut(command: WorkspaceCommand) -> Option<ui.KeyChord> {
+    match command {
+        .Settings => .Some(ui.cmd(","))
+        .Hide => .Some(ui.cmd("h"))
+        .Quit => .Some(ui.cmd("q"))
+        .Edit(op) => .Some(ui.keys(.Char { ch: edit_code(op) }, ui.Mods { cmd: true }))
+        .Minimize => .Some(ui.cmd("m"))
+        .Fullscreen => .Some(ui.keys(.Char { ch: 'f' }, ui.Mods { ctrl: true, cmd: true }))
+        .Close => .Some(ui.cmd("w"))
+        .Home | .Status | .Help => .None
+    }
+}
+
+priv fn declare_item(mut m: ui.Menu<WorkspaceCommand>, c: MenuContext, action: WorkspaceCommand) {
+    m.item(command_label(action), action)
+    if shortcut(action) is .Some(chord) { m.key(chord) }
+    let enabled = c.enabled
+    if action is .Edit(op) { enabled = enabled && c.edit.permits(op) }
+    m.enabled(enabled)
+    if action == .Status { m.checked(c.status) }
+    if action == .Help { m.checked(c.help) }
+}
+
+fn workspace_menu(c: MenuContext) -> ui.Menu<WorkspaceCommand> {
+    let m = ui.Menu.new<WorkspaceCommand>()
+    m.menu(HOME_TITLE) { mut items =>
+        declare_item(mut items, c, .Settings)
+        items.line()
+        declare_item(mut items, c, .Hide)
+        declare_item(mut items, c, .Quit)
+    }
+    m.menu(EDIT_MENU) { mut items =>
+        declare_item(mut items, c, .Edit(.Undo))
+        items.line()
+        declare_item(mut items, c, .Edit(.Cut))
+        declare_item(mut items, c, .Edit(.CopyText))
+        declare_item(mut items, c, .Edit(.Paste))
+        declare_item(mut items, c, .Edit(.SelectAll))
+    }
+    m.menu(VIEW_MENU) { mut items =>
+        declare_item(mut items, c, .Home)
+        declare_item(mut items, c, .Status)
+    }
+    m.menu(WINDOW_MENU) { mut items =>
+        declare_item(mut items, c, .Minimize)
+        declare_item(mut items, c, .Fullscreen)
+        declare_item(mut items, c, .Close)
+    }
+    m.menu(HELP_MENU) { mut items => declare_item(mut items, c, .Help) }
+    move m
+}
+
+// Pin G00a menyediakan codec, tetapi tidak memasang wire pada NSMenu.
+// Simpan snapshot terbaru agar adapter instalasi S16 memakai definisi yang sama.
+struct MenuAdapter {
+    context: Option<MenuContext> = .None
+    wire: std.bytes.Bytes = std.bytes.Bytes.new()
+}
+
+fn MenuAdapter.refresh(mut adapter: MenuAdapter, c: MenuContext) {
+    if adapter.context == .Some(c) { return }
+    let menu = workspace_menu(c)
+    menu.encode(mut adapter.wire)
+    adapter.context = .Some(c)
+}
+
+@derive(Copy, Eq)
+enum CommandTarget { Native(HostSignal), Fullscreen, Field { id: ui.Id, op: EditOp }, Shell, Rejected }
+
+struct CommandEvent {
+    source: CommandSource
+    action: WorkspaceCommand
+    issued: MenuContext
+    consumed: bool = false
+}
+
+// Menu.take menghabiskan satu payload tetapi tidak memeriksa enabled.
+// Pemeriksaan kedua saat dispatch melindungi perubahan pemilik di tengah antrean.
+fn menu_event(c: MenuContext, id: u32) -> Option<CommandEvent> {
+    let menu = workspace_menu(c)
+    if !menu.is_enabled(id) { return .None }
+    let .Some(action) = menu.take(id) else { return .None }
+    .Some(CommandEvent { source: .Menu, action, issued: c })
+}
+
+fn keyboard_event(c: MenuContext, chord: ui.KeyChord) -> Option<CommandEvent> {
+    let menu = workspace_menu(c)
+    let selected = 0u32
+    for node in menu.nodes() {
+        if node is .Item { id, enabled, chord: key, .. } {
+            if enabled && key == .Some(chord) { selected = id; break }
+        }
+    }
+    let .Some(action) = menu.take(selected) else { return .None }
+    .Some(CommandEvent { source: .Keyboard, action, issued: c })
+}
+
+fn dispatch_command(mut state: WorkspaceWindow, mut event: CommandEvent, edit: EditAccess) -> CommandTarget {
+    if event.consumed { return .Rejected }
+    event.consumed = true
+    let current = menu_context(state, edit)
+    if !current.enabled || !event.issued.enabled || current.selection != event.issued.selection { return .Rejected }
+    let previous = state.life.shell.nav.selection_seq
+    match event.action {
+        .Settings => {
+            let trigger: Option<FocusKey> = if event.source == .Gear { .Some(.Gear) } else { .None }
+            let _ = state.life.input(.Navigate(.Present { panel: .Settings, trigger }))
+        }
+        .Home => { let _ = state.life.input(.Navigate(.Home)) }
+        .Status => { let _ = state.life.input(.MenuStatus(!current.status)) }
+        .Edit(op) => {
+            if current.edit.owner != event.issued.edit.owner ||
+                !event.issued.edit.permits(op) || !current.edit.permits(op) { return .Rejected }
+            return .Field { id: current.edit.owner, op }
+        }
+        .Help => state.help_visible = !state.help_visible
+        .Hide => return .Native(.Hide)
+        .Minimize => return .Native(.Minimize)
+        .Fullscreen => return .Fullscreen
+        .Close => { let _ = state.life.request_exit(.CloseShortcut) }
+        .Quit => { let _ = state.life.request_exit(.Quit) }
+    }
+    if state.life.shell.nav.selection_seq != previous {
+        state.route_focus = true
+        state.help_visible = false
+    }
+    .Shell
+}
+
+// Jangan kirim ulang event keyboard yang sudah dikonsumsi field atau menu host.
+fn edit_input(target: CommandTarget, focused: ui.Id) -> Option<ui.Input> {
+    if target is .Field { id, op } {
+        if id == focused && !id.is_none() {
+            return .Some(.Key { key: .Char { ch: edit_code(op) }, mods: ui.Mods { cmd: true } })
+        }
+    }
+    .None
+}
+
+@derive(Copy, Eq)
+enum Activation { Click, Key }
+
+struct IconEvent {
+    source: Activation
+    binding: IconBinding
+    consumed: bool = false
+}
+
+fn activate_icon(mut life: Lifecycle, mut event: IconEvent) -> Vec<ShellEffect> {
+    if event.consumed { return [] }
+    event.consumed = true
+    life.input(.Navigate(.Select(event.binding.clone())))
+}

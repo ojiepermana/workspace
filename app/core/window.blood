@@ -1,7 +1,9 @@
 namespace workspace
 
 @derive(Copy, Eq)
-enum WindowMsg { Home(HomeAction), RouteFocus, Style(Appearance), Close, CloseShortcut, Quit, Host(HostSignal), Saved, Failed, Refocus, Retry, Skip }
+enum WindowMsg { Home(HomeAction), RouteFocus, Style(Appearance), Close, Quit,
+    Shortcut(ui.KeyChord), Status { binding: PanelBinding, visible: bool },
+    Focused(HomeAction), ToggleFocus(PanelBinding), Host(HostSignal), Saved, Failed, Refocus, Retry, Skip }
 
 @derive(Copy, Eq)
 enum HostSignal { Hide, Minimize, Sleep, Wake, Reopen, Focus(bool), Restored }
@@ -50,6 +52,8 @@ struct WorkspaceWindow {
     focus_pending: bool = true
     skip_focused: bool = false
     route_focus: bool = false
+    menu: MenuAdapter = MenuAdapter {}
+    help_visible: bool = false
 }
 
 fn declare_window(state: WorkspaceWindow, mut host: ui.app.Shell<ui.app.Main, WindowMsg>) {
@@ -96,7 +100,27 @@ fn window_event(mut state: WorkspaceWindow, move msg: WindowMsg, mut cmds: ui.Cm
         }
         .Style(next) => state.appearance = next
         .Close => { let _ = state.life.request_exit(.Close) }
-        .CloseShortcut => { let _ = state.life.request_exit(.CloseShortcut) }
+        .Shortcut(chord) => {
+            let edit = EditAccess {}
+            if move keyboard_event(menu_context(state, edit), chord) is .Some(event) {
+                let _ = dispatch_command(mut state, mut event, edit)
+            }
+        }
+        .Status { binding, visible } => { let _ = state.life.input(.PanelStatus { binding, visible }) }
+        .Focused(action) => {
+            if state.route_focus { return }
+            let focus: FocusEvent = match action {
+                .Plus => .Shell(.Plus)
+                .Gear => .Shell(.Gear)
+                .Content => .Shell(.HomeAdd)
+                .RetryList(_) => .Shell(.RetrySource)
+                .Back(binding) => .Panel { binding, key: .Back }
+            }
+            let _ = state.life.input(.Focus(move focus))
+        }
+        .ToggleFocus(binding) => {
+            if !state.route_focus { let _ = state.life.input(.Focus(.Panel { binding, key: .ToggleStatus })) }
+        }
         .Quit => { let _ = state.life.request_exit(.Quit) }
         .Host(signal) => { let _ = host_signal(mut state.life, signal) }
         .Saved => state.life.flushed(true)
@@ -170,6 +194,8 @@ priv fn decision_focus(skip: bool) -> ui.Id {
 }
 
 fn restore_window(mut runner: ui.app.Runner<ui.app.Main, WindowMsg>, mut state: WorkspaceWindow) -> bool needs { ui.WindowHost } {
+    let context = menu_context(state, EditAccess {})
+    state.menu.refresh(context)
     if state.life.reveal && !state.life.show_sent && state.life.status.awake {
         let accepted = ui.WindowHost.set_visible(state.life.handle, 1) == 1
         state.life.shown(accepted)
