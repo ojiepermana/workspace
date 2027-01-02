@@ -128,7 +128,7 @@ fn MenuAdapter.refresh(mut adapter: MenuAdapter, c: MenuContext) {
     adapter.context = .Some(c)
 }
 
-@derive(Copy, Eq)
+@derive(Eq)
 enum CommandTarget { Native(HostSignal), Fullscreen, Field { id: ui.Id, op: EditOp }, Shell, Rejected }
 
 struct CommandEvent {
@@ -192,8 +192,10 @@ fn dispatch_command(mut state: WorkspaceWindow, mut event: CommandEvent, edit: E
 }
 
 // Jangan kirim ulang event keyboard yang sudah dikonsumsi field atau menu host.
-fn edit_input(target: CommandTarget, focused: ui.Id) -> Option<ui.Input> {
-    if target is .Field { id, op } {
+// Ambil sekali sebelum pemeriksaan fokus. Perubahan fokus membatalkan pengiriman.
+fn edit_input(mut target: CommandTarget, focused: ui.Id) -> Option<ui.Input> {
+    let pending = std.mem.replace(mut target, CommandTarget.Rejected)
+    if pending is .Field { id, op } {
         if id == focused && !id.is_none() {
             return .Some(.Key { key: .Char { ch: edit_code(op) }, mods: ui.Mods { cmd: true } })
         }

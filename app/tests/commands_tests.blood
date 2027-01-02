@@ -13,7 +13,7 @@ priv fn issue(mut state: WorkspaceWindow, id: u32) -> CommandTarget {
     let .Some(event) = menu_event(menu_context(state, edit), id) else { return .Rejected }
     let result = dispatch_command(mut state, mut event, edit)
     assert event.consumed && dispatch_command(mut state, mut event, edit) == .Rejected
-    result
+    move result
 }
 
 test "AC-19 AC-26 five encoded menus map labels chords availability and checks to one action each" {

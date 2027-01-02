@@ -72,9 +72,13 @@ test "AC-19 AC-26 Edit on focused TextField uses one menu or keyboard delivery" 
             let .Some(event) = move action else { assert false; return }
             let target = dispatch_command(mut state, mut event, edit)
             assert dispatch_command(mut state, mut event, edit) == .Rejected
-            assert edit_input(target, ui.key("other")) is .None
-            let .Some(input) = edit_input(target, w.focused()) else { assert false; return }
+            let .Some(input) = edit_input(mut target, w.focused()) else { assert false; return }
+            let before = s.changes
             field_input(mut w, mut s, mut sh, input)
+            if move edit_input(mut target, w.focused()) is .Some(again) {
+                field_input(mut w, mut s, mut sh, again)
+            }
+            if code == 'v' { assert s.changes == before + 1 && s.field.value == "b " }
             if code == 'a' { assert s.field.selected() == "b " }
             if code == 'c' {
                 assert w.clipboard == "b "
@@ -99,4 +103,15 @@ test "AC-19 AC-26 Edit on focused TextField uses one menu or keyboard delivery" 
         assert s.globals == 1
         assert count == s.changes && s.field.value == "" && s.leaks == 0
     }
+}
+
+test "AC-19 a field losing focus consumes the pending paste even when focus returns" {
+    let state = active_home()
+    let owner = ui.key("target")
+    let edit = EditAccess { owner, paste: true }
+    let .Some(event) = menu_event(menu_context(state, edit), 7) else { assert false; return }
+    let target = dispatch_command(mut state, mut event, edit)
+    assert target == .Field { id: owner, op: .Paste }
+    assert edit_input(mut target, ui.key("other")) is .None
+    assert edit_input(mut target, owner) is .None
 }
