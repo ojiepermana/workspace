@@ -217,3 +217,31 @@ test "AC-21 confirmed move before oversized transition should survive" {
     state.restore.collect(mut state.prefs)
     assert state.prefs.active.normalFrame == .Some(a)
 }
+
+test "AC-21 lost metrics before fullscreen preserve the last confirmed pair or the original frame" {
+    let area = ui.Rect.new(0.0, 0.0, 1280.0, 760.0)
+    let full = ui.Rect.new(0.0, 0.0, 1280.0, 800.0)
+    let old = SavedFrame { x: 40.0, y: 60.0, width: 850.0, height: 520.0 }
+    let a = SavedFrame { x: 80.0, ..old }
+    let b = SavedFrame { x: 10.0, y: 10.0, width: 1200.0, height: 740.0 }
+    let whole = SavedFrame { x: 0.0, y: 0.0, width: 1280.0, height: 800.0 }
+    for confirmed in [false, true] {
+        let s = active_home()
+        s.prefs.active.normalFrame = .Some(old)
+        let expected = if confirmed { a } else { old }
+        for f in [old, a, a, b, whole] {
+            if !confirmed && f == a { continue }
+            let info = ui.WindowInfo { w: f.width, h: f.height, scale: 1.0, focused: true }
+            record_host_frame(mut s, info, f, area, full, 20)
+            if f == b {
+                missing_display(mut s)
+                missing_display(mut s)
+                assert !s.life.status.screen_valid && s.restore.candidate is .None
+                assert s.restore.last == .Some(expected) && s.prefs.active.normalFrame == .Some(expected)
+            }
+        }
+        assert s.life.mode == .Fullscreen && s.restore.recheck
+        s.restore.collect(mut s.prefs)
+        assert s.prefs.active.normalFrame == .Some(expected) && s.prefs.dirty == confirmed
+    }
+}

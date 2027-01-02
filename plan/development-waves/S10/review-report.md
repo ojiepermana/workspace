@@ -40,3 +40,38 @@ Saat menunggu keputusan, hitung penempatan aman untuk tampilan modal pada layar 
 ## Cakupan pengujian
 
 Laporan pengembangan mencatat 81/81 untuk R dan U, pengujian disk serta pengamatan keyboard di satu layar. Reviewer memeriksa sumber dan laporan. Tester menjalankan build dan regresi secara terpisah. Fixture fullscreen di `app/tests/restoration.sh:54` memasok mode transisi secara langsung sehingga melewati klasifikasi dan pengambilan kandidat oleh adapter. Fixture modal mengirim status layar valid setelah Reopen sehingga luput memeriksa pemulihan pada monitor yang berubah.
+
+# Review, main, 2027-01-02 · S10-review02
+
+**Reviewed by**: gpt-6.2-sol high (penulis gpt-6.3-astra, metadata dikonfirmasi Leader)
+**Scope**: 9 berkas, main `a17cffef..16542b7a`, di luar keluaran Graphify
+**Verdict**: Changes requested
+
+## Ringkasan
+
+Kedua reproduksi awal BUG-001 kini tertangani. Pasangan normal terakhir bertahan ketika sampel berikutnya langsung memasuki transisi atau fullscreen. Modal memulihkan posisi dan menunggu konfirmasi sebelum kedua pilihan aktif. Namun satu pembacaan metrik yang gagal di tengah urutan fullscreen masih mempromosikan sampel animasi ke dokumen.
+
+## Major
+
+### 🟠 Hilangnya metrik di tengah transisi menyimpan ukuran animasi, `app/core/window.blood:242`
+
+**Masalah**
+
+Gunakan urutan pada `app/tests/restoration_tests.blood:157` dengan satu panggilan `missing_display` sesudah B, sebelum fullscreen. Setelah A, A, B, nilai `life.normal` masih A dan `life.mode` masih Normal. Saat `window_display` gagal sekali, `missing_display` memanggil `suspend_frame`. Baris 232 sampai 235 mengambil B langsung ke `prefs.active.normalFrame` dan `restore.last` meski B belum terkonfirmasi. Kandidat kemudian kosong sehingga baris 276 melewatkan perlindungan ketika fullscreen tiba. Flush menulis B.
+
+**Dampak**
+
+Saat konfigurasi layar berubah di tengah animasi, pengguna dapat kehilangan posisi dan ukuran normal A pada peluncuran berikutnya. Ini melanggar aturan metrik hilang pada 0010 dan frame stabil AC-21 dari 0005. Urutannya dapat diuji di G06b dengan metrik terkendali.
+
+**Perbaikan**
+
+Untuk metrik hilang, ambil hanya pasangan normal terkonfirmasi bila tersedia dan pertahankan frame sah terakhir bila pasangan belum ada. Gunakan aturan yang sama dengan jalur transisi di baris 276. Pertahankan regresi perpindahan terakhir sebelum minimize. Sisipkan kegagalan metrik antara B dan fullscreen pada fixture proses, lalu periksa byte dokumen setelah keluar serta ukuran pada proses berikutnya. Periksa juga pasangan perpindahan stabil sebelum metrik hilang.
+
+## Kekuatan
+
+* Jalur `observe_choice` menahan keputusan pada irisan satu pt dan membuka kedua pilihan sesudah posisi terkonfirmasi pada handle yang sama. Snapshot tetap beku.
+* Uji proses fullscreen kini menggunakan klasifikasi adapter yang sama dengan produk dan membandingkan byte di disk.
+
+## Cakupan pengujian
+
+Reviewer menelusuri sumber dan laporan pada revisi ini. Tester menjalankan build secara terpisah. Bukti mencatat 84/84 untuk R dan U serta dua pilihan keyboard setelah gangguan posisi pada satu layar. Kasus metrik hilang di `app/tests/restoration_tests.blood:68` memakai frame yang sudah stabil tanpa kandidat. Fixture di `app/tests/restoration.sh:66` menjalankan pelepasan layar dalam proses baru. Keduanya melewatkan kegagalan di tengah animasi. Dua monitor fisik dan wake alami tetap dijadwalkan di S16 G00b.

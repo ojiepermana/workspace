@@ -138,7 +138,8 @@ fn window_event(mut state: WorkspaceWindow, move msg: WindowMsg, mut cmds: ui.Cm
         .Quit => { let _ = state.life.request_exit(.Quit) }
         .Host(signal) => {
             if signal == .Wake { state.restore.recheck = true }
-            if signal == .Sleep || signal == .Minimize || signal == .Hide {
+            if signal == .Sleep { suspend_stable(mut state) }
+            if signal == .Minimize || signal == .Hide {
                 suspend_frame(mut state)
             }
             let _ = host_signal(mut state.life, signal)
@@ -237,9 +238,23 @@ priv fn suspend_frame(mut state: WorkspaceWindow) {
     state.restore.candidate = .None
 }
 
+// Saat metrik terputus atau animasi membesar, satu pembacaan dapat
+// berasal dari transisi. Pertahankan pasangan normal terkonfirmasi.
+priv fn suspend_stable(mut state: WorkspaceWindow) {
+    if state.restore.frozen { return }
+    let pending = state.restore.due.is_some() && state.restore.candidate.is_some()
+    state.restore.candidate = .None
+    if !pending { return }
+    let .Some(stable) = state.life.normal else { return }
+    state.restore.candidate = .Some(SavedFrame {
+        x: stable.x, y: stable.y, width: stable.w, height: stable.h
+    })
+    suspend_frame(mut state)
+}
+
 priv fn missing_display(mut state: WorkspaceWindow) {
     state.restore.recheck = true
-    suspend_frame(mut state)
+    suspend_stable(mut state)
     let status = WindowStatus { focused: false, screen_valid: false, ..state.life.status }
     let _ = state.life.observe(status)
 }
@@ -271,16 +286,7 @@ priv fn record_host_frame(mut state: WorkspaceWindow, info: ui.WindowInfo, curre
     let valid = current.width <= area.w && current.height <= area.h &&
         overlap(current, SavedFrame { x: area.x, y: area.y, width: area.w, height: area.h }) > 0.0
     let mode: FrameMode = if fullscreen { .Fullscreen } else if valid { .Normal } else { .Transition }
-    // Saat animasi membesar, satu pembacaan yang masih muat bisa
-    // mendahului fullscreen. Hanya ambil pasangan normal terkonfirmasi.
-    if mode != .Normal && state.restore.due.is_some() && state.restore.candidate.is_some() {
-        if state.life.normal is .Some(stable) {
-            state.restore.candidate = .Some(SavedFrame {
-                x: stable.x, y: stable.y, width: stable.w, height: stable.h
-            })
-            suspend_frame(mut state)
-        }
-    }
+    if mode != .Normal { suspend_stable(mut state) }
     if fullscreen { state.restore.recheck = true }
     sample_window(mut state.life, info, frame, area, full)
     state.restore.sample(mode, current, now)

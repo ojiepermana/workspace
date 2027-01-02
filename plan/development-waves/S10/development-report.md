@@ -54,3 +54,11 @@ Hasil ini menggantikan hitungan awal di atas. [BUG-001](bugs/BUG-001.md) merinci
 | U | `4a9c495c02760a91babbb5be5d5303a3d599c6d930514f433067c37a349f65d1` | PID 5297 dan 5448 memulihkan pilihan keyboard setelah minimize dan Cmd+Q. PID 5768 dan 6861 mengulang setelah posisi modal terganggu |
 
 Pengamat native sementara menjalankan `sh journey`, `sh oversize`, varian `sh journey` untuk pergeseran modal dan `sh idle`, semua exit 0. Nol upaya jaringan terukur pada pengamat. PID 7805 saat diam, enam sampel, CPU 0,0%, waktu CPU 0,14 ke 0,15 detik, RSS 94.704 ke 94.496 KiB, tidak ada berkas preferensi. Keterbatasan S15 dan S16 di atas tetap berlaku.
+
+## Verifikasi ulang setelah review kedua
+
+[BUG-002](bugs/BUG-002.md) menambah interupsi metrik di tengah animasi. Perintah tabel dan empat pengamatan native sementara diulang, seluruhnya keluar 0. Hasil terbaru R dan U 85/85, 13 kontrol negatif, sebelas proses restoration termasuk interrupted dan regresi G06a lengkap. Smoke PID 19272, 19397, 19477, 19497 lulus isolasi.
+
+- R SHA-256 `164078c8130bee20c56218e9a7c9200a11204a4f7f7191d0f799954b53d9a460`. PID 19628, 20495 dan 20643 memulihkan (40,55,1100,700) lalu (80,72,850,520) di Beranda dengan bilah tersembunyi. PID 21650 menyesuaikan ukuran ke 1710 × 1039.
+- U SHA-256 `a663bceaea80cdd63996df03eea8133796cf99fd0a849b990648399f2ee132e2`. PID 20662 dan 20699 memulihkan handle 42176 dan 42186 dari minimize, lalu Enter atau Tab dan Spasi. PID 21746 dan 21818 memulihkan modal dari x −1060 dan −1099 ke x 0 pada handle 42205 dan 42215. Retry menghapus pending setelah menyimpan A, lewati mempertahankan kedua berkas. Nol upaya jaringan teramati.
+- PID 22092 diam, enam sampel CPU 0,0%, waktu CPU 0,14 hingga 0,15 detik, RSS 94.592 hingga 94.384 KiB dan tanpa preferensi baru.

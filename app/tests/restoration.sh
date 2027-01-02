@@ -49,7 +49,7 @@ priv fn scenario(move profile: Profile, action: str) -> u8 needs { std.sys.Fs, s
     } else if action == "resize" {
         if start != moved || state.life.shell.status_visible || restored_frame(start, [main, left]) != .Some(moved) { return 7 }
         state.restore.sample(.Normal, sized, 10)
-    } else if action == "fullscreen" {
+    } else if action == "fullscreen" || action == "interrupted" {
         if start != sized || state.life.shell.status_visible { return 8 }
         let area = ui.Rect.new(-1440.0, 0.0, 1440.0, 900.0)
         let full = ui.Rect.new(-1440.0, 0.0, 1440.0, 940.0)
@@ -58,6 +58,7 @@ priv fn scenario(move profile: Profile, action: str) -> u8 needs { std.sys.Fs, s
         for f in [sized, sized, growing, whole] {
             let info = ui.WindowInfo { w: f.width, h: f.height, scale: 1.0, focused: true }
             record_host_frame(mut state, info, f, area, full, 20)
+            if action == "interrupted" && f == growing { missing_display(mut state) }
         }
         if state.life.mode != .Fullscreen || state.restore.last != .Some(sized) { return 23 }
     } else if action == "detach" {
@@ -139,6 +140,8 @@ test ! -e "$marker"
 run_case resize
 cp "$target" "$work/normal"
 run_case fullscreen
+cmp "$target" "$work/normal"
+run_case interrupted
 cmp "$target" "$work/normal"
 run_case detach
 run_case check
