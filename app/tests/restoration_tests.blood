@@ -143,3 +143,77 @@ test "AC-20 AC-22 temporary defaults ignore injected quit failures and discard t
         assert !std.sys.Fs.exists(s.profile.preferences)?
     }
 }
+
+test "AC-21 entering fullscreen discards an unconfirmed animation sample" {
+    let state = active_home()
+    let area = ui.Rect.new(0.0, 0.0, 1280.0, 760.0)
+    let full = ui.Rect.new(0.0, 0.0, 1280.0, 800.0)
+    let a = SavedFrame { x: 80.0, y: 60.0, width: 850.0, height: 520.0 }
+    let b = SavedFrame { x: 10.0, y: 10.0, width: 1200.0, height: 740.0 }
+    let whole = SavedFrame { x: 0.0, y: 0.0, width: 1280.0, height: 800.0 }
+    state.prefs.active.normalFrame = .Some(a)
+    for f in [a, a, b, whole] {
+        let info = ui.WindowInfo { w: f.width, h: f.height, scale: 1.0, focused: true }
+        record_host_frame(mut state, info, f, area, full, 20)
+    }
+    assert state.life.mode == .Fullscreen && state.restore.recheck
+    assert state.restore.last == .Some(a) && state.restore.candidate is .None
+    assert state.restore.desired(state.prefs.active, whole) == a
+    state.restore.collect(mut state.prefs)
+    assert state.prefs.active.normalFrame == .Some(a) && !state.prefs.dirty
+}
+
+test "RC1 detached display requires a confirmed visible modal and preserves the frozen frame" {
+    let main = monitor(0.0, 0.0, 1280.0, 800.0, 2.0, true)
+    let full = ui.Rect.new(0.0, 0.0, 1280.0, 860.0)
+    let info = ui.WindowInfo { w: 900.0, h: 500.0, focused: true, scale: 2.0 }
+    let old = SavedFrame { x: -1300.0, y: 80.0, width: 900.0, height: 500.0 }
+    for retry in [true, false] {
+        let s = active_home()
+        s.prefs.active.normalFrame = .Some(old)
+        let frozen = s.prefs.active
+        let _ = host_signal(mut s.life, .Minimize)
+        let _ = s.life.request_exit(.Quit)
+        assert s.life.begin_flush()
+        s.restore.freeze()
+        s.life.flushed(false)
+        let _ = host_signal(mut s.life, .Reopen)
+        s.life.shown(true)
+        let target = SavedFrame { x: 190.0, y: 150.0, ..old }
+        assert observe_choice(mut s, info, old, main, full) == .Some(target)
+        assert !s.life.modal_ready() && !s.life.shell.host.stopped
+        let sliver = SavedFrame { x: -899.0, ..old }
+        assert observe_choice(mut s, info, sliver, main, full) == .Some(SavedFrame { x: 0.0, ..old })
+        s.life.decide(retry)
+        assert s.life.phase == .AwaitChoice && !s.life.modal_ready()
+        assert observe_choice(mut s, info, target, main, full) is .None
+        assert s.life.modal_ready() && s.life.handle == 44 && s.prefs.active == frozen
+        s.life.decide(retry)
+        if retry {
+            assert s.life.begin_flush()
+            s.life.flushed(true)
+        }
+        assert s.life.phase == .Releasing && s.prefs.active == frozen
+        assert s.life.release().is_empty() && s.life.phase == .Ended && s.life.shell.host.stopped
+        assert s.life.release().is_empty() && s.life.handle == 0
+    }
+}
+
+test "AC-21 confirmed move before oversized transition should survive" {
+    let state = active_home()
+    let area = ui.Rect.new(0.0, 0.0, 1280.0, 760.0)
+    let full = ui.Rect.new(0.0, 0.0, 1280.0, 800.0)
+    let a = SavedFrame { x: 80.0, y: 60.0, width: 850.0, height: 520.0 }
+    let old = SavedFrame { x: 40.0, ..a }
+    let transition = SavedFrame { x: 5.0, y: 5.0, width: 1270.0, height: 780.0 }
+    let whole = SavedFrame { x: 0.0, y: 0.0, width: 1280.0, height: 800.0 }
+    state.prefs.active.normalFrame = .Some(old)
+    for f in [old, old, a, a, transition, whole] {
+        let info = ui.WindowInfo { w: f.width, h: f.height, scale: 1.0, focused: true }
+        record_host_frame(mut state, info, f, area, full, 20)
+    }
+    assert state.life.mode == .Fullscreen && state.restore.recheck
+    assert state.life.normal is .Some(stable) && stable.x == a.x
+    state.restore.collect(mut state.prefs)
+    assert state.prefs.active.normalFrame == .Some(a)
+}

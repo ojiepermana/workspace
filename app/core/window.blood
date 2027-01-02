@@ -244,6 +244,48 @@ priv fn missing_display(mut state: WorkspaceWindow) {
     let _ = state.life.observe(status)
 }
 
+// Selama keputusan keluar, validasi geometri tampilan tanpa menyentuh
+// snapshot yang akan dicoba ulang. Tunggu pembacaan balik sebelum fokus.
+priv fn observe_choice(mut state: WorkspaceWindow, info: ui.WindowInfo, current: SavedFrame,
+    screen: WorkArea, full: ui.Rect) -> Option<SavedFrame> {
+    let a = screen.area
+    let area = ui.Rect.new(a.x, a.y, a.width, a.height)
+    if !matches_fullscreen(current, full) {
+        let .Some(target) = restored_frame(current, [screen]) else { missing_display(mut state); return .None }
+        state.minimum = effective_min(area)
+        if target != current {
+            let _ = state.life.observe(WindowStatus { focused: false, screen_valid: false, ..state.life.status })
+            if state.life.status.awake { return .Some(target) }
+            return .None
+        }
+    }
+    let frame = WindowFrame { x: current.x, y: current.y, w: info.w, h: info.h, scale: info.scale }
+    sample_window(mut state.life, info, frame, area, full)
+    .None
+}
+
+priv fn record_host_frame(mut state: WorkspaceWindow, info: ui.WindowInfo, current: SavedFrame,
+    area: ui.Rect, full: ui.Rect, now: u64) {
+    let frame = WindowFrame { x: current.x, y: current.y, w: info.w, h: info.h, scale: info.scale }
+    let fullscreen = matches_fullscreen(current, full)
+    let valid = current.width <= area.w && current.height <= area.h &&
+        overlap(current, SavedFrame { x: area.x, y: area.y, width: area.w, height: area.h }) > 0.0
+    let mode: FrameMode = if fullscreen { .Fullscreen } else if valid { .Normal } else { .Transition }
+    // Saat animasi membesar, satu pembacaan yang masih muat bisa
+    // mendahului fullscreen. Hanya ambil pasangan normal terkonfirmasi.
+    if mode != .Normal && state.restore.due.is_some() && state.restore.candidate.is_some() {
+        if state.life.normal is .Some(stable) {
+            state.restore.candidate = .Some(SavedFrame {
+                x: stable.x, y: stable.y, width: stable.w, height: stable.h
+            })
+            suspend_frame(mut state)
+        }
+    }
+    if fullscreen { state.restore.recheck = true }
+    sample_window(mut state.life, info, frame, area, full)
+    state.restore.sample(mode, current, now)
+}
+
 priv fn read_host(mut runner: ui.app.Runner<ui.app.Main, WindowMsg>, mut state: WorkspaceWindow,
     info: ui.WindowInfo, now: u64) needs { ui.WindowHost } {
     let xy: [f32; 2] = [0.0, 0.0]
@@ -265,7 +307,9 @@ priv fn read_host(mut runner: ui.app.Runner<ui.app.Main, WindowMsg>, mut state: 
     let full = display[0].frame_rect()
     let frame = WindowFrame { x: xy[0], y: xy[1], w: info.w, h: info.h, scale: info.scale }
     if state.life.phase == .AwaitChoice {
-        sample_window(mut state.life, info, frame, area, full)
+        if observe_choice(mut state, info, current, screen, full) is .Some(target) {
+            if !place_frame(mut runner, mut state, current, target) { missing_display(mut state) }
+        }
         return
     }
     let status = state.life.status
@@ -276,10 +320,7 @@ priv fn read_host(mut runner: ui.app.Runner<ui.app.Main, WindowMsg>, mut state: 
     }
     let opening = state.restore.screen is .None
     if !opening && matches_fullscreen(current, full) {
-        suspend_frame(mut state)
-        sample_window(mut state.life, info, frame, area, full)
-        state.restore.sample(.Fullscreen, current, now)
-        state.restore.recheck = true
+        record_host_frame(mut state, info, current, area, full, now)
         return
     }
     if state.restore.recheck || state.restore.screen != .Some(screen) {
@@ -304,9 +345,7 @@ priv fn read_host(mut runner: ui.app.Runner<ui.app.Main, WindowMsg>, mut state: 
         state.restore.screen = .Some(screen)
         state.restore.recheck = false
     }
-    sample_window(mut state.life, info, frame, area, full)
-    let normal = current.width <= a.width && current.height <= a.height && overlap(current, a) > 0.0
-    state.restore.sample(if normal { .Normal } else { .Transition }, current, now)
+    record_host_frame(mut state, info, current, area, full, now)
 }
 
 priv fn decision_focus(skip: bool) -> ui.Id {

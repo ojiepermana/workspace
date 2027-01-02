@@ -51,8 +51,15 @@ priv fn scenario(move profile: Profile, action: str) -> u8 needs { std.sys.Fs, s
         state.restore.sample(.Normal, sized, 10)
     } else if action == "fullscreen" {
         if start != sized || state.life.shell.status_visible { return 8 }
-        state.restore.sample(.Transition, main.area, 15)
-        state.restore.sample(.Fullscreen, left.area, 20)
+        let area = ui.Rect.new(-1440.0, 0.0, 1440.0, 900.0)
+        let full = ui.Rect.new(-1440.0, 0.0, 1440.0, 940.0)
+        let growing = SavedFrame { x: -1390.0, y: 10.0, width: 1350.0, height: 880.0 }
+        let whole = SavedFrame { height: 940.0, ..left.area }
+        for f in [sized, sized, growing, whole] {
+            let info = ui.WindowInfo { w: f.width, h: f.height, scale: 1.0, focused: true }
+            record_host_frame(mut state, info, f, area, full, 20)
+        }
+        if state.life.mode != .Fullscreen || state.restore.last != .Some(sized) { return 23 }
     } else if action == "detach" {
         if start != sized || state.life.shell.status_visible { return 9 }
         let _ = host_signal(mut state.life, .Sleep)
@@ -76,8 +83,12 @@ priv fn scenario(move profile: Profile, action: str) -> u8 needs { std.sys.Fs, s
             if state.life.shell.host.stopped || !state.life.release().is_empty() || state.life.handle != 77 { return 14 }
             let _ = host_signal(mut state.life, .Reopen)
             state.life.shown(true)
-            let _ = host_signal(mut state.life, .Restored)
-            let _ = state.life.observe(WindowStatus { visible: true, focused: true, screen_valid: true })
+            let info = ui.WindowInfo { w: moved.width, h: moved.height, scale: 2.0, focused: true }
+            let full = ui.Rect.new(0.0, 0.0, 1280.0, 860.0)
+            let .Some(target) = observe_choice(mut state, info, moved, main, full) else { return 24 }
+            if state.life.modal_ready() || target.x != 215.0 || target.y != 160.0 { return 25 }
+            if observe_choice(mut state, info, target, main, full).is_some() ||
+                state.prefs.active.normalFrame != .Some(moved) { return 26 }
             if !state.life.modal_ready() { return 15 }
             state.life.decide(n == 0 || action == "retry")
         }

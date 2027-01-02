@@ -43,3 +43,14 @@ Skrip lokal `sh journey` dan `sh idle` keluar 0. Kasus U memakai pending A denga
 ## Tertahan untuk integrasi
 
 S16 G00b memiliki V4 dua monitor fisik, drag, transisi fullscreen, lepas layar, sleep dan wake alami, input tersembunyi, Dock dan menu lengkap. Fixture menguji kontrak lokal. Pin hanya mengekspos layar jendela dan penunjuk sehingga pemilihan di luar keduanya belum terjamin. Deteksi fullscreen memakai geometri dan dapat melewatkan transisi. Usulan untuk Blood UI meliputi enumerasi layar, notifikasi move, wake dan fase fullscreen serta setter frame luar yang mengembalikan frame aktual dan menyelaraskan viewport. V5 tetap gagal di pin. Ulangi pada pin perbaikan sebelum G09c. S15 mengkalibrasi interval dan mengulang kedua pilihan dengan sesi nyata.
+
+## Verifikasi ulang setelah review pertama
+
+Hasil ini menggantikan hitungan awal di atas. [BUG-001](bugs/BUG-001.md) merinci reproduksi dan perbaikan kedua Major. Semua perintah pada tabel pemeriksaan diulang dengan exit 0. R dan U masing-masing 84/84, 13 kontrol negatif. RC3 mempertahankan hash A, arsip idle 0 dan retry 1, serta menolak byte berbeda. Smoke mengukur empat PID 3587, 3593, 3612, 3631 dengan satu jendela masing-masing. SHA-256 biner sesuai keluaran pemeriksaan.
+
+| Profil | SHA-256 | Bukti native setelah perbaikan |
+| --- | --- | --- |
+| R | `a2574ca328b722f3ec5febf70f258b1212f4f284a39554e4e254fd576a98a3e3` | PID 4412, 4497, 5079 mengulang urutan pindah, ukuran dan Beranda yang sama. PID 5682 mengembalikan frame besar ke seluruh area 1710 × 1039 |
+| U | `4a9c495c02760a91babbb5be5d5303a3d599c6d930514f433067c37a349f65d1` | PID 5297 dan 5448 memulihkan pilihan keyboard setelah minimize dan Cmd+Q. PID 5768 dan 6861 mengulang setelah posisi modal terganggu |
+
+Pengamat native sementara menjalankan `sh journey`, `sh oversize`, varian `sh journey` untuk pergeseran modal dan `sh idle`, semua exit 0. Nol upaya jaringan terukur pada pengamat. PID 7805 saat diam, enam sampel, CPU 0,0%, waktu CPU 0,14 ke 0,15 detik, RSS 94.704 ke 94.496 KiB, tidak ada berkas preferensi. Keterbatasan S15 dan S16 di atas tetap berlaku.
