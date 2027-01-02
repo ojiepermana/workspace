@@ -48,7 +48,7 @@ fn bytes_of(text: str) -> Vec<u8> {
 enum PreferenceMode { Normal, Temporary, Protected, UnknownVersion }
 
 @derive(Copy, Eq)
-enum SaveStep { Idle, Backup, Replace, SyncDir, Verify, Remove, FinalSync }
+enum SaveStep { Idle, Archive, Backup, Replace, SyncDir, Verify, Remove, FinalSync }
 
 struct Preferences {
     mode: PreferenceMode = .Normal
@@ -58,7 +58,7 @@ struct Preferences {
     disk: Option<Vec<u8>> = .None
     backup: Vec<u8> = bytes_of("no-document-v1")
     pending: bool = false
-    archived: bool = false
+    corrupt: bool = false
     dirty: bool = false
     step: SaveStep = .Idle
 }
@@ -66,12 +66,14 @@ struct Preferences {
 fn Preferences.notice(p: Preferences) -> str {
     match p.mode {
         .Temporary => "Default sementara. Perubahan hanya berlaku untuk sesi ini."
-        .Protected => "Preferensi tidak dapat dibaca dengan aman. Berkas dilindungi."
+        .Protected => if p.step == .Archive {
+            "Perubahan belum tersimpan. Arsip gagal. Berkas asli dilindungi."
+        } else { "Preferensi tidak dapat dibaca dengan aman. Berkas dilindungi." }
         .UnknownVersion => "Versi preferensi tidak dikenal. Berkas dilindungi."
         .Normal => {
             if p.step != .Idle { return SAVE_ERROR }
             if p.pending { return "Penyimpanan terakhir belum pasti. Pilihan sebelumnya dipulihkan." }
-            if p.archived { return "Preferensi rusak diarsipkan. Default digunakan." }
+            if p.corrupt { return "Preferensi rusak. Default digunakan sampai perubahan disimpan." }
             ""
         }
     }

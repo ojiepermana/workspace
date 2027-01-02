@@ -40,11 +40,10 @@ priv fn load_disk(profile: Profile) -> Preferences needs { std.sys.Fs } fails { 
     std.sys.Fs.lock(lock, .SharedNonBlocking)?
     let protected = Preferences { mode: .Protected }
     let p = Preferences { disk: snapshot(profile.preferences)? }
-    let corrupt = false
     if p.disk is .Some(raw) {
         match decode_preferences(raw) {
             .Foreign => { return Preferences { mode: .UnknownVersion } }
-            .Corrupt => corrupt = true
+            .Corrupt => p.corrupt = true
             .Valid(doc) => {
                 p.confirmed = doc
                 p.backup = raw.clone()
@@ -59,15 +58,6 @@ priv fn load_disk(profile: Profile) -> Preferences needs { std.sys.Fs } fails { 
         p.pending = true
         p.dirty = true
     }
-    if corrupt {
-        let (pid, nonce) = std.sys.Fs.temp_seed("preferences")
-        let archive = std.path.join(profile.recovery, "preferences-$pid-$nonce.bin")
-        if p.disk is .Some(raw) {
-            if !publish_once(archive, raw)? { return move protected }
-            sync_directory(profile.recovery)?
-            p.archived = true
-        }
-    }
     p.active = p.confirmed
     move p
 }
@@ -81,6 +71,25 @@ priv fn sync_backup(path: str) needs { std.sys.Fs } fails { std.sys.IoError } {
     let fd = std.sys.Fs.open(path, .ReadWriteNoFollow)?
     defer std.sys.Fs.close(move fd)?
     std.sys.Fs.sync(fd, .Stable)?
+}
+
+// Satu nama per generasi berkas. Retry setelah kegagalan sebelum rename
+// memverifikasi kembali arsip yang sama, termasuk setelah proses dimulai ulang.
+priv fn preserve_original(profile: Profile, p: Preferences) -> bool needs { std.sys.Fs } fails { std.sys.IoError } {
+    let .Some(raw) = p.disk else { return false }
+    let info = std.sys.Fs.lstat(profile.preferences)?
+    let inode = info.inode
+    let changed = info.changed.ns
+    let path = std.path.join(profile.recovery, "preferences-$inode-$changed.bin")
+    if std.sys.Fs.lstat(profile.recovery)?.kind != .Dir { return false }
+    if !std.sys.Fs.exists(path)? {
+        if !publish_once(path, raw)? { return false }
+    } else {
+        if snapshot(path)? != p.disk { return false }
+        sync_backup(path)?
+    }
+    sync_directory(profile.recovery)?
+    snapshot(path)? == p.disk && snapshot(profile.preferences)? == p.disk
 }
 
 priv fn ensure_backup(mut p: Preferences, profile: Profile, path: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError } {
@@ -118,12 +127,22 @@ priv fn commit_preferences(mut p: Preferences, profile: Profile, stop: SaveStep)
     while p.dirty {
         if snapshot(profile.preferences)? != p.disk { return false }
         if p.step != .Remove && p.step != .FinalSync {
+            if p.corrupt {
+                p.step = .Archive
+                let safe = try { stop != .Archive && preserve_original(profile, p)? } catch { _ => false }
+                if !safe {
+                    p.mode = .Protected
+                    p.dirty = false
+                    return false
+                }
+            }
             p.step = .Backup
             if stop == .Backup || !ensure_backup(mut p, profile, path)? { return false }
             p.step = .Replace
             let data = bytes_of(std.json.encode(p.active))
             if decode_preferences(data) != .Valid(p.active) { return false }
             if !replace_target(profile.preferences, data, stop)? { return false }
+            p.corrupt = false
             p.written = p.active
             p.disk = .Some(move data)
             p.step = .SyncDir
@@ -144,7 +163,6 @@ priv fn commit_preferences(mut p: Preferences, profile: Profile, stop: SaveStep)
         p.backup = bytes_of(std.json.encode(p.confirmed))
         p.dirty = p.active != p.confirmed
         p.pending = false
-        p.archived = false
         p.step = .Idle
     }
     true

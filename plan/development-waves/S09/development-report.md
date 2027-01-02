@@ -31,3 +31,7 @@ Batas injeksi berada di tahap operasi disk. Uji ini tidak memutus daya perangkat
 ## Perbaikan setelah review
 
 [BUG-001](bugs/BUG-001.md) mencakup dua temuan Major. Lock sekarang memakai direktori profil. Penulis dan pembaca memeriksa pasangan target dan penanda pada bagian yang terlindung. Uji contention dan conflict masuk skrip lintas proses. Pada revisi awal, probe release terpisah 1.000 load berkas valid dari cache memakan 11.349.584 dan 11.500.708 ns, sekitar 11,4 µs per load. Ini pengukuran fungsi sebelum koreksi lock, bukan waktu startup produk.
+
+## Arsip saat penyimpanan pertama
+
+[BUG-002](bugs/BUG-002.md) menggantikan pengarsipan saat load. Data rusak tetap pada jalur asal sampai penulis memastikan salinan privat telah diverifikasi dan disinkronkan. Jika pengarsipan gagal, sesi memakai mode terlindung. Tidak ada penggantian target. Hasil sebelumnya pada aa4f6eb3 dipertahankan sebagai pembanding.

@@ -36,3 +36,34 @@ S09 menyimpan pilihan bilah status melalui satu transaksi per profil dan mempert
 - `sh app/check.sh` keluar 0. R dan U masing-masing 75/75, 8 paket, 10 sisi, 14 pustaka. Kontrol negatif ditolak dan kontrol smoke menghasilkan 0, 2, 7, 124.
 - `sh app/tests/preferences.sh` keluar 0. Hash backup identik pada double, sync dan remove. Skrip memeriksa arsip, proteksi versi, mode sementara serta isolasi profil melalui HOME sementara.
 - Kedua reproduksi di atas berasal dari penelusuran statis. Skrip menjalankan proses secara berurutan. Bukti AX native berasal dari laporan pengembangan S09.
+
+# Review, main, 2027-01-02 · S09-review02
+
+**Reviewed by**: gpt-6.2-sol (penulis gpt-6.3-astra)
+**Scope**: 14 berkas, main `2f3a47f4..aa4f6eb3`, di luar keluaran Graphify
+**Verdict**: Approve with nits
+
+## Ringkasan
+
+Kedua temuan Major pada BUG-001 sudah tertutup. Pembaca memegang kunci bersama sejak sebelum membaca target sampai selesai memeriksa penanda. Saat mengulang FinalSync, penulis memegang kunci eksklusif dan memeriksa kembali bahwa penanda masih hilang sebelum mengonfirmasi nilai. Satu temuan kecil menyangkut duplikasi arsip.
+
+## Minor
+
+### 🟡 Setiap peluncuran mengarsipkan ulang berkas rusak yang sama, `app/core/preference_store.blood:62`
+
+**Masalah** — Tiga proses pada HOME uji yang sama memuat target berisi `broken` tanpa mengubah pilihan. Ketiganya memakai default dan menghasilkan tiga salinan identik di Recovery. Setiap pemuatan membuat nama baru, sedangkan target baru diganti sesudah pengguna mengubah pilihan.
+
+**Dampak** — Pengguna yang terus memakai default menambah satu salinan penuh dan sinkronisasi disk setiap membuka aplikasi.
+
+**Perbaikan** — Tunda pengarsipan sampai transaksi pertama akan mengganti target rusak. Verifikasi byte dan sinkronkan arsip sebelum rename. Bila gagal, pertahankan berkas asli dan tampilkan peringatan. Uji beberapa pembukaan tanpa perubahan, lalu pastikan penggantian pertama menyisakan satu arsip identik.
+
+## Kekuatan
+
+- Uji `contention` memeriksa pembaca saat penulis aktif dan penulis saat pembaca aktif. Uji `conflict` mempertahankan pesan dan nilai aktif ketika transaksi lain menambahkan penanda sebelum retry FinalSync. Proses berikutnya membaca cadangan sebelumnya.
+- Mode sementara melewati pembacaan target dan penanda. Mode versi asing melindungi keduanya sebelum memeriksa isi skema.
+
+## Cakupan pengujian
+
+- Saya menjalankan ulang `sh app/tests/preferences.sh` pada HEAD `aa4f6eb3`. Exit 0. Hash cadangan sama pada double, sync dan remove. Kasus sync meluncurkan ulang proses di antara dua kegagalan. Skrip memeriksa pemulihan dengan dan tanpa dokumen awal, versi asing, mode sementara dan isolasi R serta U.
+- Probe tambahan memakai pemuat produk dari skrip yang sama pada HOME sementara. Tiga pemanggilan `check-on` keluar 0 dan menghasilkan tiga arsip. Perbandingan byte dengan target lulus.
+- AC-03 dan AC-25 mencakup persistensi pilihan, isolasi dan peluncuran ulang. AC-09 dan AC-20 mencakup default aman, pesan saat bilah tersembunyi, retry serta finalisasi. Bukti native dan `sh app/check.sh` berasal dari laporan pengembangan serta pengulangan Leader. Geometri dan keputusan saat keluar masuk S10.

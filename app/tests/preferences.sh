@@ -48,11 +48,16 @@ priv fn scenario(profile: Profile, action: str) -> u8 needs { std.sys.Fs, std.sy
     if action == "recover" {
         return if p.active.showStatusBar && p.pending && p.dirty && p.notice() != "" { 0 } else { 3 }
     }
-    if action == "archive" && !p.archived { return 4 }
+    if action == "archive" && !p.corrupt { return 4 }
     if action == "protected" && p.mode != .Protected { return 5 }
     if action == "foreign" && p.mode != .UnknownVersion { return 6 }
     if action == "temporary" && p.mode != .Temporary { return 7 }
     p.change(Document { showStatusBar: false, ..p.active })
+    if action == "unsafe" {
+        if save_preferences(mut p, profile) || p.mode != .Protected || p.step != .Archive { return 15 }
+        if p.notice() == "" || p.dirty || !save_preferences(mut p, profile) { return 16 }
+        return 0
+    }
     let fault: SaveStep = match action {
         "backup" => .Backup
         "replace" => .Replace
@@ -159,6 +164,37 @@ run_case check-off
 test "$(stat -f %Lp "$target")" = 600
 new_case
 printf '\377\000bad' > "$work/bad"
+cp "$work/bad" "$target"
+for attempt in 1 2 3; do
+    run_case check-on
+    cmp "$work/bad" "$target"
+    test -z "$(ls -A "$root/Recovery")"
+    test ! -e "$marker"
+done
+HOME="$home" CASE_ID="$id" CASE_ACTION=unsafe sandbox-exec \
+    -p "(version 1)(allow default)(deny file-write* (subpath \"$root/Recovery\"))" "$work/probe"
+cmp "$work/bad" "$target"
+test -z "$(ls -A "$root/Recovery")"
+test ! -e "$marker"
+run_case replace
+cmp "$work/bad" "$target"
+cmp "$work/bad" "$root"/Recovery/*.bin
+saved=$(digest "$marker")
+archive=$(echo "$root"/Recovery/*.bin)
+test "$(stat -f %Lp "$archive")" = 600
+printf 'mismatch' > "$archive"
+run_case unsafe
+cmp "$work/bad" "$target"
+test "$saved" = "$(digest "$marker")"
+printf 'mismatch' | cmp - "$archive"
+cp "$work/bad" "$archive"
+run_case archive
+cmp "$work/bad" "$root"/Recovery/*.bin
+test "$(ls -A "$root/Recovery" | wc -l)" -eq 1
+test ! -e "$marker"
+echo "archive idle=0 retry=1 mismatch=protected"
+run_case check-off
+new_case
 cp "$work/bad" "$target"
 run_case archive
 cmp "$work/bad" "$root"/Recovery/*.bin
