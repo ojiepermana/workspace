@@ -16,11 +16,11 @@ S09 · PRD §4.2, 7.2, 7.5, 8.1 · Wajib S08
 SH-09, SH-19 · AC-03, AC-09, AC-20, AC-25
 
 - [x] Design it (spec): `/architect Preferensi lokal dan perlindungan berkas`
-- [ ] Build it: `/develop Preferensi lokal dan perlindungan berkas`
-   - [ ] Nilai aktif dan isolasi profil (AC-03, AC-25)
-   - [ ] Commit dan perlindungan backup saat retry lintas proses (AC-03, AC-09, AC-20)
-   - [ ] Peluncuran default sementara (AC-09, AC-25)
-- [ ] Verify it: `/check verify Preferensi lokal dan perlindungan berkas`
+- [x] Build it: `/develop Preferensi lokal dan perlindungan berkas`
+   - [x] Nilai aktif dan isolasi profil (AC-03, AC-25)
+   - [x] Commit dan perlindungan backup saat retry lintas proses (AC-03, AC-09, AC-20)
+   - [x] Peluncuran default sementara (AC-09, AC-25)
+- [x] Verify it: `/check verify Preferensi lokal dan perlindungan berkas`
 - [ ] Test it: `/test Preferensi lokal dan perlindungan berkas`
 
 Spec [0009](../specs/0009-local-preferences/index.md)

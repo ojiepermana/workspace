@@ -124,6 +124,16 @@ fn draw_shell(state: WorkspaceWindow, mut v: ui.View<WindowMsg>) {
                     }
                 }
             }
+            let notice = state.prefs.notice()
+            if !notice.is_empty() {
+                v.row("preferences", ui.Box { align: .Center, gap: SM }.with_pad_xy(LG, XS)) { mut v =>
+                    let label = v.style(ui.Style { font: typeface(.Caption), color: .Some(p.error) })
+                    v.text_box("message", notice, .Fill, .Hug, label)
+                    if state.prefs.dirty {
+                        primary_button(mut v, "retry", RETRY_LABEL, p, .RetrySave)
+                    }
+                }
+            }
             if state.help_visible {
                 let st = v.style(ui.Style { font: typeface(.Caption), color: .Some(p.text) })
                 v.text_box("help", HELP_DETAIL, .Fill, .Hug, st)

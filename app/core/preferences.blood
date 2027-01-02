@@ -1,0 +1,91 @@
+namespace workspace
+
+@derive(Copy, Eq, std.Json)
+struct SavedFrame { x: f32, y: f32, width: f32, height: f32 }
+
+fn SavedFrame.valid(f: SavedFrame) -> bool {
+    std.f32.is_finite(f.x) && std.f32.is_finite(f.y) &&
+    std.f32.is_finite(f.width) && std.f32.is_finite(f.height) && f.width > 0.0 && f.height > 0.0
+}
+
+// Nama kunci merupakan kontrak berkas skema 1.
+@derive(Copy, Eq, std.Json)
+struct Document {
+    schemaVersion: u64
+    showStatusBar: bool
+    @std.Json(omit_empty)
+    normalFrame: Option<SavedFrame>
+}
+
+fn defaults() -> Document {
+    Document { schemaVersion: 1, showStatusBar: true, normalFrame: .None }
+}
+
+@derive(Copy, Eq)
+enum Decoded { Valid(Document), Corrupt, Foreign }
+
+fn decode_preferences(raw: Vec<u8>) -> Decoded {
+    try {
+        let text = raw.to_str()?
+        let root = std.json.Cursor.new(raw.view_of())
+        let version = root.field("schemaVersion")?
+        let known = try { version.as_u64()? == 1 } catch { _ => false }
+        if !known { return .Foreign }
+        let doc = std.json.decode<Document>(text)?
+        if doc.schemaVersion != 1 { return .Foreign }
+        if doc.normalFrame is .Some(f) && !f.valid() { return .Corrupt }
+        .Valid(doc)
+    } catch { _ => .Corrupt }
+}
+
+fn bytes_of(text: str) -> Vec<u8> {
+    let bytes: Vec<u8> = []
+    bytes.push_str(text)
+    move bytes
+}
+
+@derive(Copy, Eq)
+enum PreferenceMode { Normal, Temporary, Protected, UnknownVersion }
+
+@derive(Copy, Eq)
+enum SaveStep { Idle, Backup, Replace, SyncDir, Verify, Remove, FinalSync }
+
+struct Preferences {
+    mode: PreferenceMode = .Normal
+    active: Document = defaults()
+    confirmed: Document = defaults()
+    written: Document = defaults()
+    disk: Option<Vec<u8>> = .None
+    backup: Vec<u8> = bytes_of("no-document-v1")
+    pending: bool = false
+    archived: bool = false
+    dirty: bool = false
+    step: SaveStep = .Idle
+}
+
+fn Preferences.notice(p: Preferences) -> str {
+    match p.mode {
+        .Temporary => "Default sementara. Perubahan hanya berlaku untuk sesi ini."
+        .Protected => "Preferensi tidak dapat dibaca dengan aman. Berkas dilindungi."
+        .UnknownVersion => "Versi preferensi tidak dikenal. Berkas dilindungi."
+        .Normal => {
+            if p.step != .Idle { return SAVE_ERROR }
+            if p.pending { return "Penyimpanan terakhir belum pasti. Pilihan sebelumnya dipulihkan." }
+            if p.archived { return "Preferensi rusak diarsipkan. Default digunakan." }
+            ""
+        }
+    }
+}
+
+fn Preferences.change(mut p: Preferences, value: Document) {
+    if p.active == value { return }
+    p.active = value
+    if p.mode == .Normal { p.dirty = true }
+}
+
+fn temporary_defaults() -> bool needs { std.sys.Env } {
+    for arg in std.os.args() {
+        if arg == "--temporary-defaults" { return true }
+    }
+    false
+}

@@ -122,4 +122,4 @@ T1 memerlukan prasyarat di atas. Tiap langkah berikut memakai hasil langkah sebe
 
 ## Follow-up
 
-- [ ] Validasi format, argumen lokal dan perilaku AtomicFile sebelum mengunci resep pemulihan S17.
+- [x] Validasi format, argumen lokal dan perilaku AtomicFile sebelum mengunci resep pemulihan S17.

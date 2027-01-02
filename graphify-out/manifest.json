@@ -18,10 +18,10 @@
     "semantic_hash": "e4d6ca72229667fd11c8a4f351dd2ae7"
   },
   "docs/scope/preferences.md": {
-    "mtime": 1798800431.6708755,
-    "seen": 1798801747.363182,
-    "ast_hash": "76d24fd964f8f97d714376f135d2eacd",
-    "semantic_hash": "76d24fd964f8f97d714376f135d2eacd"
+    "mtime": 1798851754.3374233,
+    "seen": 1798851862.349716,
+    "ast_hash": "e9fa4c84edd401bb508073b80e6b14e5",
+    "semantic_hash": "e9fa4c84edd401bb508073b80e6b14e5"
   },
   "docs/scope/quality.md": {
     "mtime": 1798800927.8859568,
@@ -114,10 +114,10 @@
     "semantic_hash": "a7fb1bef799370defb9db7b5cdc4b355"
   },
   "docs/specs/0009-local-preferences/index.md": {
-    "mtime": 1798694170.6139207,
-    "seen": 1798771873.444272,
-    "ast_hash": "7568e2a8a5cfc30cfd2ccbf24894df2c",
-    "semantic_hash": "7568e2a8a5cfc30cfd2ccbf24894df2c"
+    "mtime": 1798851754.3402236,
+    "seen": 1798851862.3497238,
+    "ast_hash": "49388224f30423869fce9ae7cb275849",
+    "semantic_hash": "49388224f30423869fce9ae7cb275849"
   },
   "docs/specs/0009-local-preferences/rationale.md": {
     "mtime": 1798800265.5932264,
@@ -438,10 +438,10 @@
     "semantic_hash": "60f9038c27ab1ee6ec3de726791e94af"
   },
   "app/checks/inputs.txt": {
-    "mtime": 1798848101.4738934,
-    "seen": 1798848448.5369759,
-    "ast_hash": "bf43c12c0ef458bc9afa9fccd2a0f06b",
-    "semantic_hash": "bf43c12c0ef458bc9afa9fccd2a0f06b"
+    "mtime": 1798851499.2789538,
+    "seen": 1798851862.349715,
+    "ast_hash": "217095c96f171f754303666d5610c3bf",
+    "semantic_hash": "217095c96f171f754303666d5610c3bf"
   },
   "plan/development-waves/S03/audit-report.md": {
     "mtime": 1798804879.2470584,
@@ -694,5 +694,17 @@
     "seen": 1798849113.3339221,
     "ast_hash": "2731f6344ece88105e771a7be3bc39c0",
     "semantic_hash": "2731f6344ece88105e771a7be3bc39c0"
+  },
+  "app/tests/preferences.sh": {
+    "mtime": 1798851608.8989713,
+    "seen": 1798851862.349709,
+    "ast_hash": "1f64dd8b49f1c557a0bd8fb38d1e28dc",
+    "semantic_hash": "1f64dd8b49f1c557a0bd8fb38d1e28dc"
+  },
+  "plan/development-waves/S09/development-report.md": {
+    "mtime": 1798851754.334594,
+    "seen": 1798851862.349758,
+    "ast_hash": "61a84e4daa2178398c39f8afc69932bb",
+    "semantic_hash": "61a84e4daa2178398c39f8afc69932bb"
   }
 }

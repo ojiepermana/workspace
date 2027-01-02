@@ -4,6 +4,8 @@
 ./core/home.blood
 ./core/lifecycle.blood
 ./core/navigation.blood
+./core/preference_store.blood
+./core/preferences.blood
 ./core/profile.blood
 ./core/sessions.blood
 ./core/source.blood
@@ -18,6 +20,7 @@
 ./tests/home_tests.blood
 ./tests/lifecycle_tests.blood
 ./tests/navigation_tests.blood
+./tests/preferences_tests.blood
 ./tests/profile_tests.blood
 ./tests/replay_tests.blood
 ./tests/sessions_tests.blood

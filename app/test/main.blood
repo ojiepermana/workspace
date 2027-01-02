@@ -5,6 +5,14 @@ priv const BUNDLE_ID: str = "io.github.ojiepermana.workspace.test"
 pub fn main() -> u8 {
     provide { std.sys.Host, ui.WindowHost } {
         let should_fail = (std.sys.Env.var("WORKSPACE_FAIL_FIRST_FLUSH") ?? "") == "1"
-        launch(BUNDLE_ID, "Workspace Uji", should_fail)
+        let fault: SaveStep = match std.sys.Env.var("WORKSPACE_FAIL_SAVE") ?? "" {
+            "backup" => .Backup
+            "replace" => .Replace
+            "sync" => .SyncDir
+            "remove" => .Remove
+            "final" => .FinalSync
+            _ => .Idle
+        }
+        launch(BUNDLE_ID, "Workspace Uji", should_fail, fault)
     }
 }

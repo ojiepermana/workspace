@@ -3,7 +3,7 @@ namespace workspace
 @derive(Copy, Eq)
 enum WindowMsg { Home(HomeAction), RouteFocus, Style(Appearance), Close, Quit,
     Shortcut(ui.KeyChord), Status { binding: PanelBinding, visible: bool },
-    Focused(HomeAction), ToggleFocus(PanelBinding), Host(HostSignal), Saved, Failed, Refocus, Retry, Skip }
+    Focused(HomeAction), ToggleFocus(PanelBinding), Host(HostSignal), Saved, Failed, RetrySave, Refocus, Retry, Skip }
 
 @derive(Copy, Eq)
 enum HostSignal { Hide, Minimize, Sleep, Wake, Reopen, Focus(bool), Restored }
@@ -45,6 +45,9 @@ fn host_signal(mut life: Lifecycle, signal: HostSignal) -> Vec<ShellEffect> {
 struct WorkspaceWindow {
     title: str
     profile: Profile
+    prefs: Preferences = Preferences {}
+    retry_save: bool = false
+    fault: SaveStep = .Idle
     appearance: Appearance = Appearance {}
     minimum: ui.app.Size = ui.app.Size.new(MIN_W, MIN_H)
     life: Lifecycle = Lifecycle {}
@@ -123,6 +126,9 @@ fn window_event(mut state: WorkspaceWindow, move msg: WindowMsg, mut cmds: ui.Cm
         }
         .Quit => { let _ = state.life.request_exit(.Quit) }
         .Host(signal) => { let _ = host_signal(mut state.life, signal) }
+        .RetrySave => {
+            if state.life.interactive() && state.prefs.dirty { state.retry_save = true }
+        }
         .Saved => state.life.flushed(true)
         .Failed => {
             if state.life.phase == .Flushing {
@@ -227,8 +233,25 @@ fn restore_window(mut runner: ui.app.Runner<ui.app.Main, WindowMsg>, mut state: 
     true
 }
 
-fn show_window(title: str, move profile: Profile, fail_first_flush: bool) -> u8 needs { ui.WindowHost, std.sys.Stdio } {
+fn save_window(mut state: WorkspaceWindow) -> bool needs { std.sys.Fs } {
+    let fault = state.fault
+    state.fault = .Idle
+    state.retry_save = false
+    save_preferences(mut state.prefs, state.profile, fault)
+}
+
+fn collect_toggle(mut state: WorkspaceWindow) -> bool {
+    let visible = state.life.shell.status_visible
+    if visible == state.prefs.active.showStatusBar { return false }
+    state.prefs.change(Document { showStatusBar: visible, ..state.prefs.active })
+    state.prefs.dirty
+}
+
+fn show_window(title: str, move profile: Profile, fail_first_flush: bool, temporary: bool, fault: SaveStep) -> u8 needs { ui.WindowHost, std.sys.Stdio, std.sys.Fs } {
     let state = WorkspaceWindow { title: title.clone(), profile: move profile }
+    state.fault = fault
+    state.prefs = load_preferences(state.profile, temporary)
+    state.life.shell.status_visible = state.prefs.active.showStatusBar
     read_local(mut state.life.shell)
     let runner = ui.app.Runner.open<ui.app.Main, WindowMsg>()
     defer runner.close()
@@ -247,9 +270,15 @@ fn show_window(title: str, move profile: Profile, fail_first_flush: bool) -> u8 
             if old.w != state.minimum.w || old.h != state.minimum.h { runner.wake_now() }
         }
         else { state.life.observe(WindowStatus { focused: false, screen_valid: false, ..state.life.status }) }
+        let changed = collect_toggle(mut state)
+        if state.life.phase == .Running && (changed || state.retry_save) {
+            let retry = state.retry_save
+            if save_window(mut state) && retry { state.route_focus = true }
+            runner.invalidate(ui.app.MAIN)
+            runner.wake_now()
+        }
         if state.life.begin_flush() {
-            // Sampai S10 belum ada perubahan yang perlu ditulis.
-            let outcome: WindowMsg = if should_fail { .Failed } else { .Saved }
+            let outcome: WindowMsg = if should_fail || !save_window(mut state) { .Failed } else { .Saved }
             should_fail = false
             if !runner.send(mut state, ui.app.MAIN, outcome, window_event) { return 3 }
             if state.life.phase == .AwaitChoice { runner.wake_now() }

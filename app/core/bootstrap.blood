@@ -8,9 +8,10 @@ fn startup_profile(id: str) -> Option<Profile> needs { std.sys.Env, std.sys.Fs }
     .None
 }
 
-fn launch(id: str, title: str, fail_first_flush: bool = false) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, ui.WindowHost } {
+fn launch(id: str, title: str, fail_first_flush: bool = false, fault: SaveStep = .Idle) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, ui.WindowHost } {
+    let temporary = temporary_defaults()
     if startup_profile(id) is .Some(profile) {
-        return show_window(title, move profile, fail_first_flush)
+        return show_window(title, move profile, fail_first_flush, temporary, fault)
     }
     return 1
 }

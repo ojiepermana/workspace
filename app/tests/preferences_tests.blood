@@ -1,0 +1,70 @@
+namespace workspace
+
+priv fn prepared() -> Profile needs { std.sys.Fs } fails { std.sys.IoError } {
+    let state = controlled_window()
+    std.sys.Fs.make_dir_all(state.profile.recovery)?
+    move state.profile
+}
+
+priv fn choose_status(mut p: Preferences, visible: bool) {
+    p.change(Document { showStatusBar: visible, ..p.active })
+}
+
+test "AC-09 schema guards version before payload and accepts negative coordinates" {
+    for text in ["{}", "null", "{\"schemaVersion\":1}", "{\"schemaVersion\":1,\"showStatusBar\":0}",
+        "{\"schemaVersion\":1,\"showStatusBar\":false,\"normalFrame\":{\"x\":0,\"y\":0,\"width\":0,\"height\":5}}"] {
+        assert decode_preferences(bytes_of(text)) == .Corrupt
+    }
+    assert decode_preferences(bytes_of("{\"schemaVersion\":8}")) == .Foreign
+    let frame = SavedFrame { x: -900.25, y: -3.0, width: 800.5, height: 600.0 }
+    let value = Document { normalFrame: .Some(frame), ..defaults() }
+    assert decode_preferences(bytes_of(std.json.encode(value))) == .Valid(value)
+}
+
+test "AC-09 AC-25 temporary and unknown versions protect original and pending" {
+    provide { std.sys.MemFs } {
+        let profile = prepared()?
+        let foreign = bytes_of("{\"schemaVersion\":99}")
+        std.sys.Fs.write(profile.preferences, foreign)?
+        std.sys.Fs.write("/u/preferences.pending", [0u8])?
+        for temp in [true, false] {
+            let p = load_preferences(profile, temp)
+            assert p.mode == (if temp { PreferenceMode.Temporary } else { .UnknownVersion })
+            choose_status(mut p, false)
+            assert !p.active.showStatusBar && !p.dirty && save_preferences(mut p, profile)
+            assert std.sys.Fs.read(profile.preferences)? == foreign
+            assert std.sys.Fs.read("/u/preferences.pending")? == [0u8]
+            assert !std.sys.Fs.exists("/u/preferences.lock")?
+        }
+    }
+}
+
+test "AC-09 unreadable target or unverifiable backup stops every write" {
+    provide { std.sys.MemFs } {
+        let profile = prepared()?
+        std.sys.Fs.create_dir(profile.preferences)?
+        assert load_preferences(profile, false).mode == .Protected
+        std.sys.Fs.remove_tree(profile.preferences)?
+        std.sys.Fs.write("/u/preferences.pending", [1u8, 2u8])?
+        let p = load_preferences(profile, false)
+        assert p.mode == .Protected
+        choose_status(mut p, false)
+        assert save_preferences(mut p, profile) && !std.sys.Fs.exists(profile.preferences)?
+        assert std.sys.Fs.read("/u/preferences.pending")? == [1u8, 2u8]
+    }
+}
+
+test "AC-20 dirty message and retry are independent of the hidden status bar" {
+    let state = active_home()
+    state.life.shell.status_visible = false
+    assert collect_toggle(mut state)
+    state.prefs.step = .Replace
+    let scene = ui.Scene.open<WindowMsg>(192, MIN_W, MIN_H)
+    defer scene.close()
+    let sh = ui.FakeShell {}
+    let _ = scene.step_with(state, mut sh, ui.OutlineText {}, draw_window)
+    let row = ui.key("workspace").child("body").child("preferences")
+    assert screen_text(scene, row.child("message")) == SAVE_ERROR
+    assert state.prefs.dirty && !state.life.shell.project().status_visible
+    assert !collect_toggle(mut state)
+}
