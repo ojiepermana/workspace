@@ -29,7 +29,7 @@ Spec [0009](../specs/0009-local-preferences/index.md)
 
 <a id="s10"></a>
 
-### 10. Pemulihan jendela dan keluar aman · in-progress
+### 10. Pemulihan jendela dan keluar aman · done
 
 Pulihkan posisi dan ukuran normal pada layar yang tersedia. Gabungkan simpan tertunda dengan prosedur keluar.
 
@@ -43,7 +43,7 @@ SH-01, SH-09, SH-14, SH-19 · AC-03, AC-20, AC-21, AC-22, AC-24
    - [x] Frame normal pulih lintas layar (AC-03, AC-21)
    - [x] Flush dan keputusan keluar pada jendela yang dipulihkan (AC-20, AC-22, AC-24)
 - [x] Verify it: `/check verify Pemulihan jendela dan keluar aman`
-- [ ] Test it: `/test Pemulihan jendela dan keluar aman`
+- [x] Test it: `/test Pemulihan jendela dan keluar aman`
 
 Spec [0010](../specs/0010-window-restoration.md)
 

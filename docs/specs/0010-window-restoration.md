@@ -1,7 +1,7 @@
 # 0010. Pemulihan jendela dan keluar aman
 
 **Date**: 2026-12-31  
-**Status**: Proposed
+**Status**: Accepted
 
 ## Summary
 

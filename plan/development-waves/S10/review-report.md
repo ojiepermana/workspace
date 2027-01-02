@@ -75,3 +75,22 @@ Untuk metrik hilang, ambil hanya pasangan normal terkonfirmasi bila tersedia dan
 ## Cakupan pengujian
 
 Reviewer menelusuri sumber dan laporan pada revisi ini. Tester menjalankan build secara terpisah. Bukti mencatat 84/84 untuk R dan U serta dua pilihan keyboard setelah gangguan posisi pada satu layar. Kasus metrik hilang di `app/tests/restoration_tests.blood:68` memakai frame yang sudah stabil tanpa kandidat. Fixture di `app/tests/restoration.sh:66` menjalankan pelepasan layar dalam proses baru. Keduanya melewatkan kegagalan di tengah animasi. Dua monitor fisik dan wake alami tetap dijadwalkan di S16 G00b.
+
+# Review, main, 2027-01-02 · S10-review03
+
+**Reviewed by**: gpt-6.2-sol high (penulis gpt-6.3-astra, metadata dikonfirmasi Leader)
+**Scope**: 10 berkas, main `a17cffef..7b00fc0c`, di luar keluaran Graphify
+**Verdict**: Approve
+
+## Ringkasan
+
+Perbaikan BUG-001 dan BUG-002 memenuhi kontrak lokal G06b pada urutan yang dilaporkan. Saat metrik hilang di tengah pembesaran, `suspend_stable` mengambil pasangan normal terakhir atau menjaga nilai sebelumnya jika pasangan belum tersedia. Pada RC1, modal menunggu konfirmasi posisi dan fokus pada handle yang sama sebelum menerima keputusan.
+
+## Kekuatan
+
+* Interupsi kedua saat kandidat sudah kosong menjaga frame yang dipilih pada interupsi pertama. Jalur minimize masih mengambil perpindahan terakhir.
+* Pemulihan modal menguji posisi tanpa irisan dan irisan satu pt. Kedua keputusan memakai snapshot yang dibekukan saat flush.
+
+## Cakupan pengujian
+
+Reviewer menelusuri sumber, fixture dan bukti pada revisi ini. Tester menjalankan build secara terpisah. Laporan pengembangan mencatat 85/85 pada R dan U, 13 kontrol negatif, sebelas proses pemulihan, regresi G06a dan kedua jalur keyboard setelah minimize. Uji `app/tests/restoration_tests.blood:221` mencakup dua interupsi dengan dan tanpa pasangan terkonfirmasi. Kasus `interrupted` membandingkan byte berkas sesudah keluar dan proses `detach` memeriksa frame yang dimuat kembali. Bukti dua layar fisik, animasi fullscreen, wake alami dan Dock terintegrasi masih menunggu S16 G00b. S15 mengulang AC-24 dengan sesi aktif.
